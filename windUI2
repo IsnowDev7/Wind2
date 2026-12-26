@@ -321,7 +321,7 @@ Selected or(j.IsMulti and{}or''))i.OnChange2=function(n)if k then j.Value=k.Valu
 )end i.HoldFrame=l.HolderFrame i.OnOpen=function()l.HolderFrame.Visible=false end i.OnFullClose=function()l.HolderFrame.
 Visible=true end k=d(c.Parent.Parent.ui.Dropdown):New(i)function j.Set(n,...)return k:Set(...)end function j.Select(n,
 ...)return k:Select(...)end function j.Refresh(n,...)return k:Refresh(...)end end return j end return f end)()end,[21]=
-function()local b,c,d=a(21)local e return(function(...)local f={}function f.New(g,h)local i={Elements={},Radius=h.Window.ElementRadius,Direction=h.Direction or'Vertical',Holder=nil,Box=h.Box==true,BoxBorder=h.BoxBorder==true}local j=h.Creator:DynamicShape(i.Radius,'Squircle',{Size=UDim2.new(1,0,0,0),Parent=h.Parent,BackgroundTransparency=1,AutomaticSize='Y',Name='Group',ImageTransparency=1,ThemeTag={ImageColor3='Element'}},{h.Creator:New('UIListLayout',{FillDirection=i.Direction or'Vertical',Padding=UDim.new(0,0),HorizontalAlignment='Center',VerticalAlignment='Center'})})j:SetAttribute('WindUIBoxGroup',i.Box or i.BoxBorder)local body=j if i.BoxBorder then local layout=j:FindFirstChildOfClass'UIListLayout'body=h.Creator:New('Frame',{Name='Content',Size=UDim2.new(1,0,0,0),AutomaticSize='Y',BackgroundTransparency=1,Parent=j})layout.Parent=body h.Creator:DynamicShape(i.Radius,'SquircleStroke_Inner_1.2',{Name='BoxBorder',Size=UDim2.new(1,0,1,0),ImageColor3=Color3.fromRGB(255,255,255),ImageTransparency=0.42,ZIndex=999999,Parent=j},{h.Creator:New('UIGradient',{Rotation=90,Transparency=NumberSequence.new{NumberSequenceKeypoint.new(0,0),NumberSequenceKeypoint.new(0.5,0.45),NumberSequenceKeypoint.new(1,0.2)}})})end i.Holder=j local function k()for l,m in next,i.Elements do
+function()local b,c,d=a(21)local e return(function(...)local f={}function f.New(g,h)local i={Elements={},Radius=h.Window.ElementRadius,Direction=h.Direction or'Vertical',Holder=nil,Box=h.Box==true,BoxBorder=h.BoxBorder==true}local j=h.Creator:DynamicShape(i.Radius,'Squircle',{Size=UDim2.new(1,0,0,0),Parent=h.Parent,BackgroundTransparency=1,AutomaticSize='Y',Name='Group',ImageTransparency=1,ThemeTag={ImageColor3='Element'}},{h.Creator:New('UIListLayout',{FillDirection=i.Direction or'Vertical',Padding=UDim.new(0,0),HorizontalAlignment='Center',VerticalAlignment='Center'})})j:SetAttribute('WindUIBoxGroup',i.Box or i.BoxBorder)local body=j if i.BoxBorder then local layout=j:FindFirstChildOfClass'UIListLayout'body=h.Creator:New('Frame',{Name='Content',Size=UDim2.new(1,0,0,0),AutomaticSize='Y',BackgroundTransparency=1,Parent=j})layout.Parent=body  d(c.Parent.Parent.ui.Border):Glass{Radius=i.Radius,Name='BoxBorder',ZIndex=999999,Parent=j}end i.Holder=j local function k()for l,m in next,i.Elements do
 local n=l==1 and(i.Direction=='Horizontal'and'Squircle-TL-BL'or'Squircle-TL-TR')or l==#i.Elements and(i.Direction==
 'Horizontal'and'Squircle-TR-BR'or'Squircle-BL-BR')or'Square'if m.SetShape then m:SetShape(n)end end end local function l
 ()for m,n in next,i.Elements do n.Holder.Size=UDim2.new(1/#i.Elements,0,0,0)n.Frame.Size=UDim2.new(1,0,0,0)end end for m
@@ -510,8 +510,7 @@ ColorSequence.new{ColorSequenceKeypoint.new(0,Color3.fromHex'#ffffff'),ColorSequ
 ),ColorSequenceKeypoint.new(1,Color3.fromHex'#ffffff')},Transparency=NumberSequence.new{NumberSequenceKeypoint.new(0,
 0.86),NumberSequenceKeypoint.new(0.28,0.92),NumberSequenceKeypoint.new(0.5,1),NumberSequenceKeypoint.new(0.72,0.92),
 NumberSequenceKeypoint.new(1,0.86)},Rotation=90})},nil,i.IsSlice or false,nil,i.Size,i.IsChange or false),f:
-DynamicShape(i.Radius or 999,'SquircleStroke_Inner_0.77',{Name='WhiteBorder',Size=UDim2.new(1,0,1,0),ThemeTag={
-ImageColor3=i.IsTransparent and'GlassWhiteBorderTransparent'or'GlassWhiteBorder'},Visible=i.IsWhiteBorder},{f:New(
+DynamicShape(i.Radius or 999,'SquircleStroke_Inner_0.77',{Name='WhiteBorder',Size=UDim2.new(1,0,1,0), ThemeTag=not i.Strength and{ImageColor3=i.IsTransparent and'GlassWhiteBorderTransparent'or'GlassWhiteBorder'}or nil,ImageTransparency=i.Strength and 1-i.Strength or nil,Visible=i.IsWhiteBorder},{f:New(
 'UIGradient',{Color=ColorSequence.new{ColorSequenceKeypoint.new(0,Color3.fromHex'#ffffff'),ColorSequenceKeypoint.new(
 0.25,Color3.fromHex'#ffffff'),ColorSequenceKeypoint.new(0.5,Color3.fromHex'#ffffff'),ColorSequenceKeypoint.new(0.75,
 Color3.fromHex'#ffffff'),ColorSequenceKeypoint.new(1,Color3.fromHex'#ffffff')},Transparency=NumberSequence.new{
@@ -523,15 +522,20 @@ AnchorPoint=Vector2.new(0.5,0.5),Position=UDim2.new(0.5,0,0.5,0),ThemeTag={Image
 'GlassBlackBorderTransparent'or'GlassBlackBorder'}},{f:New('UIGradient',{Color=ColorSequence.new{ColorSequenceKeypoint.
 new(0,Color3.fromHex'#ffffff'),ColorSequenceKeypoint.new(0.5,Color3.fromHex'#ffffff'),ColorSequenceKeypoint.new(1,Color3
 .fromHex'#ffffff')},Transparency=NumberSequence.new{NumberSequenceKeypoint.new(0,0.65),NumberSequenceKeypoint.new(0.5,0)
-,NumberSequenceKeypoint.new(1,0.65)},Rotation=90})},nil,i.IsSlice or false,nil,i.Size,i.IsChange or false)})end return g
-end)()end,[38]=function()local b,c,d=a(38)local e return(function(...)local g=d(c.Parent.Parent.Parent.modules.creator)local h={}
+,NumberSequenceKeypoint.new(1,0.65)},Rotation=90})},nil,i.IsSlice or false,nil,i.Size,i.IsChange or false)})end 
+function g.Glass(h,i)
+	local j=g:New{Radius=i.Radius,IsSlice=true,IsChange=true,IsWhiteBorder=true,Strength=i.Strength or 0.6}
+	for k,l in next,i do if k~='Radius'and k~='Strength'then j[k]=l end end
+	return j
+end
+return g end)()end,[38]=function()local b,c,d=a(38)local e return(function(...)local g=d(c.Parent.Parent.Parent.modules.creator)local h={}
 function h.Init(k,l)
 local m={Index=g:GenerateGUID(),Holder=l.Holder,Enabled=false,AllButtons={},Size=38,Padding=8}
 local Bar=m.Holder.Parent
 local LensW,LensH=m.Size+12,m.Size+8
 local Lens=g:New('Frame',{Name='Lens',AnchorPoint=Vector2.new(0.5,0.5),Size=UDim2.fromOffset(LensW,LensH),BackgroundTransparency=1,Visible=false,ZIndex=20,Parent=Bar})
 g:DynamicShape(999,'Squircle',{Name='Fill',Size=UDim2.new(1,0,1,0),ImageColor3=Color3.fromHex'#ffffff',ImageTransparency=0.84,Parent=Lens})
-g:DynamicShape(999,'SquircleStroke_Inner_1.2',{Name='Rim',Size=UDim2.new(1,0,1,0),ImageColor3=Color3.fromHex'#ffffff',ImageTransparency=0.35,Parent=Lens},{g:New('UIGradient',{Rotation=90,Transparency=NumberSequence.new{NumberSequenceKeypoint.new(0,0.05),NumberSequenceKeypoint.new(1,0.6)}})})
+ d(c.Parent.Border):Glass{Radius=999,Name='Rim',Strength=0.8,Parent=Lens}
 local LensTitle=g:New('TextLabel',{Name='Title',AnchorPoint=Vector2.new(0.5,1),Position=UDim2.new(0.5,0,0,-6),AutomaticSize='XY',Size=UDim2.new(0,0,0,0),BackgroundTransparency=1,Text='',TextSize=14,FontFace=g:SetFont'Medium',ThemeTag={TextColor3='BottomButtonTitle'},ZIndex=21,Parent=Lens})
 local Target={X=0,Y=0}
 local Cur=nil
@@ -948,7 +952,7 @@ AbsolutePosition.Y/ae.UIScale)-m.Y)if c and not d then h.Position=k()end if not 
 +(aj.Padding*2),ak))end ae:AddSignal(ai.HoldFrame:GetPropertyChangedSignal'AbsolutePosition',l)l()ae:AddSignal(e.
 UIListLayout:GetPropertyChangedSignal'AbsoluteContentSize',m)m()local GlassFrame=ae:New('Frame',{Name='SelectionGlass',BackgroundTransparency=1,Visible=false,ZIndex=50,Size=UDim2.new(0,0,0,0),Parent=h})
 local GlassFill=ae:DynamicShape(aj.Radius-aj.Padding,'Squircle',{Name='Fill',Size=UDim2.new(1,0,1,0),ImageColor3=Color3.fromHex'#ffffff',ImageTransparency=0.86,Parent=GlassFrame})
-local GlassRim=ae:DynamicShape(aj.Radius-aj.Padding,'SquircleStroke_Inner_1.2',{Name='Rim',Size=UDim2.new(1,0,1,0),ImageColor3=Color3.fromHex'#ffffff',ImageTransparency=0.35,Parent=GlassFrame},{ae:New('UIGradient',{Rotation=90,Transparency=NumberSequence.new{NumberSequenceKeypoint.new(0,0.05),NumberSequenceKeypoint.new(1,0.6)}})})
+local GlassRim=ac(ab.Parent.Border):Glass{Radius=aj.Radius-aj.Padding,Name='Rim',Strength=0.8,Parent=GlassFrame}
 local GlassDrag,GlassOn,GlassScrolled,GlassOption,GlassPress,GlassSnap,GlassCur,GlassLastHold=false,false,false,nil,nil,true,nil,nil
 local function GlassTargetRow()
 	if GlassDrag and GlassOption and GlassOption.Frame then return GlassOption.Frame,true end
@@ -1307,7 +1311,7 @@ Parent.Parent.types)type ModalModuleType={New:(self:ModalModuleType,Properties:a
 local ag:ModalModuleType={New=nil}function ag.New(ah,ai)local aj:af.ModalType={Index=ae:GenerateGUID(),Size=ai.Size or
 Vector2.new(220,120),DefaultScale=ai.DefaultScale or 1,Radius=ai.Radius or ai.Window.Radius,BackgroundColor=ai.
 BackgroundColor or'Background',HolderFrame=nil,ModalFrame=nil,Closed=true,Open=nil,Close=nil}local ak=ae:DynamicShape(aj
-.Radius,'Squircle',{Size=UDim2.new(1,0,1,0),ThemeTag={ImageColor3=aj.BackgroundColor},Active=true}) ae:DynamicShape(aj.Radius,'SquircleStroke_Inner_1.2',{Name='GlassRim',Size=UDim2.new(1,0,1,0),ImageColor3=Color3.fromHex'#ffffff',ImageTransparency=0.55,ZIndex=5,Parent=ak},{ae:New('UIGradient',{Rotation=90,Transparency=NumberSequence.new{NumberSequenceKeypoint.new(0,0.05),NumberSequenceKeypoint.new(1,0.6)}})})local al=ae:New(
+.Radius,'Squircle',{Size=UDim2.new(1,0,1,0),ThemeTag={ImageColor3=aj.BackgroundColor},Active=true})  ac(ab.Parent.Border):Glass{Radius=aj.Radius,Name='GlassRim',ZIndex=5,Parent=ak}local al=ae:New(
 'Frame',{BackgroundTransparency=1,Size=UDim2.fromOffset(aj.Size.X,aj.Size.Y),Name='Modal',Visible=false,Parent=ai.Parent
 ,Active=true,ZIndex=9999},{ae:New('UIScale',{Scale=aj.DefaultScale}),ae:New('UICorner',{CornerRadius=UDim.new(0,aj.
 Radius)}),ae:New('UIShadow',{Name='Shadow',BlurRadius=UDim.new(0,48),ThemeTag={Color='ShadowHidden'}}),ae:New('Frame',{
@@ -1376,7 +1380,7 @@ al,OnClick=function()al:Hide()end}l.HolderFrame.Position=UDim2.new(0,4,0,4)l.Hol
 AbsoluteSize.Y)end)local function l()if next(al.Actions)==nil then return end for m,n in next,j.Content.VStack.Buttons:
 GetChildren()do if not table.find({'UIListLayout','UIPadding'},n.ClassName)then n:Destroy()end end for m,n in next,al.
 Actions do n.Parent=j.Content.VStack.Buttons n.FullWidth=true n.Window=al n.AccentColor=n.AccentColor or'StretchButton'
-local o=n.OnClick n.OnClick=function()return o and o(al)or nil end ah:New(n)end end l()local NotifRim=ae:DynamicShape(al.Radius,'SquircleStroke_Inner_1.2',{Name='GlassRim',Size=UDim2.fromOffset(0,0),ImageColor3=Color3.fromHex'#ffffff',ImageTransparency=0.55,ZIndex=5,Parent=j.Content.VStack},{ae:New('UIGradient',{Rotation=90,Transparency=NumberSequence.new{NumberSequenceKeypoint.new(0,0.05),NumberSequenceKeypoint.new(1,0.6)}})})
+local o=n.OnClick n.OnClick=function()return o and o(al)or nil end ah:New(n)end end l()local NotifRim=ac(ab.Parent.Border):Glass{Radius=al.Radius,Name='GlassRim',Size=UDim2.fromOffset(0,0),ZIndex=5,Parent=j.Content.VStack}
 ae:AddSignal(j.Content.VStack:GetPropertyChangedSignal'AbsoluteSize',function()NotifRim.Size=UDim2.fromOffset(j.Content.VStack.AbsoluteSize.X/ae.UIScale,j.Content.VStack.AbsoluteSize.Y/ae.UIScale)end)
 function al.Show(m)if b then ae.
 TweenModule:Tween(j,0.55,{Position=UDim2.new(0,0,0,0)},Enum.EasingStyle.Quint,Enum.EasingDirection.Out):Play()ae.
@@ -1943,9 +1947,10 @@ Players.LocalPlayer.UserId,Enum.ThumbnailType.HeadShot,Enum.ThumbnailSize.Size18
 SidebarOnlyIcon then A=af:New('Frame',{Size=UDim2.new(0,k.Padding,0,(64*af.GlobalScale)),BackgroundTransparency=1,Name=
 'Resize',ZIndex=999999999,Active=true},{af:DynamicShape(999,'Squircle',{Size=UDim2.new(0,4,0,56*af.GlobalScale),
 AnchorPoint=Vector2.new(0.5,0.5),Position=UDim2.new(0.5,0,0.5,0),Name='Indicator',ThemeTag={ImageColor3=
-'IndicatorHidden'}})})end local C,D=af:DynamicShape(k.Radius,'Squircle',{Size=UDim2.fromOffset(k.Size.X,k.Size.Y),
+'IndicatorHidden'}})})end local function GlassEdge(Props)return ac(ab.Parent.Border):Glass(Props)end
+local C,D=af:DynamicShape(k.Radius,'Squircle',{Size=UDim2.fromOffset(k.Size.X,k.Size.Y),
 ThemeTag={ImageColor3='Background'},Parent=v,Name='Background',Active=true},{
-af:DynamicShape(k.Radius,'SquircleStroke_Inner_1.5',{Name='GlassRim',Size=UDim2.new(1,0,1,0),ImageColor3=Color3.fromHex'#ffffff',ImageTransparency=0.45,ZIndex=2000000000},{af:New('UIGradient',{Rotation=90,Transparency=NumberSequence.new{NumberSequenceKeypoint.new(0,0),NumberSequenceKeypoint.new(0.5,0.6),NumberSequenceKeypoint.new(1,0.25)}})}),
+GlassEdge{Radius=k.Radius,Name='GlassRim',ZIndex=2000000000},
 af:New('Frame',{Size=UDim2.new(1,0,1,0),
 ZIndex=999,BackgroundTransparency=1,Name='Content'},{af:New('UIListLayout',{FillDirection='Horizontal',Padding=UDim.new(
 0,-k.Padding),VerticalAlignment='Center',HorizontalAlignment='Center'}),af:New('Frame',{Name='Sidebar',Size=UDim2.new(0,
@@ -1963,7 +1968,7 @@ PaddingRight=UDim.new(0,k.Padding),PaddingBottom=UDim.new(0,k.User and k.User.En
 DynamicShape(k.Radius-k.Padding,'Squircle',{Size=UDim2.new(1,-k.Padding*2,1,-k.Padding*2),Position=UDim2.new(0.5,0,0.5,0
 ),AnchorPoint=Vector2.new(0.5,0.5),ThemeTag={ImageColor3='Panel'},Name='Panel',ZIndex=-1},{af:DynamicShape(k.Radius-k.
 Padding,'SquircleSubtract',{Size=UDim2.new(1,0,1,0),ThemeTag={ImageColor3='Background'},ZIndex=999999999})}),
-af:DynamicShape(k.Radius-k.Padding,'SquircleStroke_Inner_1.5',{Name='GlassRim',Size=UDim2.new(1,-k.Padding*2,1,-k.Padding*2),Position=UDim2.new(0.5,0,0.5,0),AnchorPoint=Vector2.new(0.5,0.5),ImageColor3=Color3.fromHex'#ffffff',ImageTransparency=0.5,ZIndex=1000},{af:New('UIGradient',{Rotation=90,Transparency=NumberSequence.new{NumberSequenceKeypoint.new(0,0),NumberSequenceKeypoint.new(0.5,0.6),NumberSequenceKeypoint.new(1,0.25)}})})
+GlassEdge{Radius=k.Radius-k.Padding,Name='GlassRim',Size=UDim2.new(1,-k.Padding*2,1,-k.Padding*2),Position=UDim2.new(0.5,0,0.5,0),AnchorPoint=Vector2.new(0.5,0.5),ZIndex=1000}
 ,af:DynamicShape(k.Radius,'SquircleStroke_Inner_'..k.Padding,{Size=UDim2.new(1,0,1,0),AnchorPoint=Vector2.new(0.5,0.5),
 Position=UDim2.new(0.5,0,0.5,0),ZIndex=999,ThemeTag={ImageColor3='Background'}})})})}),k.User if D and D~={}then
 function D.SetEnabled(E,F)D.Enabled=F z.Visible=F C.Content.Sidebar.TabsHolder.Scroll.UIPadding.PaddingBottom=UDim.new(0
@@ -1997,18 +2002,27 @@ local PShown,PToken,PShift,PHome=false,0,nil,nil
 local PHandle=af:New('Frame',{Name='ProfileHandle',Size=UDim2.new(0,18,0,18),AnchorPoint=Vector2.new(0,1),Position=UDim2.new(0,-math.round(7*af.GlobalScale),0,math.round(7*af.GlobalScale)),BackgroundTransparency=1,Parent=E},{
 	af:New('ImageLabel',{Name='Indicator',Image='rbxassetid://127698418912943',Size=UDim2.new(0,27*af.GlobalScale,0,27*af.GlobalScale),AnchorPoint=Vector2.new(0,1),Position=UDim2.new(0,0,1,0),Rotation=90,BackgroundTransparency=1,ThemeTag={ImageColor3='IndicatorHidden'}}),
 })
-local PList=af:New('ScrollingFrame',{Name='List',Size=UDim2.new(1,0,1,0),BackgroundTransparency=1,ScrollingDirection='Y',ScrollBarThickness=0,ScrollBarImageTransparency=1,CanvasSize=UDim2.new(0,0,0,0),AutomaticCanvasSize='Y'},{
-	af:New('UIPadding',{PaddingTop=UDim.new(0,k.Padding+2),PaddingLeft=UDim.new(0,k.Padding+2),PaddingRight=UDim.new(0,k.Padding+2),PaddingBottom=UDim.new(0,k.Padding+2)}),
-	af:New('UIListLayout',{FillDirection='Vertical',Padding=UDim.new(0,k.Padding)}),
+
+local PPanel=af:DynamicShape(k.Radius-k.Padding,'Squircle',{Size=UDim2.new(1,-k.Padding*2,1,-k.Padding*2),Position=UDim2.new(0.5,0,0.5,0),AnchorPoint=Vector2.new(0.5,0.5),ThemeTag={ImageColor3='Panel'},Name='Panel',ZIndex=-1},{
+	af:DynamicShape(k.Radius-k.Padding,'SquircleSubtract',{Size=UDim2.new(1,0,1,0),ThemeTag={ImageColor3='Background'},ZIndex=999999999}),
 })
 local PBody=af:DynamicShape(k.Radius,'Squircle',{Name='Background',Size=UDim2.new(1,0,1,0),ThemeTag={ImageColor3='Background'},Active=true},{
-	af:DynamicShape(k.Radius-k.Padding,'Squircle',{Name='Panel',Size=UDim2.new(1,-k.Padding*2,1,-k.Padding*2),Position=UDim2.new(0.5,0,0.5,0),AnchorPoint=Vector2.new(0.5,0.5),ThemeTag={ImageColor3='Panel'}},{PList}),
-	af:DynamicShape(k.Radius-k.Padding,'SquircleStroke_Inner_1.5',{Name='PanelRim',Size=UDim2.new(1,-k.Padding*2,1,-k.Padding*2),Position=UDim2.new(0.5,0,0.5,0),AnchorPoint=Vector2.new(0.5,0.5),ImageColor3=Color3.fromHex'#ffffff',ImageTransparency=0.5,ZIndex=10},{af:New('UIGradient',{Rotation=90,Transparency=NumberSequence.new{NumberSequenceKeypoint.new(0,0),NumberSequenceKeypoint.new(0.5,0.6),NumberSequenceKeypoint.new(1,0.25)}})}),
-	af:DynamicShape(k.Radius,'SquircleStroke_Inner_1.5',{Name='GlassRim',Size=UDim2.new(1,0,1,0),ImageColor3=Color3.fromHex'#ffffff',ImageTransparency=0.45,ZIndex=11},{af:New('UIGradient',{Rotation=90,Transparency=NumberSequence.new{NumberSequenceKeypoint.new(0,0),NumberSequenceKeypoint.new(0.5,0.6),NumberSequenceKeypoint.new(1,0.25)}})}),
+	GlassEdge{Radius=k.Radius,Name='GlassRim',ZIndex=2000000000},
+	af:New('Frame',{Name='PanelHolder',Size=UDim2.new(1,0,1,0),BackgroundTransparency=1},{
+		PPanel,
+		GlassEdge{Radius=k.Radius-k.Padding,Name='GlassRim',Size=UDim2.new(1,-k.Padding*2,1,-k.Padding*2),Position=UDim2.new(0.5,0,0.5,0),AnchorPoint=Vector2.new(0.5,0.5),ZIndex=1000},
+		af:DynamicShape(k.Radius,'SquircleStroke_Inner_'..k.Padding,{Size=UDim2.new(1,0,1,0),AnchorPoint=Vector2.new(0.5,0.5),Position=UDim2.new(0.5,0,0.5,0),ZIndex=999,ThemeTag={ImageColor3='Background'}}),
+	}),
+})
+local PShadow=af:New('Frame',{Size=UDim2.new(1,0,1,0),Name='Shadow',BackgroundTransparency=1},{
+	af:New('UICorner',{Name='Corner',CornerRadius=UDim.new(0,k.Radius)}),
+	af:New('UIShadow',{Name='Shadow',BlurRadius=UDim.new(0,48),ThemeTag={Color='ShadowHidden'}}),
 })
 local PStatic=af:New('Frame',{Name='Static',Size=UDim2.new(1,0,1,0),BackgroundTransparency=1})
 local PCanvas=af:New('CanvasGroup',{Name='Transparency',Size=UDim2.new(1,0,1,0),BackgroundTransparency=1,GroupTransparency=1},{PBody})
-local PRoot=af:New('Frame',{Name='Profile',Size=UDim2.fromOffset(PWidth,PHeight),BackgroundTransparency=1,Visible=false,ZIndex=900,Parent=s},{PStatic,PCanvas})
+local PRoot=af:New('Frame',{Name='Profile',Size=UDim2.fromOffset(PWidth,PHeight),BackgroundTransparency=1,Visible=false,ZIndex=900,Parent=s},{PShadow,PStatic,PCanvas})
+local Profile=ah:Init():New{Title='Profile',Selected=true,Window=k,Library=j,ContentParent=PPanel,Parent=af:New('Frame',{Name='ProfileTab',Visible=false,BackgroundTransparency=1,Parent=PRoot})}
+k.Profile=Profile
 
 local function PPlace()
 	local Scale=af.UIScale
@@ -2030,27 +2044,16 @@ local function PTintHandle(Tag,Time)
 	af.TweenModule:Tween(PHandle.Indicator,Time,{ImageColor3=Theme.Color,ImageTransparency=Theme.Transparency},Enum.EasingStyle.Quint,Enum.EasingDirection.Out):Play()
 end
 
--- Same element loader the settings dialog uses, so these are the library's own components
-local Profile={Elements={}}
-for _,Module in next,ab.Parent.Parent.elements:GetChildren()do
-	Profile[Module.Name]=function(_,Props)
-		Props=Props or{}
-		Props.Parent=PList
-		Props.Window=k
-		Props.Library=j
-		Props.Creator=af
-		Props.ScrollFrame=PList
-		Props.ListPadding=k.Padding
-		local Element=ac(Module):New(Props)
-		table.insert(Profile.Elements,Element)
-		return Element
-	end
+local function PTintShadow(Tag,Time)
+	local Theme=af.ThemeModule:SetThemeTag(PShadow.Shadow,'Color',Tag)
+	af.TweenModule:Tween(PShadow.Shadow,Time,{Color=Theme.Color,Transparency=Theme.Transparency}):Play()
 end
-k.Profile=Profile
 
+local PFilled=false
 local PDescription,PKey
 function k.SetProfile(am,Data)
 	Data=Data or{}
+	PFilled=true
 	if Data.Description then
 		if PDescription then
 			PDescription:SetContent(Data.Description)
@@ -2073,7 +2076,7 @@ end
 
 function k.ShowProfile(am)
 	if PShown or not k.Opened or k.ShowingSomething then return am end
-	if #Profile.Elements==0 then k:SetProfile{Description=k.Author or k.Title}end
+	if not PFilled and #Profile.ContentFrame.Content:GetChildren()<=2 then k:SetProfile{Description=k.Author or k.Title}end
 	PShown=true
 	PToken+=1
 	local Token=PToken
@@ -2091,6 +2094,7 @@ function k.ShowProfile(am)
 	PPlace()
 	PRoot.Visible=true
 	PTintHandle('Indicator',0.32)
+	PTintShadow('Shadow',0.18)
 	af.TweenModule:Tween(PCanvas,0.25,{GroupTransparency=0},Enum.EasingStyle.Quint,Enum.EasingDirection.Out):Play()
 	task.delay(0.26,function()if PShown and Token==PToken then PBody.Parent=PStatic end end)
 	return am
@@ -2102,6 +2106,7 @@ function k.HideProfile(am)
 	local Token=PToken
 	PBody.Parent=PCanvas
 	PTintHandle('IndicatorHidden',0.25)
+	PTintShadow('ShadowHidden',0.18)
 	af.TweenModule:Tween(PCanvas,0.22,{GroupTransparency=1},Enum.EasingStyle.Quint,Enum.EasingDirection.Out):Play()
 	task.delay(0.23,function()if not PShown and Token==PToken then PRoot.Visible=false end end)
 	-- Slide back only if the user has not moved the window since
