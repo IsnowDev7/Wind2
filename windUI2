@@ -2450,7 +2450,8 @@ k.SidebarCollapsed=false
 local Sliding,SlideToken=false,0
 if not k.SidebarOnlyIcon then x.Content.Left.Size=UDim2.new(1,-(Button*2+14),1,0)end
 local function ActionsPlace()
-	if k.SidebarCollapsed or k.SidebarOnlyIcon then return UDim2.new(1,-k.Padding-8,0,n/2)end
+
+if k.Docked or k.SidebarCollapsed or k.SidebarOnlyIcon then return UDim2.new(1,-k.Padding-8,0,n/2)end
 	return UDim2.new(0,k.SidebarWidth-6,0,n/2)
 end
 Actions.Position=ActionsPlace()
@@ -2502,7 +2503,8 @@ local Palette=ai:New{Icon='solar:palette-2-bold',Size=Button,IconSize=16,Parent=
 end}
 Palette.HolderFrame.LayoutOrder=1
 local Toggle=ai:New{Icon='solar:panel-right-outline',Size=Button,IconSize=16,Parent=Actions,Window=k,OnClick=function()k:ToggleSidebar()end}
-Toggle.HolderFrame.LayoutOrder=2
+
+k.SidebarToggle=Toggle Toggle.HolderFrame.LayoutOrder=2
 Toggle.HolderFrame.Visible=not k.SidebarOnlyIcon
 
 local function ThemeList()
@@ -2656,7 +2658,7 @@ ActiveDialogs[V.Index]=nil if next(k.ActiveDialogs)==nil then k:HideSomething()e
 function k.AdvancedDialog(an,ao)ao.Window=k ao.Config=k.Config ao.Library=j return f:New(ao)end function k.BottomButton(
 an,ao)ao.Self=M return M:New(ao)end function k.SetTitle(an,ao:string)an.Title=ao if w then w.Text=ao end end
 ac(ab.Parent.Hub):Attach(k,i,j,C,n)
- ac(ab.Parent.Dock):Attach(k,{Holder=s,Card=C,Library=j,Props=i,Bottom=E,Handle=A,User=z})local an=
+ ac(ab.Parent.Dock):Attach(k,{Holder=s,Card=C,Library=j,Props=i,Bottom=E,Handle=A,User=z,Header=n})local an=
 setmetatable({},{__index=function(an,ao:string)return k[ao]end,__newindex=function(an,ao:string,N:any)if ao=='Title'and
 typeof(N)=='string'then k:SetTitle(N)else k[ao]=N end for O,P in next,k.OnValueChangeFuncs or{}do task.spawn(function()
 local Q,R=pcall(function(...)return P(ao,N)end)end)end end,__iter=function()return next,k end})local ao=e:Init({},an,j)
@@ -24915,13 +24917,13 @@ function f.Attach(g,k,Props,Library,Card,HeaderHeight)
 	})
 	k.Tools=Tools
 	function k.ToolsPlace()
-		local Beside=k.SidebarOnlyIcon and High+6 or k.SidebarCollapsed and High*2+12 or 0
+		local Beside=k.Docked and High*2+12 or k.SidebarOnlyIcon and High+6 or k.SidebarCollapsed and High*2+12 or 0
 		return UDim2.new(1,-k.Padding-8-Beside,0,HeaderHeight/2)
 	end
 	Tools.Position=k.ToolsPlace()
 	local function FitTitle(Tab)
 		local Bar=Tab.ContentFrame:FindFirstChild'Topbar'
-		local Used=(Wide>0 and Wide+6 or 0)+High+14+(k.SidebarOnlyIcon and High+6 or k.SidebarCollapsed and High*2+12 or 0)
+		local Used=(Wide>0 and Wide+6 or 0)+High+14+(k.Docked and High*2+12 or k.SidebarOnlyIcon and High+6 or k.SidebarCollapsed and High*2+12 or 0)
 		if Bar then
 			Bar.Background.UIPadding.PaddingRight=UDim.new(0,Used)
 			Bar.Background.Title.TextWrapped=false
@@ -25036,6 +25038,12 @@ function f.Attach(g,k,Props,Library,Card,HeaderHeight)
 	C:AddSignal(UIS.InputBegan,function(Input)
 		if List.Visible and C:IsInputClick(Input)and not C:IsPointInFrame(Input.Position,List)and not C:IsPointInFrame(Input.Position,Bar)then EndSearch()end
 	end)
+	function k.FitHeader(_)
+		C.TweenModule:StopTween(Tools,'Position')
+		Tools.Position=k.ToolsPlace()
+		for _,Tab in next,Tabs do FitTitle(Tab)end
+		EndSearch()
+	end
 	function k.Search(_,Text)
 		if Wide==0 then return k end
 		if Text then Box.Text=Text else Box:CaptureFocus()end
@@ -25598,9 +25606,10 @@ function f.Attach(g,k,o)
 	local Holder,Card,Library,Props=o.Holder,o.Card,o.Library,o.Props
 	local Side,PanelHolder=Card.Content.Sidebar,Card.Content.PanelHolder
 	local Panel=PanelHolder.Panel
-	local Pills,Slots,Saved={},{},{}
+	local Pills,Slots={},{}
 	local Shown,Ready,Greeted,WasOpen,Auto,Leaving=false,false,false,false,false,false
-	local Before,Active,Origin,Searching
+	local Before,Active,Origin,Kept,Broad
+	local Compact,Folds=false,0
 	local Cur,Vel={X=0,Y=0,W=0,H=0},{X=0,Y=0,W=0,H=0}
 	local Goal={X=0,Y=0,W=0,H=0}
 	local ShowToken,LeaveToken,Clock=0,0,0
@@ -25659,21 +25668,12 @@ function f.Attach(g,k,o)
 
 	local function Fit(Tab)
 		local Page=Tab.ContentFrame
-		local Pad=Page.Content.UIPadding
-		if Saved[Tab]==nil then Saved[Tab]=Pad.PaddingTop end
-		local Bar=Page:FindFirstChild'Topbar'
-		if Bar then Bar.Visible=false end
-		Pad.PaddingTop=UDim.new(0,Searching and 44 or Pad.PaddingBottom.Offset)
 		Page.AnchorPoint=Vector2.new(0.5,1)
 		Page.Position=UDim2.new(0.5,0,1,0)
 	end
 	local function Unfit(Tab)
 		local Page=Tab.ContentFrame
-		local Bar=Page:FindFirstChild'Topbar'
-		if Bar then Bar.Visible=true end
-		if Saved[Tab]then Page.Content.UIPadding.PaddingTop=Saved[Tab]end
 		Page.AnchorPoint,Page.Position,Page.Size=Vector2.new(0,0),UDim2.new(0,0,0,0),UDim2.new(1,0,1,0)
-		Saved[Tab]=nil
 	end
 
 	local Cover=New('Frame',{Name='Sweep',Size=UDim2.new(1,0,1,0),BorderSizePixel=0,Visible=false,ZIndex=100001,Parent=Panel})
@@ -25690,14 +25690,35 @@ function f.Attach(g,k,o)
 	end
 
 	local function Paint(P,On)
-		K.Tween(P.Slot.Outer,0.45,{Size=UDim2.fromOffset(On and Wide or Pill,Pill)},Back)
+		if not P.Folded then K.Tween(P.Slot.Outer,0.45,{Size=UDim2.fromOffset(On and Wide or Pill,Pill)},Back)end
 		K.Tween(P.Fill,0.3,{ImageTransparency=On and 0.84 or 0.94})
 		P.Halo.Visible=On
 		P.Glow.Transparency=1
 		K.Tween(P.Glow,0.35,{Transparency=0.6})
 		K.Paint(P.Icon,P.Icon:IsA'TextLabel'and'TextColor3'or'ImageColor3',On and'Foreground'or'SecondaryForeground',0.25)
 	end
+	local function Fold(P,Hidden)
+		if P.Folded==Hidden then return end
+		P.Folded=Hidden
+		P.Folds=(P.Folds or 0)+1
+		local Mine=P.Folds
+		local Outer=P.Slot.Outer
+		if not Hidden then Outer.Visible=true end
+		K.Tween(Outer,Hidden and 0.3 or 0.45,{Size=UDim2.fromOffset(Hidden and 0 or P==Active and Wide or Pill,Pill)},Hidden and Enum.EasingStyle.Quint or Back)
+		K.Tween(P.Slot.Pop,Hidden and 0.25 or 0.45,{Scale=Hidden and 0 or Ready and 1 or 0},Hidden and Enum.EasingStyle.Quint or Back)
+		if Hidden then task.delay(0.31,function()if Mine==P.Folds then Outer.Visible=false end end)end
+	end
+	local function Compose()
+		Folds+=1
+		local Mine=Folds
+		Kept=Current()or Pills[1]
+		for Index,P in next,Pills do
+			local Hidden=Compact and P~=Kept
+			if Hidden or P==Kept then Fold(P,Hidden)else task.delay(Index*0.03,function()if Mine==Folds then Fold(P,false)end end)end
+		end
+	end
 	local function Highlight()
+		if Compact and Kept~=(Current()or Pills[1])then Compose()end
 		local P=k.Opened and Current()or nil
 		if P==Active then return end
 		local Old=Active
@@ -25720,10 +25741,13 @@ function f.Attach(g,k,o)
 	local function Clear()
 		for _,Dialog in next,table.clone(k.ActiveDialogs)do pcall(function()Dialog:Close()end)end
 	end
-	local function Aim()
+	local function Aim(Delta)
 		local W,H=Measure()
 		k.Size=Vector2.new(W,H)
-		Dock.Size=UDim2.fromOffset(W,High)
+		local Span=Compact and 74+Wide+Slots.Width+16 or W
+		Broad=Broad and Broad+(Span-Broad)*(1-math.exp(-(Delta or 1)*13))or Span
+		if math.abs(Span-Broad)<0.5 then Broad=Span end
+		Dock.Size=UDim2.fromOffset(math.round(Broad),High)
 		Row.Size=UDim2.new(1,-74-Slots.Width,1,0)
 		local Base=-(Edge+High+Gap)
 		if not k.Opened then
@@ -25738,7 +25762,7 @@ function f.Attach(g,k,o)
 			Tall=Page.UIListLayout.AbsoluteContentSize.Y/C.UIScale+Pad.PaddingTop.Offset+Pad.PaddingBottom.Offset+k.Padding*2
 			if P.Tab.ContentFrame:FindFirstChild'Lock'then Tall=math.max(Tall,240)end
 		end
-		Tall=math.max(Tall,k.ShowingSomething and 374 or 150)
+		Tall=math.max(Tall,k.ShowingSomething and 374 or Card.SearchList.Visible and Card.SearchList.Size.Y.Offset+o.Header+16 or 150)
 		Goal.X,Goal.Y,Goal.W,Goal.H=0,Base,W,math.min(math.ceil(Tall),H)
 		if Page then
 			local Size=UDim2.fromOffset(W-k.Padding*2,Goal.H-k.Padding*2)
@@ -25828,8 +25852,11 @@ function f.Attach(g,k,o)
 			K.Tween(Time,0.35,{TextTransparency=0})
 			task.wait(0.12)
 			for _,P in next,table.clone(Pills)do
-				Reveal(P.Slot)
-				task.wait(0.06)
+				P.Slot.Body.Visible=true
+				if not P.Folded then
+					Reveal(P.Slot)
+					task.wait(0.06)
+				end
 			end
 			for _,S in next,Slots.List do
 				Reveal(S)
@@ -25863,7 +25890,7 @@ function f.Attach(g,k,o)
 		P.Icon.ZIndex=4
 		P.Dot=New('Frame',{Name='Dot',AnchorPoint=Vector2.new(1,0),Position=UDim2.new(1,-3,0,3),Size=UDim2.fromOffset(7,7),BackgroundColor3=K.ColorOf'Red',Visible=false,ZIndex=5,Parent=S.Body},{New('UICorner',{CornerRadius=UDim.new(1,0)})})
 		local Hit=New('TextButton',{Name='Hit',Text='',AutoButtonColor=false,BackgroundTransparency=1,Size=UDim2.new(1,0,1,0),ZIndex=6,Parent=S.Outer})
-		local function Press(Scale,Time)if Ready then K.Tween(S.Pop,Time,{Scale=Scale},Back)end end
+		local function Press(Scale,Time)if Ready and not P.Folded then K.Tween(S.Pop,Time,{Scale=Scale},Back)end end
 		C:AddSignal(Hit.MouseButton1Down,function()Press(0.86,0.15)end)
 		C:AddSignal(Hit.MouseButton1Up,function()Press(1,0.4)end)
 		C:AddSignal(Hit.MouseEnter,function()Press(1.08,0.25)end)
@@ -25881,7 +25908,9 @@ function f.Attach(g,k,o)
 		end
 		Mark(Tab.BadgeValue)
 		Tab.DockFrame=S.Outer
+		P.Folded=false
 		table.insert(Pills,P)
+		if Compact then Compose()end
 	end
 
 	Slots.List={}
@@ -25930,20 +25959,15 @@ function f.Attach(g,k,o)
 		Item('Presets','lucide:save',function()k:OpenPresets()end),
 		Item('Keybinds','lucide:keyboard',function()k:OpenKeybinds()end),
 		Item('Theme editor','solar:palette-2-bold',function()k:EditTheme()end),
+		Item('Collapse tabs','solar:panel-right-outline',function()k:ToggleSidebar()end),
 		Item('Hide dock','lucide:minus',function()k:Close()end),
 	},Advanced=true,Selected='',AllowNone=true,Width=200,MenuColor='Dropdown2',Window=Quiet,Library=Library,HoldFrame=More.Body,OnFullClose=function()MenuClosed=os.clock()end}
-
-	local function EndSearch()
-		if not Searching then return end
-		Searching=nil
-		k.Tools.Visible=false
-		for _,P in next,Pills do Fit(P.Tab)end
-	end
 
 	local function Finish()
 		if not Leaving then return end
 		Leaving=false
 		k.Docked=false
+		k:FitHeader()
 		Holder.AnchorPoint=Vector2.new(0,0)
 		Holder.Position=Before.Position
 		Holder.Size=UDim2.fromOffset(k.Size.X,k.Size.Y)
@@ -25967,8 +25991,10 @@ function f.Attach(g,k,o)
 		C.TweenModule:StopTween(PanelHolder,'Size')
 		PanelHolder.Size=UDim2.new(1,0,1,0)
 		Panel.ClipsDescendants=true
-		Card.SidebarActions.Visible=false
-		k.Tools.Visible=false
+		k:FitHeader()
+		C.TweenModule:StopTween(Card.SidebarActions,'Position')
+		Card.SidebarActions.Position=UDim2.new(1,-k.Padding-8,0,o.Header/2)
+		k.SidebarToggle.HolderFrame.Visible=true
 		o.Bottom.Visible=false
 		if o.Handle then o.Handle.Visible=false end
 		for _,P in next,Pills do Fit(P.Tab)end
@@ -25979,7 +26005,6 @@ function f.Attach(g,k,o)
 		end
 	end
 	local function Leave()
-		EndSearch()
 		k:HideProfile()
 		local WasShown,WasOpened=Shown,k.Opened
 		if Shown then Hide()end
@@ -25988,8 +26013,8 @@ function f.Attach(g,k,o)
 		Side.Visible=true
 		PanelHolder.Size=Before.Panel
 		Panel.ClipsDescendants=false
-		Card.SidebarActions.Visible=true
-		k.Tools.Visible=true
+		Card.SidebarActions.Position=Before.Actions
+		k.SidebarToggle.HolderFrame.Visible=not k.SidebarOnlyIcon
 		o.Bottom.Visible=true
 		if o.Handle then o.Handle.Visible=not k.SidebarCollapsed end
 		for _,P in next,Pills do Unfit(P.Tab)end
@@ -26061,19 +26086,22 @@ function f.Attach(g,k,o)
 		task.delay(0.3,function()if ProfileOpen and k.Opened then ShowProfile(k)end end)
 		return k
 	end
-	function k.SetSidebar(Self,...)
-		if k.Docked then return Self end
-		return SetSidebar(Self,...)
+	function k.SetSidebar(Self,Collapsed,...)
+		if not k.Docked then return SetSidebar(Self,Collapsed,...)end
+		if Leaving then return Self end
+		Compact=Collapsed==true
+		Compose()
+		return Self
+	end
+	local ToggleSidebar=k.ToggleSidebar
+	function k.ToggleSidebar(Self)
+		if not k.Docked then return ToggleSidebar(Self)end
+		return Self:SetSidebar(not Compact)
 	end
 	function k.Search(...)
 		if Docked()then
 			Auto=false
 			OpenPanel()
-			Searching=os.clock()
-			for _,P in next,Pills do Fit(P.Tab)end
-			k.Tools.Position=UDim2.new(1,-k.Padding-8,0,k.Padding+22)
-			if k.ToolsButton then k.ToolsButton.HolderFrame.Visible=false end
-			k.Tools.Visible=true
 		end
 		return Search(...)
 	end
@@ -26108,8 +26136,7 @@ function f.Attach(g,k,o)
 				if Time.Text~=Now then Time.Text=Now end
 				SyncUser()
 			end
-			if Searching and os.clock()-Searching>0.6 and not k.Tools.Search.Box:IsFocused()and not Card.SearchList.Visible then EndSearch()end
-			Aim()
+			Aim(Delta)
 			Highlight()
 			Dock.ZIndex=k.ShowingSomething and-1 or 10000
 		end
