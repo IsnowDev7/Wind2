@@ -169,6 +169,25 @@ MainSection:Button({
     end,
 })
 
+-- Image: png or jpg link. Tap it to open the big preview.
+local ImageSection = Main:Group({
+    Box = true,
+    BoxBorder = true,
+})
+
+ImageSection:Label({
+    Text = "Image",
+    Weight = "Medium",
+    TextColor = "SecondaryForeground",
+    IsPadding = true,
+})
+
+ImageSection:Image({
+    Image = "https://i.imgur.com/kd65fBV.jpeg",
+    AspectRatio = 16 / 9,
+    ScaleType = "Crop", -- "Fit" shows the whole picture
+})
+
 local SettingsSection = Settings:Group({
     Box = true,
     BoxBorder = true,
