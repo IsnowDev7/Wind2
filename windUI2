@@ -75,11 +75,32 @@ local function B(C,D,E)local F=g.ThemeModule:SetThemeTag(C:FindFirstChild'Stroke
 TweenModule:Tween(C.Stroke,0.2,{ImageColor3=F.Color,ImageTransparency=F.Transparency}):Play()local G=g.ThemeModule:
 SetThemeTag(C.Stroke.Background,'ImageColor3','Island'..E)g.TweenModule:Tween(C.Stroke.Background,0.2,{ImageColor3=G.
 Color,ImageTransparency=G.Transparency}):Play()local H=g.ThemeModule:SetThemeTag(C.Shadow,'Color','IslandShadow'..E)g.
-TweenModule:Tween(C.Shadow,0.2,{Color=H.Color,Transparency=H.Transparency}):Play()end function k.RefreshActivities(C)
+TweenModule:Tween(C.Shadow,0.2,{Color=H.Color,Transparency=H.Transparency}):Play()end local function IslandFade(Root,Show)
+	Root:SetAttribute('WUIShown',Show)
+	if Show then Root.Visible=true end
+	local List={Root}
+	for _,Obj in next,Root:GetDescendants() do List[#List+1]=Obj end
+	for _,Obj in next,List do
+		for _,Prop in next,{'ImageTransparency','BackgroundTransparency','TextTransparency','Transparency'} do
+			local Ok,Current=pcall(function()return Obj[Prop] end)
+			if Ok and typeof(Current)=='number' then
+				local Key='WUIBase_'..Prop
+				if Obj:GetAttribute(Key)==nil then Obj:SetAttribute(Key,Current) end
+				g.TweenModule:Tween(Obj,0.3,{[Prop]=Show and Obj:GetAttribute(Key) or 1},Enum.EasingStyle.Quint,Enum.EasingDirection.Out):Play()
+			end
+		end
+	end
+	if not Show then
+		task.delay(0.32,function()
+			if Root:GetAttribute('WUIShown')==false then Root.Visible=false end
+		end)
+	end
+end
+function k.RefreshActivities(C)
 local D,E=g:GenerateGUID(),g:GenerateGUID()if C.BigCurrentActivity and C.BigCurrentActivity.Hidden then C.
 BigCurrentActivity=nil C.BigOpened=false end C.Opened=E C.Refreshing=D r.Parent=q.Small:FindFirstChild'Transparency's.
 Parent=q.Big:FindFirstChild'Transparency'if not C.CurrentActivity or C.CurrentActivity.Hidden then C.CurrentActivity=w(C
-.Activities)end B(q,r,'')if not o then g.TweenModule:Tween(q,0.5,{Size=UDim2.new(0,k.SafeSize.X,0,k.SafeSize.Y),Position
+.Activities)end IslandFade(q,C.CurrentActivity~=nil and not C.CurrentActivity.Hidden) B(q,r,'')if not o then g.TweenModule:Tween(q,0.5,{Size=UDim2.new(0,k.SafeSize.X,0,k.SafeSize.Y),Position
 =UDim2.new(0.5,0,0.5,0)},Enum.EasingStyle.Quint,Enum.EasingDirection.Out):Play()end g.TweenModule:Tween(q.Small:
 FindFirstChild'Transparency',0.16,{GroupTransparency=1}):Play()g.TweenModule:Tween(q.Big:FindFirstChild'Transparency',
 0.16,{GroupTransparency=1}):Play()for F,G in next,m do m[F]=nil G.Frame.Stroke.Fallback.Visible=false g.TweenModule:
@@ -543,15 +564,17 @@ local function Track(Input)
 	local Origin=Bar.AbsolutePosition
 	local Scale=g.UIScale
 	local Left,Width=H.AbsolutePosition.X,H.AbsoluteSize.X
+	local Count=#m.AllButtons
 	local X=math.clamp(Input.Position.X,Left,Left+Width)
 	Target.X=math.clamp((X-Origin.X)/Scale,(Left-Origin.X)/Scale+LensW/2,(Left+Width-Origin.X)/Scale-LensW/2)
 	Target.Y=(H.AbsolutePosition.Y+H.AbsoluteSize.Y/2-Origin.Y)/Scale
-	SetHover(Nearest(X))
+	local Index=Count>0 and math.clamp(math.floor((X-Left)/math.max(Width,1)*Count)+1,1,Count) or nil
+	SetHover(Index and m.AllButtons[Index] or nil)
 end
 g:AddSignal(g.Services.RunService.Heartbeat,function(dt)
 	if not Lens.Visible then Cur=nil return end
 	if not Cur then Cur={X=Target.X,Y=Target.Y} end
-	local k=1-math.exp(-dt*22)
+	local k=1-math.exp(-dt*40)
 	Cur.X=Cur.X+(Target.X-Cur.X)*k
 	Cur.Y=Cur.Y+(Target.Y-Cur.Y)*k
 	Lens.Position=UDim2.fromOffset(Cur.X,Cur.Y)
