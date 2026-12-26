@@ -22760,6 +22760,23 @@ function K.Body(h,Gap)
 	})
 	return i,Body
 end
+function K.Seen(Object)
+	while Object and Object:IsA'GuiObject'do
+		if not Object.Visible then return false end
+		Object=Object.Parent
+	end
+	return Object~=nil
+end
+function K.OnSeen(Object,Run)
+	task.defer(function()
+		local Around=Object
+		while Around and Around:IsA'GuiObject'do
+			C:AddSignal(Around:GetPropertyChangedSignal'Visible',function()if K.Seen(Object)then Run()end end)
+			Around=Around.Parent
+		end
+		if K.Seen(Object)then Run()end
+	end)
+end
 function K.InBox(Parent)
 	for _=1,6 do
 		if not Parent then return false end
@@ -23754,10 +23771,10 @@ function f.New(g,h)
 	local Live=true
 	task.spawn(function()
 		while Live and i.Holder.Parent do
-			Beat(0.95)
+			if K.Seen(i.Holder)then Beat(0.95)end
 			task.wait(1.4)
 			if not(Live and i.Holder.Parent)then break end
-			Beat(0.5)
+			if K.Seen(i.Holder)then Beat(0.5)end
 			task.wait(1.4)
 		end
 	end)
@@ -24012,15 +24029,29 @@ local function Plot(i,h,Body,Say)
 			end
 		end
 	end
-	local function Update(Time)
+	local Dirty,Drawn=false,0
+	local function Refresh()
+		Dirty=not K.Seen(Area)
+		if Dirty then return end
 		Axes()
+		Draw()
+	end
+	local function Update(Time)
 		C.TweenModule:StopTween(Blend,'Value')
+		Dirty=not K.Seen(Area)
+		if Dirty then Blend.Value=1 return end
+		Axes()
 		Blend.Value=0
 		Draw()
 		K.Tween(Blend,Time or 0.45,{Value=1})
 	end
-	C:AddSignal(Blend:GetPropertyChangedSignal'Value',Draw)
-	C:AddSignal(Field:GetPropertyChangedSignal'AbsoluteSize',function()Axes()Draw()end)
+	C:AddSignal(Blend:GetPropertyChangedSignal'Value',function()
+		if Dirty or Blend.Value<1 and os.clock()-Drawn<1/30 then return end
+		Drawn=os.clock()
+		Draw()
+	end)
+	K.OnSeen(Area,function()if Dirty then Refresh()end end)
+	C:AddSignal(Field:GetPropertyChangedSignal'AbsoluteSize',Refresh)
 
 	local Cross=New('Frame',{Name='Cross',AnchorPoint=Vector2.new(0.5,0),Size=UDim2.new(0,1,1,0),BorderSizePixel=0,BackgroundColor3=K.ColorOf'ElementTitle',BackgroundTransparency=0.5,Visible=false,ZIndex=4,Parent=Field})
 	local Tip=New('TextLabel',{Name='Tip',Text='',AutomaticSize='XY',Size=UDim2.new(0,0,0,0),TextSize=Px(9.5),FontFace=C:SetFont'Medium',TextXAlignment='Left',BackgroundTransparency=0,ThemeTag={BackgroundColor3='Background',TextColor3='Foreground'},Visible=false,ZIndex=30,Parent=Field},{
@@ -25610,6 +25641,8 @@ function f.Attach(g,k,o)
 	local Shown,Ready,Greeted,WasOpen,Auto,Leaving=false,false,false,false,false,false
 	local Before,Active,Origin,Kept,Broad
 	local Compact,Folds=false,0
+	local Shape,Room=Vector2.new(0,0),nil
+	local Low=math.ceil(k.Radius*3.1)
 	local Cur,Vel={X=0,Y=0,W=0,H=0},{X=0,Y=0,W=0,H=0}
 	local Goal={X=0,Y=0,W=0,H=0}
 	local ShowToken,LeaveToken,Clock=0,0,0
@@ -25618,7 +25651,6 @@ function f.Attach(g,k,o)
 	local Dock=New('Frame',{Name='Dock',AnchorPoint=Vector2.new(0.5,1),Position=UDim2.new(0.5,0,1,High+40),Size=UDim2.fromOffset(480,High),BackgroundTransparency=1,Active=true,Visible=false,ZIndex=10000,Parent=Holder.Parent},{
 		New('UICorner',{CornerRadius=UDim.new(1,0)}),
 		New('UIShadow',{BlurRadius=UDim.new(0,36),ThemeTag={Color='Shadow'}}),
-		New('UIBlur',{Strength='Heavy'}),
 	})
 	C:DynamicShape(High/2,'Squircle',{Name='Back',Size=UDim2.new(1,0,1,0),ThemeTag={ImageColor3='Background'},Parent=Dock})
 	Border:Glass{Radius=High/2,Name='GlassRim',Strength=1,ZIndex=2,Parent=Dock}
@@ -25670,6 +25702,7 @@ function f.Attach(g,k,o)
 		local Page=Tab.ContentFrame
 		Page.AnchorPoint=Vector2.new(0.5,1)
 		Page.Position=UDim2.new(0.5,0,1,0)
+		Page.Size=UDim2.fromOffset(Shape.X,Shape.Y)
 	end
 	local function Unfit(Tab)
 		local Page=Tab.ContentFrame
@@ -25744,14 +25777,22 @@ function f.Attach(g,k,o)
 	local function Aim(Delta)
 		local W,H=Measure()
 		k.Size=Vector2.new(W,H)
+		if Shape.X~=W-k.Padding*2 then
+			Shape=Vector2.new(W-k.Padding*2,H-k.Padding*2)
+			for _,P in next,Pills do P.Tab.ContentFrame.Size=UDim2.fromOffset(Shape.X,Shape.Y)end
+		end
 		local Span=Compact and 74+Wide+Slots.Width+16 or W
 		Broad=Broad and Broad+(Span-Broad)*(1-math.exp(-(Delta or 1)*13))or Span
 		if math.abs(Span-Broad)<0.5 then Broad=Span end
-		Dock.Size=UDim2.fromOffset(math.round(Broad),High)
-		Row.Size=UDim2.new(1,-74-Slots.Width,1,0)
+		local Bar=UDim2.fromOffset(math.round(Broad),High)
+		if Dock.Size~=Bar then Dock.Size=Bar end
+		if Room~=Slots.Width then
+			Room=Slots.Width
+			Row.Size=UDim2.new(1,-74-Room,1,0)
+		end
 		local Base=-(Edge+High+Gap)
 		if not k.Opened then
-			Goal.X,Goal.Y,Goal.W,Goal.H=Center(Origin),Base+Gap+14,84,46
+			Goal.X,Goal.Y,Goal.W,Goal.H=Center(Origin),Base+Gap+14,math.max(84,Low),Low
 			return
 		end
 		local P=Current()
@@ -25781,7 +25822,7 @@ function f.Attach(g,k,o)
 			end
 			if math.abs(To-Cur[Key])<0.3 and math.abs(Vel[Key])<4 then Cur[Key],Vel[Key]=To,0 else Moving=true end
 		end
-		local Size=UDim2.fromOffset(math.max(math.round(Cur.W),8),math.max(math.round(Cur.H),8))
+		local Size=UDim2.fromOffset(math.max(math.round(Cur.W),Low),math.max(math.round(Cur.H),Low))
 		local Position=UDim2.new(0.5,math.round(Cur.X),1,math.round(Cur.Y))
 		if Card.Size~=Size then Card.Size=Size end
 		if Holder.Size~=Size then Holder.Size=Size end
@@ -25796,7 +25837,7 @@ function f.Attach(g,k,o)
 		if k.Opened then return end
 		Origin=Current()
 		if not Holder.Visible then
-			Cur.X,Cur.Y,Cur.W,Cur.H=Center(Origin),-(Edge+High)+14,84,46
+			Cur.X,Cur.Y,Cur.W,Cur.H=Center(Origin),-(Edge+High)+14,math.max(84,Low),Low
 			for Key in next,Vel do Vel[Key]=0 end
 			Step(0)
 		end
@@ -26141,8 +26182,12 @@ function f.Attach(g,k,o)
 			Highlight()
 			Dock.ZIndex=k.ShowingSomething and-1 or 10000
 		end
-		if Holder.Visible then Step(Delta)end
+		if Holder.Visible then Step(math.min(Delta,0.05))end
 	end)
+
+	local function Frost()Holder.Blur.Visible=Card.ImageTransparency>0.01 end
+	C.ThemeModule.OnThemeChange:Connect(function()task.delay(0.6,Frost)end)
+	Frost()
 
 	k:SetDock(k.Saved.Get'Dock'or Props.Dock or 2,true)
 end
