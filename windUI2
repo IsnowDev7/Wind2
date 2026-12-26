@@ -575,7 +575,9 @@ function g.Glass(h,i)
 		f:New('UICorner',{CornerRadius=UDim.new(0,i.Radius)}),
 		f:New('UIShadow',{BlurRadius=UDim.new(0,i.Blur or 12),ShowBehindParent=false,Color=Color3.fromHex'#000000',Transparency=0.4}),
 	})
-	for _,Layer in next,{{2,0.07},{4,0.05},{7,0.035},{11,0.025}}do
+	for _,Layer in next,
+{{1.2,0.1},{5,0.03}}
+do
 		f:DynamicShape(i.Radius,'SquircleStroke_Inner_'..Layer[1],{Name='Glow',Size=UDim2.new(1,0,1,0),ImageColor3=Color3.fromHex'#ffffff',ImageTransparency=1-math.min(Layer[2]*Power,1),Parent=j},{
 			f:New('UIGradient',{Rotation=90,Transparency=NumberSequence.new{NumberSequenceKeypoint.new(0,0),NumberSequenceKeypoint.new(0.5,0.5),NumberSequenceKeypoint.new(1,0.15)}}),
 		})
@@ -822,7 +824,9 @@ New(n,o)local p:g.ColorpickerComponentType={Color=o.Color or Color3.fromRGB(255,
 GlobalScale),Set=nil}local q,r,s,t,u,v,w,x,y=p.Color,p.Transparency,false,math.round(16*f.GlobalScale)*2,math.round(13*f
 .GlobalScale),{}if o.HSB then w,x,y=o.HSB.H,o.HSB.S,o.HSB.B else w,x,y=p.Color:ToHSV()end local z=i:New{Size=Vector2.
 new(p.Width,0),Window=o.Window,Parent=o.Parent,DefaultScale=1.28}z.HolderFrame.AnchorPoint=Vector2.new(0.5,0.5)z.
-HolderFrame.Position=UDim2.new(0.5,0,0.5,0)z.HolderFrame.AutomaticSize='Y'z.ModalFrame.AutomaticSize='Y'f:New(
+HolderFrame.Position=UDim2.new(0.5,0,0.5,0)
+z:AutoHeight()
+f:New(
 'UIListLayout',{Parent=z.ModalFrame,FillDirection='Vertical',Padding=UDim.new(0,-p.Padding)})local A,C,D,E=f:New('Frame'
 ,{Size=UDim2.new(1,0,0,t),BackgroundTransparency=1,Parent=z.ModalFrame,ZIndex=9999},{f:New('UIListLayout',{FillDirection
 ='Horizontal',Padding=UDim.new(0,p.Padding),VerticalAlignment='Center'}),f:New('UIPadding',{PaddingTop=UDim.new(0,p.
@@ -1005,9 +1009,17 @@ UIScale)+(ai.HoldFrame.Visible and math.round(ai.HoldFrame.AbsoluteSize.X/ae.UIS
 AbsolutePosition.Y/ae.UIScale)-m.Y)if c and not d then h.Position=k()end if not c and not d then h.Position=UDim2.new(1,
 0,0.5,0)end end local function m()e.Size=UDim2.new(0,aj.Width,0,math.min(e.UIListLayout.AbsoluteContentSize.Y/ae.UIScale
 +(aj.Padding*2),ak))end ae:AddSignal(ai.HoldFrame:GetPropertyChangedSignal'AbsolutePosition',l)l()ae:AddSignal(e.
-UIListLayout:GetPropertyChangedSignal'AbsoluteContentSize',m)m()local GlassFrame=ae:New('Frame',{Name='SelectionGlass',BackgroundTransparency=1,Visible=false,ZIndex=50,Size=UDim2.new(0,0,0,0),Parent=h})
+UIListLayout:GetPropertyChangedSignal'AbsoluteContentSize',m)m()local GlassFrame=ae:New('Frame',{Name='SelectionGlass',BackgroundTransparency=1,Visible=false,
+ZIndex=50,AnchorPoint=Vector2.new(0.5,0.5),Size=UDim2.new(0,0,0,0),Parent=h})
+local GlassScale=ae:New('UIScale',{Scale=1,Parent=GlassFrame})
+local GlassEdge=ac(ab.Parent.Border):New{Radius=aj.Radius-aj.Padding,IsSlice=true,IsChange=true,IsTransparent=true}
+GlassEdge.ZIndex=2
+GlassEdge.Parent=GlassFrame
+local GlassShadow=ae:New('Frame',{Name='Shadow',Size=UDim2.new(1,0,1,0),BackgroundTransparency=1,Visible=false,ZIndex=-1,Parent=GlassFrame},{ae:New('UICorner',{CornerRadius=UDim.new(0,aj.Radius-aj.Padding)}),ae:New('UIShadow',{BlurRadius=UDim.new(0,6),ShowBehindParent=false,ThemeTag={Color='Hover'}})})
+
 local GlassFill=ae:DynamicShape(aj.Radius-aj.Padding,'Squircle',{Name='Fill',Size=UDim2.new(1,0,1,0),ImageColor3=Color3.fromHex'#ffffff',ImageTransparency=0.86,Parent=GlassFrame})
-local GlassRim=ac(ab.Parent.Border):Glass{Radius=aj.Radius-aj.Padding,Name='Rim',Strength=0.8,Parent=GlassFrame}
+local GlassRim=ac(ab.Parent.Border):Glass{Radius=aj.Radius-aj.Padding,
+Name='Rim',Strength=0.6,Parent=GlassFrame}
 local GlassDrag,GlassOn,GlassScrolled,GlassOption,GlassPress,GlassSnap,GlassCur,GlassLastHold=false,false,false,nil,nil,true,nil,nil
 local function GlassTargetRow()
 	if GlassDrag and GlassOption and GlassOption.Frame then return GlassOption.Frame,true end
@@ -1031,7 +1043,12 @@ local function GlassRowAt(Point)
 	return nil
 end
 ae:AddSignal(e:GetPropertyChangedSignal'CanvasPosition',function()
-	if GlassDrag then GlassScrolled=true end
+	
+if GlassDrag and e.ScrollingEnabled then
+		GlassScrolled=true GlassDrag=false GlassOption=nil GlassPress=nil
+		for _,Opt in next,al do Opt:Set(Opt.Selected and'Selected'or'')end
+	end
+
 end)
 ae:AddSignal(ae.Services.RunService.Heartbeat,function(dt)
 	if not GlassOn or d or not c then GlassFrame.Visible=false GlassCur=nil return end
@@ -1041,7 +1058,8 @@ ae:AddSignal(ae.Services.RunService.Heartbeat,function(dt)
 	local P,S=Row.AbsolutePosition,Row.AbsoluteSize
 	if P.Y+S.Y<Top or P.Y>Top+e.AbsoluteSize.Y then GlassFrame.Visible=false GlassCur=nil return end
 	local Scale=ae.UIScale
-	local Pad=Hold and 4 or 0
+	
+local Pad=Hold and 3 or 0
 	local Origin=h.AbsolutePosition
 	local X=(P.X-Origin.X)/Scale-Pad
 	local Y=(P.Y-Origin.Y)/Scale-Pad
@@ -1058,23 +1076,43 @@ ae:AddSignal(ae.Services.RunService.Heartbeat,function(dt)
 		GlassCur.H=GlassCur.H+(Hh-GlassCur.H)*k
 	end
 	GlassFrame.Visible=true
-	GlassFrame.Position=UDim2.fromOffset(GlassCur.X,GlassCur.Y)
+	
+GlassFrame.Position=UDim2.fromOffset(GlassCur.X+GlassCur.W/2,GlassCur.Y+GlassCur.H/2)
 	GlassFrame.Size=UDim2.fromOffset(GlassCur.W,GlassCur.H)
 	if GlassLastHold~=Hold then
 		GlassLastHold=Hold
-		ae.TweenModule:Tween(GlassFill,0.2,{ImageTransparency=Hold and 0.78 or 0.86}):Play()
+		
+ae.TweenModule:Tween(GlassFill,0.2,{ImageTransparency=Hold and 0.8 or 0.86}):Play()
+		if Hold then ae.TweenModule:CustomTween(GlassScale,0.55,{Scale=1.1},'Spring')
+		else ae.TweenModule:Tween(GlassScale,0.54,{Scale=1},Enum.EasingStyle.Quint,Enum.EasingDirection.Out):Play()end
+		for Name,Fade in next,{BlackBorder=0.9,WhiteBorder=0.8,BlackShade=0.78,WhiteShade=0.78}do
+			ae.TweenModule:Tween(GlassEdge[Name],0.2,{ImageTransparency=Hold and Fade or 1}):Play()
+		end
+		GlassShadow.Visible=Hold 
 	end
 end)
 ae:AddSignal(ae.Services.UserInputService.InputChanged,function(Input)
 	if not GlassDrag or not c or d then return end
 	if Input.UserInputType~=Enum.UserInputType.Touch and Input.UserInputType~=Enum.UserInputType.MouseMovement then return end
 	local Opt=GlassRowAt(Vector2.new(Input.Position.X,Input.Position.Y))
-	if Opt and Opt~=GlassOption then GlassOption=Opt end
+	
+if Opt and Opt~=GlassOption then
+		-- The row under the lens lights up, like in the color picker
+		if not aj.IsMulti and not aj.Advanced then
+			for _,Other in next,al do if Other~=Opt then Other:Set''end end
+			Opt:Set'Selected'
+		end
+		GlassOption=Opt
+	end
+
 end)
 ae:AddSignal(ae.Services.UserInputService.InputEnded,function(Input)
+	
+if Input.UserInputType~=Enum.UserInputType.Touch and Input.UserInputType~=Enum.UserInputType.MouseButton1 then return end
+	e.ScrollingEnabled=true
 	if not GlassDrag then return end
-	if Input.UserInputType~=Enum.UserInputType.Touch and Input.UserInputType~=Enum.UserInputType.MouseButton1 then return end
 	GlassDrag=false
+
 	local Opt,Pressed=GlassOption,GlassPress
 	GlassOption=nil
 	GlassPress=nil
@@ -1091,9 +1129,13 @@ ae:AddSignal(ae.Services.UserInputService.InputEnded,function(Input)
 		else
 			aj:Select(aj.AllowNone and(aj.Selected~=Opt.Title and Opt.Title or'')or Opt.Title)
 		end
-		if Opt.OnClick then pcall(function()Opt.OnClick(aj)end)end
+		
+if Opt.OnClick then pcall(function()Opt.OnClick(aj)end)end
+	elseif not aj.Advanced then
+		for _,Other in next,al do Other:Set(Other.Selected and'Selected'or'')end
 	end
 	GlassRefresh(false)
+
 end)
 function aj.Open(n)c=true d=nil j.Visible=true e.Parent=h:FindFirstChild'Transparency'e.Visible=true k()m()ai.Window.ActiveDialogs[aj.Index]=aj ai.Window:ShowSomething()GlassOn=true GlassRefresh(true)for _,Opt in next,al do Opt:Set(Opt.Selected and'Selected'or'')end task.spawn(function()task.wait(0.55)if c and not d and not GlassDrag then GlassRefresh(true)end end)local o
 =ae.ThemeModule:SetThemeTag(h.Background,'GroupColor3',aj.MenuColor)ae.TweenModule:Tween(h.Background,0.11,{GroupColor3=
@@ -1111,7 +1153,9 @@ TweenModule:Tween(h.Shadow.UICorner,0.45,{CornerRadius=UDim.new(0,aj.Radius)},En
 EasingDirection.Out):Play()h.Background.Fallback.UICorner.CornerRadius=UDim.new(0,h.Size.Y.Offset/2)ae.TweenModule:
 Tween(h.Background.Fallback.UICorner,0.45,{CornerRadius=UDim.new(0,aj.Radius)},Enum.EasingStyle.Quint,Enum.
 EasingDirection.Out):Play()end end)task.spawn(function()task.wait(0.43)if not d then e.Parent=h.Static end end)end end)
-if ai.OnOpen then ai.OnOpen()end return n end function aj.Close(n)GlassDrag=false GlassOn=false GlassOption=nil GlassPress=nil GlassFrame.Visible=false for _,Opt in next,al do Opt:Set(Opt.Selected and'Selected'or'')end local o=ae:GenerateGUID()d=o e.Parent=h:FindFirstChild'Transparency'ai.Window.ActiveDialogs[aj.Index]=nil if next(ai.Window.ActiveDialogs)==nil then ai.Window:HideSomething()
+if ai.OnOpen then ai.OnOpen()end return n end 
+function aj.Close(n)e.ScrollingEnabled=true GlassDrag=false
+ GlassOn=false GlassOption=nil GlassPress=nil GlassFrame.Visible=false for _,Opt in next,al do Opt:Set(Opt.Selected and'Selected'or'')end local o=ae:GenerateGUID()d=o e.Parent=h:FindFirstChild'Transparency'ai.Window.ActiveDialogs[aj.Index]=nil if next(ai.Window.ActiveDialogs)==nil then ai.Window:HideSomething()
 end ae.TweenModule:Tween(h,0.3,{Size=UDim2.new(0,math.round(ai.HoldFrame.AbsoluteSize.X/ae.UIScale),0,math.round(ai.
 HoldFrame.AbsoluteSize.Y/ae.UIScale))},Enum.EasingStyle.Quint,Enum.EasingDirection.Out):Play()ae.TweenModule:Tween(h:
 FindFirstChild'Transparency',0.3,{GroupTransparency=1}):Play()local p=ae.ThemeModule:SetThemeTag(h.Shadow.UIShadow,
@@ -1168,7 +1212,12 @@ end end if v and not t.Color then local I=ae.ThemeModule:SetThemeTag(v,'ImageCol
 SelectedIconColor or t.IconColor)if aj.IsTween then ae.TweenModule:Tween(v,0.08,{ImageColor3=I.Color,ImageTransparency=I
 .Transparency}):Play()end end local I=ae.ThemeModule:SetThemeTag(w,'ImageColor3',F=='Selected'and t.
 SelectedCheckmarkIconColor or t.CheckmarkIconColor)if aj.IsTween then ae.TweenModule:Tween(w,0.08,{ImageColor3=I.Color,
-ImageTransparency=I.Transparency}):Play()end end t.Frame=D table.insert(al,t)ae:AddSignal(C.InputBegan,function(E:InputObject)if ae:IsInputClick(E)and c and not d then GlassDrag=true GlassScrolled=false GlassPress=t GlassOption=t GlassTo(D,true)end end)ae:AddSignal(C.MouseButton1Click,function()if aj.IsMulti then if b[t.Index]then local E=0 for F in next,b do E+=1 end if aj.AllowNone or E>1 then b[t.Index]=nil end else
+ImageTransparency=I.Transparency}):Play()end end t.Frame=D table.insert(al,t)ae:AddSignal(C.InputBegan,function(E:InputObject)if ae:IsInputClick(E)and c and not d then GlassDrag=true GlassScrolled=false GlassPress=t 
+GlassOption=t GlassTo(D,true)
+	if e.AbsoluteCanvasSize.Y<=e.AbsoluteWindowSize.Y+1 then e.ScrollingEnabled=false
+	else task.delay(0.2,function()if GlassDrag and GlassPress==t then e.ScrollingEnabled=false end end)end
+
+end end)ae:AddSignal(C.MouseButton1Click,function()if aj.IsMulti then if b[t.Index]then local E=0 for F in next,b do E+=1 end if aj.AllowNone or E>1 then b[t.Index]=nil end else
 b[t.Index]=t.Title end aj:Select(b)else aj:Select(o.AllowNone and(o.Selected~=t.Title and t.Title or'')or t.Title)end if
 t.OnClick then pcall(function(...)t.OnClick(aj)end)end end)ae.ThemeModule.OnThemeChange:Connect(function()D.Highlight.
 ImageColor3=ae.ThemeModule:GetProperty(t.OptionColor).Transparency<0.5 and(ae.ColorModule:GetPerceivedBrightness(ae.
@@ -1377,7 +1426,23 @@ ae:AddSignal(ak:GetPropertyChangedSignal'Parent',function()if ak.Parent then Rim
 Radius)}),ae:New('UIShadow',{Name='Shadow',BlurRadius=UDim.new(0,48),ThemeTag={Color='ShadowHidden'}}),ae:New('Frame',{
 Name='Static',BackgroundTransparency=1,Size=UDim2.new(1,0,1,0)}),ae:New('CanvasGroup',{Name='Transparency',
 BackgroundTransparency=1,Size=UDim2.new(1,0,1,0),GroupTransparency=1},{ak,Rim})})ae:AddSignal(ak.InputBegan,function(b:
-InputObject)if ae:IsInputClick(b)and not ae:IsInputExist(b)then ae:AddInput(b)end end)aj.HolderFrame=al aj.ModalFrame=ak
+InputObject)if ae:IsInputClick(b)and not ae:IsInputExist(b)then ae:AddInput(b)end end)
+aj.HolderFrame=al aj.ModalFrame=ak
+	function aj.AutoHeight(b)
+		ak.AutomaticSize='Y'
+		ak.Size=UDim2.new(1,0,0,0)
+		local function Fit()
+			-- The modal can be scaled, so compare with its own width
+			local Scale=al.AbsoluteSize.X/math.max(al.Size.X.Offset,1)
+			if Scale<=0 then return end
+			local Height=math.ceil(ak.AbsoluteSize.Y/Scale)
+			if al.Size.Y.Offset~=Height then al.Size=UDim2.fromOffset(al.Size.X.Offset,Height)end
+		end
+		ae:AddSignal(ak:GetPropertyChangedSignal'AbsoluteSize',Fit)
+		Fit()
+		return b
+	end
+
 function aj.Open(b)b.Closed=false ak.Parent=al:FindFirstChild'Transparency'al.Visible=true if ai.Window and ai.Window.
 ActiveDialogs then ai.Window:ShowSomething()ai.Window.ActiveDialogs[aj.Index]=aj end local c=ae.ThemeModule:SetThemeTag(
 al.Shadow,'Color','Shadow')ae.TweenModule:Tween(al:FindFirstChild'Transparency',0.18,{GroupTransparency=0}):Play()ae.
@@ -1534,8 +1599,9 @@ p=n.Icon end local q=ae:New('Frame',{Size=UDim2.new(1,0,1,0),BackgroundTranspare
 ae:New('UIListLayout',{FillDirection='Horizontal',VerticalAlignment='Center',HorizontalAlignment='Center'}),ae:New(
 'TextLabel',{AutomaticSize='XY',BackgroundTransparency=1,Text=o,Name='Title',TextSize=13,FontFace=ae:SetFont'Medium',
 ThemeTag={TextColor3=ak.TitleColor}})})al[m]={Title=o,Icon=p,Frame=q,Index=m}end return k end function ak.Select(k,l,m,n
-)k.Selected=l if k.OnChange then k.OnChange(l)end for o,p in next,al do if p.Title==l then local q=((o-1)/(#ak.Options-1
-))ae.TweenModule:Tween(b.BarHolder,m and 0 or(n or 0.4),{Position=UDim2.new(q-(((q-0.5)*2)*(1/#ak.Options/2)),0,0.5,0)},
+)k.Selected=l if k.OnChange then k.OnChange(l)end for o,p in next,al do if p.Title==l then 
+local q=((o-1)/math.max(#ak.Options-1,1))
+ae.TweenModule:Tween(b.BarHolder,m and 0 or(n or 0.4),{Position=UDim2.new(q-(((q-0.5)*2)*(1/#ak.Options/2)),0,0.5,0)},
 Enum.EasingStyle.Quint,Enum.EasingDirection.Out):Play()local r=ae.ThemeModule:SetThemeTag(p.Frame.Title,'TextColor3',ak.
 SelectedTitleColor)ae.TweenModule:Tween(p.Frame.Title,m and 0 or 0.12,{TextColor3=r.Color,TextTransparency=r.
 Transparency}):Play()if p.Icon then local s=ae.ThemeModule:SetThemeTag(p.Frame.Icon,'ImageColor3',ak.SelectedIconColor)
@@ -2499,7 +2565,9 @@ an,ao)local N:ae.DialogType={Index=af:GenerateGUID(),Title=ao.Title or'Dialog',I
 ao.Actions or{},ActionsDirection=ao.ActionsDirection or'Horizontal',IconColor=ao.IconColor or'StretchButtonIcon',Width=
 ao.Width or math.round(150*af.GlobalScale),Padding=math.round(9*af.GlobalScale),Opened=false,Close=nil,Open=nil}local O=
 aj:New{Size=Vector2.new(N.Width,0),Parent=r,Window=k,DefaultScale=1.28}O.HolderFrame.AnchorPoint=Vector2.new(0.5,0.5)O.
-HolderFrame.Position=UDim2.new(0.5,0,0.5,0)O.HolderFrame.AutomaticSize='Y'O.ModalFrame.AutomaticSize='Y'af:New(
+HolderFrame.Position=UDim2.new(0.5,0,0.5,0)
+O:AutoHeight()
+af:New(
 'UIListLayout',{Parent=O.ModalFrame,FillDirection='Vertical',Padding=UDim.new(0,-N.Padding/2)})local P=N.Icon and af.
 IconsModule:GetImage{Icon=N.Icon,IconSize=math.round(12*af.GlobalScale),IconTheme=N.IconColor}or nil local Q,R=af:New(
 'TextLabel',{Size=UDim2.new(1,P and(-math.round(12*af.GlobalScale)-(N.Padding/2))or 0,0,0),Text=N.Title,AutomaticSize=
@@ -21943,8 +22011,9 @@ ah.TextModule=ac(ab.Text):Init(ah)ah.LanguageModule=ac(ab.Language):Init(ah)loca
 UserInputService.InputBegan:Connect(function(ak)task.defer(function()if ah:IsInputClick(ak)and not ah:IsInputExist(ak)
 then ag.CurrentInput=aj ah:AddInput(ak)end end)end)ah.Services.UserInputService.InputChanged:Connect(function(ak)task.
 defer(function()if ah:IsInputMove(ak)and not ah:IsInputExist(ak)then ag.CurrentInput=aj end end)end)ah.Services.
-UserInputService.InputEnded:Connect(function(ak)if ah:IsInputClick(ak)and ah:IsInputExist(ak)then ag.CurrentInput=nil ah
-:RemoveInput(ak)end end)return ah end return ag end)()end,[86]=function()local aa,ab,ac=a(86)local ad return(function(
+UserInputService.InputEnded:Connect(function(ak)if ah:IsInputClick(ak)and ah:IsInputExist(ak)then 
+ag.CurrentInput=nil task.defer(function()ah:RemoveInput(ak)end)
+end end)return ah end return ag end)()end,[86]=function()local aa,ab,ac=a(86)local ad return(function(
 ...)local ae={}function ae.CloneRef<T>(af,ag)return cloneref and cloneref(ag)or clonereference and clonereference(ag)or
 ag end return ae end)()end,[87]=function()local aa,ab,ac=a(87)local ad return(function(...)local ae,af:Types.
 ColorModuleType=ac(ab.Parent.Parent.Parent.types),{Luminance=nil,Contrast=nil,GetPerceivedBrightness=nil,
@@ -22635,6 +22704,22 @@ function K.InBox(Parent)
 	return false
 end
 function K.Save(h)if h.Flag and h.Config then h.Config:SaveChanges(h)end end
+-- Stops the page from scrolling while a control inside it is dragged
+function K.Scroll(Object,On)
+	local Page=Object:FindFirstAncestorWhichIsA'ScrollingFrame'
+	if Page then Page.ScrollingEnabled=On end
+end
+-- Height of Box follows Content. An overlay inside an auto-sized box can hold it open at its tallest height.
+function K.Fit(Box,Content,Extra,Least)
+	Box.AutomaticSize='None'
+	local function Fit()
+		local Height=math.max(math.ceil(Content.AbsoluteSize.Y/C.UIScale+(Extra or 0)),Least or 0)
+		if Box.Size.Y.Offset~=Height or Box.Size.Y.Scale~=0 then Box.Size=UDim2.new(Box.Size.X.Scale,Box.Size.X.Offset,0,Height)end
+	end
+	C:AddSignal(Content:GetPropertyChangedSignal'AbsoluteSize',Fit)
+	C:AddSignal(Box:GetPropertyChangedSignal'Size',Fit)
+	Fit()
+end
 -- Colored glow over a card: strongest in the bottom right corner. To() blends color and power.
 function K.Glow(Parent,Radius,Options)
 	Options=Options or{}
@@ -22649,9 +22734,7 @@ function K.Glow(Parent,Radius,Options)
 		return New('UIGradient',{Rotation=35,Transparency=NumberSequence.new{NumberSequenceKeypoint.new(0,Start),NumberSequenceKeypoint.new(0.45,Middle),NumberSequenceKeypoint.new(1,0)}})
 	end
 	Add(C:DynamicShape(Radius,'Squircle',{Name='Fill',Size=UDim2.new(1,0,1,0),Parent=Holder},{Ramp(0.95,0.7)}),'ImageColor3','ImageTransparency',Options.Fill or 0.34)
-	for _,L in next,{{1,0.55},{3,0.2},{6,0.12},{11,0.08}}do
-		Add(C:DynamicShape(Radius,'SquircleStroke_Inner_'..L[1],{Name='Rim',Size=UDim2.new(1,0,1,0),Parent=Holder},{Ramp(0.75,0.45)}),'ImageColor3','ImageTransparency',L[2])
-	end
+	Add(C:DynamicShape(Radius,'SquircleOutline',{Name='Rim',Size=UDim2.new(1,0,1,0),Parent=Holder},{Ramp(0.75,0.45)}),'ImageColor3','ImageTransparency',0.5)
 	if Options.Shadow~=false then
 		Add(New('UIShadow',{BlurRadius=UDim.new(0,18),ShowBehindParent=false,Parent=Holder}),'Color','Transparency',0.45)
 	end
@@ -23031,43 +23114,43 @@ end
 return f
 end)()end,
 [127]=function()local b,c,d=a(127)local e return(function(...)
--- Segmented: 2 to 4 choices side by side with a pill that slides to the chosen one
+-- Segmented: 2 to 4 choices side by side. Uses the slider lens of the color picker: press, drag, release.
 local K=d(c.Parent.Parent.ui.Kit)
+local Select=d(c.Parent.Parent.ui.Select)
 local C,Px=K.C,K.Px
-local New=function(...)return C:New(...)end
 local f={}
 function f.New(g,h)
 	local Options,Below=h.Options or{},h.FullWidth or h.Title==nil
-	local Accent,Fore=K.Accent(h)
+	local _,Fore=K.Accent(h)
 	local i,Parent
 	if Below then i,Parent=K.Body(h)else i,Parent=K.Row(h)end
-	local Count,Edge=math.max(#Options,1),Px(1.5)
-	local Track=C:DynamicShape(999,'Squircle',{Name='Segmented',Size=Below and UDim2.new(1,0,0,Px(22))or UDim2.fromOffset(h.Width or Count*Px(44),Px(20)),ThemeTag={ImageColor3='SliderSecondary'},Parent=Parent})
-	local Inner=New('Frame',{Name='Inner',Size=UDim2.new(1,-Edge*2,1,-Edge*2),Position=UDim2.fromOffset(Edge,Edge),BackgroundTransparency=1,Parent=Track})
-	local Pill=New('Frame',{Name='Pill',Size=UDim2.new(1/Count,0,1,0),BackgroundTransparency=1,Parent=Inner})
-	C:DynamicShape(999,'Squircle',{Name='Fill',Size=UDim2.new(1,0,1,0),ThemeTag={ImageColor3=Accent},Parent=Pill})
-	d(c.Parent.Parent.ui.Border):Glass{Radius=999,Name='GlassRim',ZIndex=2,Parent=Pill}
-	local Labels={}
-	i.Value=nil
-	function i.Set(j,Value,Silent)
-		local Index=table.find(Options,Value)
-		if not Index then return i end
-		local Same=i.Value==Value
+	local Box=C:New('Frame',{Name='Segmented',Size=Below and UDim2.new(1,0,0,Px(22))or UDim2.fromOffset(h.Width or math.max(#Options,1)*Px(46),Px(21)),BackgroundTransparency=1,Parent=Parent})
+	local First=h.Value
+	if not table.find(Options,First)then First=Options[1]end
+	i.Value=First
+	local S=Select:New{Options=Options,Selected=First,Window=h.Window,Parent=Box,BarColor=h.AccentColor,SelectedTitleColor=h.AccentColor and Fore or nil,OnChange=function(Value)
+		-- Called for every move of the finger
+		if i.Value==Value then return end
 		i.Value=Value
-		K.Tween(Pill,Silent and 0 or 0.35,{Position=UDim2.new((Index-1)/Count,0,0,0)})
-		for N,Label in next,Labels do K.Paint(Label,'TextColor3',N==Index and Fore or'ElementTitle',Silent and 0 or 0.25)end
-		if not Same and not Silent then
-			if h.OnChange then task.spawn(h.OnChange,Value,Index)end
-			K.Save(h)
-		end
+		if h.OnChange then task.spawn(h.OnChange,Value,table.find(Options,Value))end
+		K.Save(h)
+	end}
+	for _,Object in next,S.HolderFrame:GetDescendants()do if Object:IsA'TextLabel'then Object.TextSize=Px(10)end end
+	-- The page must not scroll away while the finger is dragging
+	local Held=false
+	C:AddSignal(S.HolderFrame.InputBegan,function(Input)
+		if C:IsInputClick(Input)then Held=true K.Scroll(Box,false)end
+	end)
+	C:AddSignal(C.Services.UserInputService.InputEnded,function(Input)
+		if Held and C:IsInputClick(Input)then Held=false K.Scroll(Box,true)end
+	end)
+	function i.Set(j,Value,Silent)
+		if not table.find(Options,Value)then return i end
+		if Silent then i.Value=Value end
+		S:Select(Value,Silent)
 		return i
 	end
-	for N,Option in next,Options do
-		local Label=New('TextButton',{Name='Option',Text=tostring(Option),AutoButtonColor=false,Size=UDim2.new(1/Count,0,1,0),Position=UDim2.new((N-1)/Count,0,0,0),BackgroundTransparency=1,TextSize=Px(10),FontFace=C:SetFont'Medium',TextTruncate='AtEnd',ThemeTag={TextColor3='ElementTitle'},ZIndex=5,Parent=Inner})
-		Labels[N]=Label
-		C:AddSignal(Label.MouseButton1Click,function()i:Set(Option)end)
-	end
-	i:Set(h.Value~=nil and h.Value or Options[1],true)
+	i.Select=S
 	return i
 end
 return f
@@ -23303,7 +23386,7 @@ function f.New(g,h)
 		else Which=math.abs(X-One)<=math.abs(X-Two)and 1 or 2 end
 		Handles[Which][1].ZIndex=6
 		Handles[3-Which][1].ZIndex=5
-		if h.ScrollFrame then h.ScrollFrame.ScrollingEnabled=false end
+		K.Scroll(Area,false)
 		K.Tween(Handles[Which][2],0.3,{Scale=1.25},Enum.EasingStyle.Back)
 		Move(X)
 	end)
@@ -23314,7 +23397,7 @@ function f.New(g,h)
 		if Drag and C:IsInputClick(Input)and C:CompareInputs(Drag,Input)then
 			C:RemoveInput(Input)
 			Drag=nil
-			if h.ScrollFrame then h.ScrollFrame.ScrollingEnabled=true end
+			K.Scroll(Area,true)
 			K.Tween(Handles[Which][2],0.3,{Scale=1})
 		end
 	end)
@@ -23485,7 +23568,9 @@ function f.New(g,h)
 	local i=Element:New(h)
 	i.Type=h.Type
 	i.ContentFrame.Visible=h.Content~=''
-	local Glow=K.Glow(i.Holder,h.Window.ElementRadius,{Shadow=false,Fill=0.26,ZIndex=2})
+	K.Fit(i.Frame,i.Frame.Left,5*K.GS,h.Window.ElementRadius*2)
+	K.Fit(i.Holder,i.Frame)
+	local Glow=K.Glow(i.Holder,h.Window.ElementRadius,{Fill=0.26,ZIndex=2})
 	local Spin=i.Frame.Left.HStack.Icon
 	local function Show(Power)
 		Glow:To(K.ColorOf(Kinds[i.Type][2]),Power,0.35)
@@ -23633,6 +23718,8 @@ function f.New(g,h)
 	i.Type='Warning'
 	i.ContentFrame.Visible=h.Content~=''
 	if h.Pinned then i.Holder.LayoutOrder=-1000 end
+	K.Fit(i.Frame,i.Frame.Left,5*K.GS,h.Window.ElementRadius*2)
+	K.Fit(i.Holder,i.Frame)
 	local Glow=K.Glow(i.Holder,h.Window.ElementRadius,{Shadow=true,Fill=0.3,ZIndex=2})
 	local Red='Red'
 	local Pulse=0
@@ -24280,6 +24367,15 @@ function f.Tab(g,Tab,Window)
 			Follow(Label)
 		end
 		local Shown=Put(Label,Text,Color,Accent)
+		if Window.SidebarOnlyIcon then
+			-- Words would cover the icon, so they become a dot. Numbers stay readable.
+			local Dot=type(Text)=='string'
+			Label.AutomaticSize=Dot and'None'or'X'
+			Label.Size=Dot and UDim2.fromOffset(Px(5),Px(5))or UDim2.new(0,0,0,Px(9))
+			Label.Position=Dot and UDim2.new(1,-Px(4),0,Px(4))or UDim2.new(1,-1,0,1)
+			Label.TextTransparency=Dot and 1 or 0
+			Label.BackgroundTransparency=Dot and 0 or 0.8
+		end
 		if not Window.SidebarOnlyIcon then
 			local Any=Shown
 			for _,Other in next,Tab.TabFrame.Right:GetChildren()do
@@ -24564,17 +24660,18 @@ local function NameOf(Element)
 	if type(Name)~='string'or Name==''or Name=='Title'then return nil end
 	return Name
 end
--- Thin glass outline with a soft glow in the accent color. Returns it and a function that fades it out.
+-- Squircle glass outline with a soft glow around it. No strokes. Returns it and a function that fades it out.
 local function Outline(Parent,Radius,Tag)
-	local Holder=New('Frame',{Name='Outline',Size=UDim2.new(1,0,1,0),BackgroundTransparency=1,ZIndex=100,Parent=Parent})
-	Border:Glass{Radius=Radius,Name='GlassRim',Strength=0.9,Parent=Holder}
-	local Glow=K.Glow(Holder,Radius,{Fill=0.05})
-	Glow:To(K.ColorOf(Tag),0.7,0.3)
-	local Line=C:DynamicShape(Radius,'SquircleStroke_Inner_1.2',{Name='Line',Size=UDim2.new(1,0,1,0),ImageColor3=K.ColorOf(Tag),ImageTransparency=0.25,ZIndex=2,Parent=Holder})
+	local Holder=New('Frame',{Name='Outline',Size=UDim2.new(1,0,1,0),BackgroundTransparency=1,ZIndex=100,Parent=Parent},{New('UICorner',{CornerRadius=UDim.new(0,Radius)})})
+	local Shine=C:DynamicShape(Radius,'Squircle',{Name='Shine',Size=UDim2.new(1,0,1,0),ImageColor3=Color3.new(1,1,1),ImageTransparency=0.94,Parent=Holder})
+	local Edge=C:DynamicShape(Radius,'SquircleOutline',{Name='Edge',Size=UDim2.new(1,0,1,0),ImageColor3=Color3.new(1,1,1),ImageTransparency=0.45,ZIndex=2,Parent=Holder},{
+		New('UIGradient',{Rotation=90,Transparency=NumberSequence.new{NumberSequenceKeypoint.new(0,0),NumberSequenceKeypoint.new(1,0.6)}}),
+	})
+	local Glow=New('UIShadow',{BlurRadius=UDim.new(0,16),ShowBehindParent=false,Color=K.ColorOf(Tag),Transparency=0.5,Parent=Holder})
 	return Holder,function(Time)
-		Holder.GlassRim:Destroy()
-		Glow:To(K.ColorOf(Tag),0,Time)
-		K.Tween(Line,Time,{ImageTransparency=1})
+		K.Tween(Shine,Time,{ImageTransparency=1})
+		K.Tween(Edge,Time,{ImageTransparency=1})
+		K.Tween(Glow,Time,{Transparency=1})
 	end
 end
 function f.Attach(g,k,Props,Library,Card,HeaderHeight)
@@ -24830,6 +24927,7 @@ function f.Attach(g,k,Props,Library,Card,HeaderHeight)
 		Pinned[Element]={Home=Home,Order=Root.LayoutOrder,Slot=Slot,Number=Text,Tab=Tab,Id=Id}
 		Element.IsPinned=true
 		Root.Parent=Body
+		K.Fit(Body,Root)
 		if InGroup and Element.SetShape then Element:SetShape'Squircle'end
 		Tidy(Home)
 		Rank(Tab)
