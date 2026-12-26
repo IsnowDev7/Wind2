@@ -577,7 +577,7 @@ function g.Glass(h,i)
 not i.Light and f:New('UIShadow',{BlurRadius=UDim.new(0,i.Blur or 12),ShowBehindParent=false,Color=Color3.fromHex'#000000',Transparency=0.4})or nil,
 	})
 	for _,Layer in next,
-i.Light and{{1.4,0.18}}or{{1.4,0.22},{5,0.04}}
+i.Light and{{1.4,0.145}}or{{1.4,0.18},{5,0.032}}
 do
 		f:DynamicShape(i.Radius,'SquircleStroke_Inner_'..Layer[1],{Name='Glow',Size=UDim2.new(1,0,1,0),ImageColor3=Color3.fromHex'#ffffff',ImageTransparency=1-math.min(Layer[2]*Power,1),Parent=j},{
 			f:New('UIGradient',{Rotation=90,Transparency=NumberSequence.new{NumberSequenceKeypoint.new(0,0),NumberSequenceKeypoint.new(0.5,0.5),NumberSequenceKeypoint.new(1,0.15)}}),
@@ -22784,7 +22784,7 @@ function K.Fit(Box,Content,Extra,Least)
 	Fit()
 end
 function K.Edge(Parent,Radius,ZIndex)
-	return C:DynamicShape(Radius,'SquircleStroke_Inner_2',{Name='Edge',Size=UDim2.new(1,0,1,0),ImageColor3=Color3.new(1,1,1),ImageTransparency=0.2,ZIndex=ZIndex,Parent=Parent},{
+	return C:DynamicShape(Radius,'SquircleStroke_Inner_2',{Name='Edge',Size=UDim2.new(1,0,1,0),ImageColor3=Color3.new(1,1,1),ImageTransparency=0.35,ZIndex=ZIndex,Parent=Parent},{
 		New('UIGradient',{Rotation=60,Transparency=NumberSequence.new{NumberSequenceKeypoint.new(0,0),NumberSequenceKeypoint.new(0.5,0.5),NumberSequenceKeypoint.new(1,0.1)}}),
 	})
 end
@@ -25968,6 +25968,7 @@ function f.Attach(g,k,o)
 		Leaving=false
 		k.Docked=false
 		k:FitHeader()
+		Card.SidebarActions.Position=Before.Actions
 		Holder.AnchorPoint=Vector2.new(0,0)
 		Holder.Position=Before.Position
 		Holder.Size=UDim2.fromOffset(k.Size.X,k.Size.Y)
