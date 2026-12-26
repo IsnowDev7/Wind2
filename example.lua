@@ -1,19 +1,14 @@
 local WindUI = loadstring(game:HttpGet(
-    "https://raw.githubusercontent.com/IsnowDev7/Wind2/2243cf223f8a6dafaf30d5a22125abbd09ddf78b/windUI2"
+    "https://raw.githubusercontent.com/IsnowDev7/Wind2/42228c72a513f92e76c9645aaa15f97e5d44fccd/windUI2"
 ))()
 
--- Themes: Dark, Light, Emerald, Midnight, Ocean, Crimson, Sakura, Amethyst,
--- Sunset, Gold, Dracula, Nord, Cyberpunk
 WindUI.Creator.ThemeModule:SetTheme("Gold")
 
--- "Primary" follows the current theme. Use a fixed name such as "Yellow" to keep one color.
 local AccentColor = "Primary"
 local AccentForegroundColor = "PrimaryForeground"
 
--- Your script picture: a png or jpg link (imgur, GitHub, ...)
 local ScriptImage = "https://i.imgur.com/kd65fBV.jpeg"
 
--- Key system. Set to false to skip it.
 local UseKeySystem = true
 
 if UseKeySystem then
@@ -24,7 +19,7 @@ if UseKeySystem then
         Author = "Key system",
         Body = "Enter the key to open the hub. The key for this example is: isnow",
         Image = ScriptImage,
-        Icon = "solar:bolt-bold", -- used if the picture cannot load
+        Icon = "solar:bolt-bold",
         IconColor = AccentColor,
         ButtonAccentColor = AccentColor,
         ButtonTitleColor = AccentForegroundColor,
@@ -51,21 +46,16 @@ end
 local Window = WindUI:Window({
     Title = "Isnow Hub",
     Image = ScriptImage,
-    Icon = "solar:bolt-bold", -- used if the picture cannot load
+    Icon = "solar:bolt-bold",
     IconColor = AccentColor,
     AccentColor = AccentColor,
     AccentForegroundColor = AccentForegroundColor,
 
     IsRefraction = true,
 
-    -- true: narrow sidebar with icons only, your picture replaces the title
     SidebarOnlyIcon = false,
 
-    -- Shows every tab once, the first time the hub is opened
     Tour = true,
-
-    -- Search = false, -- hides the search bar
-    -- Tools = false, -- hides the "..." menu (Favorites, Presets, Keybinds, Theme editor, Tour)
 
     Config = {
         Path = "IsnowHub",
@@ -79,7 +69,6 @@ local Window = WindUI:Window({
     },
 })
 
--- Card shown when the profile is pressed
 Window:SetProfile({
     Description = "Free script hub with auto farm and player tools.",
 
@@ -92,19 +81,17 @@ Window:SetProfile({
     },
 })
 
--- Every tab uses the same look
 local function AddTab(title, description, icon, badge)
     return Window:Tab({
         Title = title,
-        Description = description, -- text in the tour
+        Description = description,
         Icon = icon,
         IconColor = AccentColor,
         SelectedIconColor = AccentColor,
-        Badge = badge, -- change later: Tab:Badge(3), Tab:Badge(nil)
+        Badge = badge,
     })
 end
 
--- One glass box around several components
 local function AddBox(tab, title)
     local box = tab:Group({
         Box = true,
@@ -142,12 +129,8 @@ local Data = AddTab("Data", "Graphs and a table.", "solar:chart-bold-duotone", "
 local Settings = AddTab("Settings", "Favorites, presets, keys and themes.", "solar:settings-bold")
 local Premium = AddTab("Premium", "Extra features. Needs a premium key.", "solar:lock-bold", "Pro")
 
-----------------------------------------------------------------
--- MAIN
-----------------------------------------------------------------
 local Welcome = AddBox(Main)
 
--- Paragraph
 Welcome:Paragraph({
     Title = "Welcome to Isnow Hub",
     Content = "Every component of WindUI v2 Modded is in this example.",
@@ -155,12 +138,11 @@ Welcome:Paragraph({
     IconColor = AccentColor,
 })
 
--- Switch
 Welcome:Switch({
     Title = "Auto Farm",
     Content = "Enable or disable auto farming.",
     Value = false,
-    Flag = "AutoFarm", -- a Flag saves the value and adds it to presets
+    Flag = "AutoFarm",
     EnabledAccentColor = AccentColor,
     EnabledIconColor = AccentForegroundColor,
 
@@ -169,7 +151,6 @@ Welcome:Switch({
     end,
 })
 
--- Slider
 Welcome:Slider({
     Title = "Walk Speed",
     Content = "Adjust the player walk speed.",
@@ -185,7 +166,6 @@ Welcome:Slider({
     end,
 })
 
--- Button
 Welcome:Button({
     Title = "Pick favorites",
     Icon = "solar:star-bold",
@@ -193,23 +173,25 @@ Welcome:Button({
     TitleColor = AccentForegroundColor,
 
     OnClick = function()
-        Window:OpenFavorites(Main) -- the first one you check becomes #1
+        Window:OpenFavorites(Main)
     end,
 })
 
--- Image: png or jpg link
+Main:Discord({
+    Invite = "https://discord.gg/roblox",
+    Banner = ScriptImage,
+    ButtonTitle = "Join server",
+})
+
 local Picture = AddBox(Main, "Image")
 
 Picture:Image({
     Image = ScriptImage,
     AspectRatio = 16 / 9,
-    ScaleType = "Crop", -- "Fit" shows the whole picture
-    Preview = true, -- tap the picture to open it big
+    ScaleType = "Crop",
+    Preview = true,
 })
 
-----------------------------------------------------------------
--- INPUTS
-----------------------------------------------------------------
 local Toggles = AddBox(Inputs, "On and off")
 
 Toggles:Switch({
@@ -223,7 +205,6 @@ Toggles:Switch({
     end,
 })
 
--- Checkbox
 Toggles:Checkbox({
     Title = "Checkbox",
     Content = "Small on and off box.",
@@ -252,7 +233,6 @@ Numbers:Slider({
     end,
 })
 
--- RangeSlider
 Numbers:RangeSlider({
     Title = "Range Slider",
     Min = 1,
@@ -265,7 +245,6 @@ Numbers:RangeSlider({
     end,
 })
 
--- Stepper
 Numbers:Stepper({
     Title = "Stepper",
     Content = "Hold a button to keep going.",
@@ -282,7 +261,6 @@ Numbers:Stepper({
 
 local Writing = AddBox(Inputs, "Text, key and color")
 
--- Input
 Writing:Input({
     Title = "Input",
     Placeholder = "Player name",
@@ -294,7 +272,6 @@ Writing:Input({
     end,
 })
 
--- Keybind
 Writing:Keybind({
     Title = "Keybind",
     Content = "Tap the key, then press a new one.",
@@ -307,7 +284,6 @@ Writing:Keybind({
     end,
 })
 
--- Colorpicker
 Writing:Colorpicker({
     Title = "Color Picker",
     Color = Color3.fromRGB(0, 230, 200),
@@ -321,7 +297,6 @@ Writing:Colorpicker({
 
 local Lists = AddBox(Inputs, "Lists")
 
--- Dropdown: one choice
 Lists:Dropdown({
     Title = "Dropdown",
     Options = { "Sword", "Bow", "Staff" },
@@ -334,7 +309,6 @@ Lists:Dropdown({
     end,
 })
 
--- Dropdown: several choices
 Lists:Dropdown({
     Title = "Multi Dropdown",
     Options = { "Coins", "Gems", "Chests" },
@@ -347,7 +321,6 @@ Lists:Dropdown({
     end,
 })
 
--- Segmented
 Lists:Segmented({
     Title = "Segmented",
     Options = { "Safe", "Normal", "Fast" },
@@ -359,7 +332,6 @@ Lists:Segmented({
     end,
 })
 
--- Radio
 Lists:Radio({
     Title = "Radio",
     Options = {
@@ -375,12 +347,10 @@ Lists:Radio({
     end,
 })
 
--- Chips
 Lists:Chips({
     Title = "Chips",
     Options = { "Coins", "Gems", "Chests", "Fruits", "Weapons", "Keys" },
     Value = { "Coins", "Gems" },
-    -- Max = 3, -- at most 3 at the same time
     Flag = "Collect",
 
     OnChange = function(list)
@@ -388,22 +358,18 @@ Lists:Chips({
     end,
 })
 
-----------------------------------------------------------------
--- BUTTONS
-----------------------------------------------------------------
 local Press = AddBox(Buttons, "Buttons")
 
 Press:Button({
     Title = "Button",
     Icon = "solar:cursor-bold",
-    Badge = "Beta", -- Badge works on most components
+    Badge = "Beta",
 
     OnClick = function()
         Notify("Button", "You pressed it.")
     end,
 })
 
--- ButtonGroup: several buttons in one row
 Press:ButtonGroup({
     Title = "Button Group",
     Actions = {
@@ -426,7 +392,6 @@ Press:ButtonGroup({
     },
 })
 
--- HoldButton
 Press:HoldButton({
     Title = "Hold Button",
     Content = "Hold until the ring is full.",
@@ -438,7 +403,6 @@ Press:HoldButton({
     end,
 })
 
--- HoldMenu
 Press:HoldMenu({
     Title = "Hold Menu",
     Content = "Hold here, or tap the dots.",
@@ -463,7 +427,6 @@ Press:HoldMenu({
 
 local Messages = AddBox(Buttons, "Messages")
 
--- Notification
 Messages:Button({
     Title = "Notification",
     Icon = "solar:bell-bold",
@@ -473,8 +436,6 @@ Messages:Button({
     end,
 })
 
--- At most 4 notifications show at once, the rest wait their turn.
--- WindUI:SetNotificationLimit(3) changes that number.
 Messages:Button({
     Title = "Notification queue (7)",
     Icon = "solar:bell-bold",
@@ -486,7 +447,6 @@ Messages:Button({
     end,
 })
 
--- Dialog
 Messages:Button({
     Title = "Dialog",
     Icon = "solar:info-circle-bold",
@@ -517,10 +477,6 @@ Messages:Button({
     end,
 })
 
-----------------------------------------------------------------
--- LAYOUT
-----------------------------------------------------------------
--- Label
 Layout:Label({
     Text = "Label: big text",
     Weight = "Medium",
@@ -528,21 +484,17 @@ Layout:Label({
     IsPadding = true,
 })
 
--- Divider and Space
 Layout:Divider({ IsPadding = true })
 Layout:Space({ Height = 4 })
 
--- HStack: side by side
 local Row = Layout:HStack({})
 Row:Button({ Title = "HStack 1", OnClick = function() print("Left") end })
 Row:Button({ Title = "HStack 2", OnClick = function() print("Right") end })
 
--- VStack: below each other
 local Column = Layout:VStack({})
 Column:Paragraph({ Title = "VStack 1", Content = "First row" })
 Column:Paragraph({ Title = "VStack 2", Content = "Second row" })
 
--- Group: side by side in one glass box
 local Pair = Layout:Group({
     Box = true,
     BoxBorder = true,
@@ -551,7 +503,6 @@ local Pair = Layout:Group({
 Pair:Paragraph({ Title = "Group", Content = "Left side" })
 Pair:Paragraph({ Title = "Group", Content = "Right side" })
 
--- Accordion: opens and closes
 local More = Layout:Accordion({
     Title = "Accordion",
     Content = "Tap to open.",
@@ -571,13 +522,11 @@ More:Switch({
     EnabledIconColor = AccentForegroundColor,
 })
 
--- Code
 Layout:Code({
     Title = "Code",
     Code = 'local message = "Hello"\nprint(message)',
 })
 
--- Viewport: shows a 3D object
 local Cube = Instance.new("Part")
 Cube.Size = Vector3.new(4, 4, 4)
 Cube.Color = Color3.fromRGB(0, 230, 200)
@@ -586,33 +535,25 @@ Cube.Material = Enum.Material.Neon
 Layout:Viewport({
     Object = Cube,
     Height = 180,
-    Interactive = true, -- drag to turn it
+    Interactive = true,
 })
 
-----------------------------------------------------------------
--- STATUS
-----------------------------------------------------------------
--- Warning: red alert, always on top of this tab (Pinned = true)
 Status:Warning({
     Title = "Do not close this window",
     Content = "Auto Farm is running. Closing the hub stops it.",
     Pinned = true,
 })
 
--- Banner
 local State = Status:Banner({
-    Type = "Info", -- Info, Success, Warning, Error, Loading
+    Type = "Info",
     Title = "Ready",
     Content = "The buttons below change this banner.",
 })
 
--- Stat: green glow when the number grows, red glow when it drops
 local Cash = Status:Stat({
     Title = "Cash (demo)",
     Value = 40000,
     Prefix = "$",
-    -- Source = "leaderstats.Coins", -- reads a live value from your player
-    -- Compact = true,               -- 1.24M instead of 1,240,000
 })
 
 local StatRow = Status:Group({
@@ -631,7 +572,7 @@ StatRow:Stat({
 StatRow:Stat({
     Title = "Ping",
     Suffix = " ms",
-    LowerIsBetter = true, -- going up is red, going down is green
+    LowerIsBetter = true,
     Interval = 1,
 
     Source = function()
@@ -667,7 +608,6 @@ CashButtons:ButtonGroup({
 
 local Waiting = AddBox(Status, "Progress")
 
--- Progress
 local Bar = Waiting:Progress({
     Title = "Progress",
     Value = 40,
@@ -676,14 +616,12 @@ local Bar = Waiting:Progress({
     AccentColor = AccentColor,
 })
 
--- Ring
 local Cooldown = Waiting:Ring({
     Title = "Ring",
     Content = "Round progress or countdown.",
     Value = 75,
 })
 
--- Steps
 local Teleport = Waiting:Steps({
     Title = "Steps",
     Steps = { "Loading", "Teleporting", "Done" },
@@ -702,7 +640,7 @@ Waiting:Button({
         for value = 0, 100, 5 do
             Bar:Set(value)
             if value == 50 then
-                Teleport:Next() -- Teleport:Fail("No server") shows an error
+                Teleport:Next()
             end
             task.wait(0.25)
         end
@@ -712,7 +650,6 @@ Waiting:Button({
     end,
 })
 
--- Console
 local Log = Status:Console({
     Title = "Console",
     Height = 150,
@@ -723,10 +660,6 @@ Log:Success("All components are ready")
 Log:Warn("This is a warning")
 Log:Error("This is an error")
 
-----------------------------------------------------------------
--- DATA
-----------------------------------------------------------------
--- Live line: reads Source every Interval seconds
 Data:Graph({
     Type = "Line",
     Title = "FPS",
@@ -741,7 +674,6 @@ Data:Graph({
     end,
 })
 
--- Two lines in one graph
 Data:Graph({
     Type = "Line",
     Title = "Coins per hour",
@@ -752,7 +684,6 @@ Data:Graph({
     },
 })
 
--- Bars
 local Kills = Data:Graph({
     Type = "Bar",
     Title = "Kills this week",
@@ -772,7 +703,6 @@ Data:Button({
     end,
 })
 
--- Pie
 Data:Graph({
     Type = "Pie",
     Title = "Loot",
@@ -785,7 +715,6 @@ Data:Graph({
     },
 })
 
--- Table
 local Players = Data:Table({
     Title = "Table",
     Content = "Tap a column name to sort.",
@@ -817,10 +746,6 @@ Data:Button({
     end,
 })
 
-----------------------------------------------------------------
--- SETTINGS
-----------------------------------------------------------------
--- These are also in the "..." menu at the top
 local Manage = AddBox(Settings, "Hub tools")
 
 Manage:Button({
@@ -906,9 +831,6 @@ WindowBox:Button({
     end,
 })
 
-----------------------------------------------------------------
--- PREMIUM
-----------------------------------------------------------------
 local PremiumBox = AddBox(Premium)
 
 PremiumBox:Paragraph({
@@ -918,7 +840,6 @@ PremiumBox:Paragraph({
     IconColor = AccentColor,
 })
 
--- Lock: covers the tab until the right key is entered
 Premium:Lock({
     Title = "Locked",
     Content = "This feature is for premium users.",
