@@ -249,14 +249,14 @@ function()if n.OnConfirm then n.OnConfirm()end end}}}function n.Open(q)p:Open()r
 <DialogType>&{[string]:any}return function(g:DialogType,h:f.WindowType,i:f.LibraryType,j)local k={}g:Label{Text=
 'Perfomance',IsPadding=true,TextColor='SecondaryForeground',Weight='Medium'}local l=g:Switch{Title='Refractions',Content
 ='Enables glass refractions (can be laggy)',Value=h.IsRefraction,Flag='IsRefractions',OnSwitch=function(l)h.IsRefraction
-=l end}h.OnValueChange:Connect(function(m,n)if m=='IsRefraction'and n~=l.Value then l:Set(n)end end)g:Space()g:Label{
+=l end}h.OnValueChange:Connect(function(m,n)if m=='IsRefraction'and l and n~=l.Value then l:Set(n)end end)g:Space()g:Label{
 Text='Customization',IsPadding=true,TextColor='SecondaryForeground',Weight='Medium'}local m,n,o,p,q,r=i.Creator.
 ThemeModule.CurrentTheme,{},{},{},false local function s()n={}o={}p={}for t,u in next,i.Creator.ThemeModule.AllThemes do
 table.insert(n,{Title=u.Name or t,Color=u.Accent.Color})o[u.Name or t]=t p[t]=u.Name or t end m=i.Creator.ThemeModule.
 CurrentTheme end local function t()s()r:Select(p[m],true)end local function u()s()r:Refresh(n)r:Select(p[m],true)end s()
 r=g:Dropdown{Title='Theme',Options=n::any,Selected=p[m],Flag='CurrentTheme',MenuColor='Dropdown2',AllowNone=false,
 OnChange=function(v)local w=o[v]i.Creator.ThemeModule:SetTheme(w)print('theme setted:',w,r and r.Selected or nil)end}i.
-Creator.ThemeModule.OnThemeChange:Connect(function()t()end)g.OnOpen:Connect(function()u()k.IsRefractions=l.Value k.
+Creator.ThemeModule.OnThemeChange:Connect(function()t()end)g.OnOpen:Connect(function()u()k.IsRefractions=l and l.Value or h.IsRefraction k.
 CurrentTheme=r.Selected end)j.OnReset=function()l:Set(k.IsRefractions)r:Select(k.CurrentTheme)end j.OnConfirm=function()
 j:Close()end end end)()end,[12]=function()local b,c,d=a(12)local e return(function(...)return{Element=d(c.Parent.ui.
 Element)}end)()end,[13]=function()local b,c,d=a(13)local e return(function(...)local f={}function f.New(g,h)return d(c.
