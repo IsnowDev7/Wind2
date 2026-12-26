@@ -510,7 +510,7 @@ ColorSequence.new{ColorSequenceKeypoint.new(0,Color3.fromHex'#ffffff'),ColorSequ
 ),ColorSequenceKeypoint.new(1,Color3.fromHex'#ffffff')},Transparency=NumberSequence.new{NumberSequenceKeypoint.new(0,
 0.86),NumberSequenceKeypoint.new(0.28,0.92),NumberSequenceKeypoint.new(0.5,1),NumberSequenceKeypoint.new(0.72,0.92),
 NumberSequenceKeypoint.new(1,0.86)},Rotation=90})},nil,i.IsSlice or false,nil,i.Size,i.IsChange or false),f:
-DynamicShape(i.Radius or 999,'SquircleStroke_Inner_0.77',{Name='WhiteBorder',Size=UDim2.new(1,0,1,0), ThemeTag=not i.Strength and{ImageColor3=i.IsTransparent and'GlassWhiteBorderTransparent'or'GlassWhiteBorder'}or nil,ImageTransparency=i.Strength and 1-i.Strength or nil,Visible=i.IsWhiteBorder},{f:New(
+DynamicShape(i.Radius or 999,'SquircleStroke_Inner_0.77',{Name='WhiteBorder',Size=UDim2.new(1,0,1,0),ThemeTag={ImageColor3=i.IsTransparent and'GlassWhiteBorderTransparent'or'GlassWhiteBorder'},Visible=i.IsWhiteBorder},{f:New(
 'UIGradient',{Color=ColorSequence.new{ColorSequenceKeypoint.new(0,Color3.fromHex'#ffffff'),ColorSequenceKeypoint.new(
 0.25,Color3.fromHex'#ffffff'),ColorSequenceKeypoint.new(0.5,Color3.fromHex'#ffffff'),ColorSequenceKeypoint.new(0.75,
 Color3.fromHex'#ffffff'),ColorSequenceKeypoint.new(1,Color3.fromHex'#ffffff')},Transparency=NumberSequence.new{
@@ -523,9 +523,20 @@ AnchorPoint=Vector2.new(0.5,0.5),Position=UDim2.new(0.5,0,0.5,0),ThemeTag={Image
 new(0,Color3.fromHex'#ffffff'),ColorSequenceKeypoint.new(0.5,Color3.fromHex'#ffffff'),ColorSequenceKeypoint.new(1,Color3
 .fromHex'#ffffff')},Transparency=NumberSequence.new{NumberSequenceKeypoint.new(0,0.65),NumberSequenceKeypoint.new(0.5,0)
 ,NumberSequenceKeypoint.new(1,0.65)},Rotation=90})},nil,i.IsSlice or false,nil,i.Size,i.IsChange or false)})end 
+-- Soft glow edge: dark glow outside, faint light fading inwards. Every layer is exactly the
+-- parent's size; anything larger would keep growing a parent that uses AutomaticSize.
 function g.Glass(h,i)
-	local j=g:New{Radius=i.Radius,IsSlice=true,IsChange=true,IsWhiteBorder=true,Strength=i.Strength or 0.6}
-	for k,l in next,i do if k~='Radius'and k~='Strength'then j[k]=l end end
+	local Power=(i.Strength or 0.6)/0.6
+	local j=f:New('Frame',{Name='Glass',Size=UDim2.new(1,0,1,0),BackgroundTransparency=1},{
+		f:New('UICorner',{CornerRadius=UDim.new(0,i.Radius)}),
+		f:New('UIShadow',{BlurRadius=UDim.new(0,i.Blur or 12),ShowBehindParent=false,Color=Color3.fromHex'#000000',Transparency=0.4}),
+	})
+	for _,Layer in next,{{2,0.07},{4,0.05},{7,0.035},{11,0.025}}do
+		f:DynamicShape(i.Radius,'SquircleStroke_Inner_'..Layer[1],{Name='Glow',Size=UDim2.new(1,0,1,0),ImageColor3=Color3.fromHex'#ffffff',ImageTransparency=1-math.min(Layer[2]*Power,1),Parent=j},{
+			f:New('UIGradient',{Rotation=90,Transparency=NumberSequence.new{NumberSequenceKeypoint.new(0,0),NumberSequenceKeypoint.new(0.5,0.5),NumberSequenceKeypoint.new(1,0.15)}}),
+		})
+	end
+	for k,l in next,i do if k~='Radius'and k~='Strength'and k~='Blur'then j[k]=l end end
 	return j
 end
 return g end)()end,[38]=function()local b,c,d=a(38)local e return(function(...)local g=d(c.Parent.Parent.Parent.modules.creator)local h={}
@@ -1008,7 +1019,6 @@ ae:AddSignal(ae.Services.RunService.Heartbeat,function(dt)
 	if GlassLastHold~=Hold then
 		GlassLastHold=Hold
 		ae.TweenModule:Tween(GlassFill,0.2,{ImageTransparency=Hold and 0.78 or 0.86}):Play()
-		ae.TweenModule:Tween(GlassRim,0.2,{ImageTransparency=Hold and 0.2 or 0.35}):Play()
 	end
 end)
 ae:AddSignal(ae.Services.UserInputService.InputChanged,function(Input)
@@ -1311,12 +1321,13 @@ Parent.Parent.types)type ModalModuleType={New:(self:ModalModuleType,Properties:a
 local ag:ModalModuleType={New=nil}function ag.New(ah,ai)local aj:af.ModalType={Index=ae:GenerateGUID(),Size=ai.Size or
 Vector2.new(220,120),DefaultScale=ai.DefaultScale or 1,Radius=ai.Radius or ai.Window.Radius,BackgroundColor=ai.
 BackgroundColor or'Background',HolderFrame=nil,ModalFrame=nil,Closed=true,Open=nil,Close=nil}local ak=ae:DynamicShape(aj
-.Radius,'Squircle',{Size=UDim2.new(1,0,1,0),ThemeTag={ImageColor3=aj.BackgroundColor},Active=true})  ac(ab.Parent.Border):Glass{Radius=aj.Radius,Name='GlassRim',ZIndex=5,Parent=ak}local al=ae:New(
+.Radius,'Squircle',{Size=UDim2.new(1,0,1,0),ThemeTag={ImageColor3=aj.BackgroundColor},Active=true})  local Rim=ac(ab.Parent.Border):Glass{Radius=aj.Radius,Name='GlassRim',ZIndex=5}
+ae:AddSignal(ak:GetPropertyChangedSignal'Parent',function()if ak.Parent then Rim.Parent=ak.Parent end end) local al=ae:New(
 'Frame',{BackgroundTransparency=1,Size=UDim2.fromOffset(aj.Size.X,aj.Size.Y),Name='Modal',Visible=false,Parent=ai.Parent
 ,Active=true,ZIndex=9999},{ae:New('UIScale',{Scale=aj.DefaultScale}),ae:New('UICorner',{CornerRadius=UDim.new(0,aj.
 Radius)}),ae:New('UIShadow',{Name='Shadow',BlurRadius=UDim.new(0,48),ThemeTag={Color='ShadowHidden'}}),ae:New('Frame',{
 Name='Static',BackgroundTransparency=1,Size=UDim2.new(1,0,1,0)}),ae:New('CanvasGroup',{Name='Transparency',
-BackgroundTransparency=1,Size=UDim2.new(1,0,1,0),GroupTransparency=1},{ak})})ae:AddSignal(ak.InputBegan,function(b:
+BackgroundTransparency=1,Size=UDim2.new(1,0,1,0),GroupTransparency=1},{ak,Rim})})ae:AddSignal(ak.InputBegan,function(b:
 InputObject)if ae:IsInputClick(b)and not ae:IsInputExist(b)then ae:AddInput(b)end end)aj.HolderFrame=al aj.ModalFrame=ak
 function aj.Open(b)b.Closed=false ak.Parent=al:FindFirstChild'Transparency'al.Visible=true if ai.Window and ai.Window.
 ActiveDialogs then ai.Window:ShowSomething()ai.Window.ActiveDialogs[aj.Index]=aj end local c=ae.ThemeModule:SetThemeTag(
@@ -1380,8 +1391,7 @@ al,OnClick=function()al:Hide()end}l.HolderFrame.Position=UDim2.new(0,4,0,4)l.Hol
 AbsoluteSize.Y)end)local function l()if next(al.Actions)==nil then return end for m,n in next,j.Content.VStack.Buttons:
 GetChildren()do if not table.find({'UIListLayout','UIPadding'},n.ClassName)then n:Destroy()end end for m,n in next,al.
 Actions do n.Parent=j.Content.VStack.Buttons n.FullWidth=true n.Window=al n.AccentColor=n.AccentColor or'StretchButton'
-local o=n.OnClick n.OnClick=function()return o and o(al)or nil end ah:New(n)end end l()local NotifRim=ac(ab.Parent.Border):Glass{Radius=al.Radius,Name='GlassRim',Size=UDim2.fromOffset(0,0),ZIndex=5,Parent=j.Content.VStack}
-ae:AddSignal(j.Content.VStack:GetPropertyChangedSignal'AbsoluteSize',function()NotifRim.Size=UDim2.fromOffset(j.Content.VStack.AbsoluteSize.X/ae.UIScale,j.Content.VStack.AbsoluteSize.Y/ae.UIScale)end)
+local o=n.OnClick n.OnClick=function()return o and o(al)or nil end ah:New(n)end end l() ac(ab.Parent.Border):Glass{Radius=al.Radius,Name='GlassRim',ZIndex=9998,Parent=j.Content}
 function al.Show(m)if b then ae.
 TweenModule:Tween(j,0.55,{Position=UDim2.new(0,0,0,0)},Enum.EasingStyle.Quint,Enum.EasingDirection.Out):Play()ae.
 TweenModule:Tween(k,0.62,{Size=UDim2.new(1,0,0,j.AbsoluteSize.Y)},Enum.EasingStyle.Quint,Enum.EasingDirection.Out):Play(
@@ -2028,7 +2038,10 @@ local function PPlace()
 	local Scale=af.UIScale
 	local Origin,View=j.ScreenGui.AbsolutePosition,j.ScreenGui.AbsoluteSize
 	local Pos,Size=s.AbsolutePosition,s.AbsoluteSize
-	local Height=math.min(PHeight,View.Y/Scale-PEdge*2)
+	local List=Profile.ContentFrame.Content
+	local Pad=List.UIPadding
+	local Wanted=List.UIListLayout.AbsoluteContentSize.Y/Scale+Pad.PaddingTop.Offset+Pad.PaddingBottom.Offset+k.Padding*2
+	local Height=math.min(math.max(Wanted,k.Radius*2),View.Y/Scale-PEdge*2)
 	local Top=(Origin.Y-Pos.Y)/Scale+PEdge
 	local Bottom=(Origin.Y+View.Y-Pos.Y)/Scale-PEdge-Height
 	local X=math.max(-(PWidth+PGap),(Origin.X-Pos.X)/Scale+PEdge)
@@ -2036,6 +2049,7 @@ local function PPlace()
 	PRoot.Size=UDim2.fromOffset(PWidth,Height)
 	PRoot.Position=UDim2.fromOffset(X,Y)
 end
+af:AddSignal(Profile.ContentFrame.Content.UIListLayout:GetPropertyChangedSignal'AbsoluteContentSize',function()if PShown then PPlace()end end)
 af:AddSignal(s:GetPropertyChangedSignal'AbsolutePosition',function()if PShown then PPlace()end end)
 af:AddSignal(s:GetPropertyChangedSignal'AbsoluteSize',function()if PShown then PPlace()end end)
 
@@ -2091,8 +2105,8 @@ function k.ShowProfile(am)
 		PShift=PHome+UDim2.fromOffset(math.round(Shift),0)
 		af.TweenModule:Tween(s,0.4,{Position=PShift},Enum.EasingStyle.Quint,Enum.EasingDirection.Out):Play()
 	end
-	PPlace()
 	PRoot.Visible=true
+	PPlace()
 	PTintHandle('Indicator',0.32)
 	PTintShadow('Shadow',0.18)
 	af.TweenModule:Tween(PCanvas,0.25,{GroupTransparency=0},Enum.EasingStyle.Quint,Enum.EasingDirection.Out):Play()
@@ -2137,6 +2151,61 @@ if i.User and(i.User.Description or i.User.Key)then
 	k:SetProfile{Description=i.User.Description,Key=i.User.Key}
 end
 end
+
+do
+local Button=26
+local Actions=af:New('Frame',{Name='SidebarActions',Size=UDim2.fromOffset(Button*2+6,Button),AnchorPoint=Vector2.new(1,0.5),BackgroundTransparency=1,ZIndex=1000000,Parent=C},{
+	af:New('UIListLayout',{FillDirection='Horizontal',HorizontalAlignment='Right',VerticalAlignment='Center',SortOrder='LayoutOrder',Padding=UDim.new(0,6)}),
+})
+k.SidebarCollapsed=false
+if not k.SidebarOnlyIcon then x.Content.Left.Size=UDim2.new(1,-(Button*2+14),1,0)end
+-- Top right of the sidebar while it is open, top right of the grey panel otherwise
+local function ActionsPlace()
+	if k.SidebarCollapsed or k.SidebarOnlyIcon then return UDim2.new(1,-k.Padding-8,0,n/2)end
+	return UDim2.new(0,k.SidebarWidth-6,0,n/2)
+end
+Actions.Position=ActionsPlace()
+
+function k.SetSidebar(am,Collapsed)
+	Collapsed=Collapsed==true
+	if k.SidebarCollapsed==Collapsed then return am end
+	k.SidebarCollapsed=Collapsed
+	k:HideProfile()
+	-- Slide the whole row left; the window clips the part that leaves it
+	C.ClipsDescendants=true
+	local Offset=Collapsed and k.SidebarWidth-k.Padding or 0
+	af.TweenModule:Tween(C.Content,0.5,{Size=UDim2.new(1,Offset,1,0),Position=UDim2.new(0,-Offset,0,0)},Enum.EasingStyle.Quint,Enum.EasingDirection.Out):Play()
+	af.TweenModule:Tween(Actions,0.5,{Position=ActionsPlace()},Enum.EasingStyle.Quint,Enum.EasingDirection.Out):Play()
+	task.delay(0.52,function()if not k.SidebarCollapsed then C.ClipsDescendants=false end end)
+	return am
+end
+function k.ToggleSidebar(am)return am:SetSidebar(not k.SidebarCollapsed)end
+af:AddSignal(C.Content.Sidebar:GetPropertyChangedSignal'AbsoluteSize',function()
+	if not k.SidebarCollapsed then Actions.Position=ActionsPlace()end
+end)
+
+local Menu,MenuClosed=nil,-1
+local Palette=ai:New{Icon='solar:palette-2-bold',Size=Button,IconSize=16,Parent=Actions,Window=k,OnClick=function()
+	-- The tap that closed the menu also lands here; do not reopen it
+	if os.clock()-MenuClosed>0.5 then Menu:Open()end
+end}
+Palette.HolderFrame.LayoutOrder=1
+local Toggle=ai:New{Icon='solar:panel-right-outline',Size=Button,IconSize=16,Parent=Actions,Window=k,OnClick=function()k:ToggleSidebar()end}
+Toggle.HolderFrame.LayoutOrder=2
+Toggle.HolderFrame.Visible=not k.SidebarOnlyIcon
+
+local Themes={}
+for Name,Theme in next,af.ThemeModule.AllThemes do table.insert(Themes,{Title=Name,Color=(type(Theme.Primary)=='string'and Theme[Theme.Primary]or Theme.Accent).Color})end
+table.sort(Themes,function(One,Two)return One.Title<Two.Title end)
+-- The menu gets a window that does not dim, so the theme change stays visible behind it
+local Bright=setmetatable({ActiveDialogs={},ShowSomething=function()end,HideSomething=function()end},{__index=k})
+Menu=ac(ab.Parent.Dropdown):New{Options=Themes,Selected=af.ThemeModule.CurrentTheme,AllowNone=false,Width=200,MenuColor='Dropdown2',Window=Bright,Library=j,HoldFrame=Palette.HolderFrame,OnFullClose=function()MenuClosed=os.clock()end,OnChange=function(Name)
+	if Name and Name~=''and Name~=af.ThemeModule.CurrentTheme then af.ThemeModule:SetTheme(Name)end
+end}
+af.ThemeModule.OnThemeChange:Connect(function(Name)
+	if Menu.Selected~=Name then Menu:Select(Name,true)end
+end)
+end
 local function F()x.Content.Left.UIPadding.PaddingRight=UDim.new(0,(x.Content.Right.AbsoluteSize.X/af.UIScale))end local function G()af.TweenModule:
 Tween(s,o,{Size=UDim2.new(0,k.Size.X,0,k.Size.Y)},Enum.EasingStyle.Quint,Enum.EasingDirection.Out):Play()end af:
 AddSignal(x.Content.Right:GetPropertyChangedSignal'AbsoluteSize',F)af:AddSignal(x.Content:GetPropertyChangedSignal
@@ -2168,7 +2237,7 @@ AddSignal(A.MouseEnter,function()O=true if not N then local S=af.ThemeModule:Set
 'IndicatorHover')af.TweenModule:Tween(A.Indicator,0.13,{ImageColor3=S.Color,ImageTransparency=S.Transparency}):Play()end
 end)af:AddSignal(A.InputEnded,function(S:InputObject)if not af:IsInputMove(S)then return end O=false if not N then local
 T=af.ThemeModule:SetThemeTag(A.Indicator,'ImageColor3','IndicatorHidden')af.TweenModule:Tween(A.Indicator,0.22,{
-ImageColor3=T.Color,ImageTransparency=T.Transparency}):Play()end end)af:AddSignal(A.InputBegan,function(S:InputObject)if
+ImageColor3=T.Color,ImageTransparency=T.Transparency}):Play()end end)af:AddSignal(A.InputBegan,function(S:InputObject)if k.SidebarCollapsed then return end if 
 af:IsInputClick(S)and not af:IsInputExist(S)and not P then N=true P=af:AddInput(S)Q=af.Services.UserInputService.
 MouseEnabled and af.Services.UserInputService:GetMouseLocation().X or S.Position.X R=k.SidebarWidth local T=af.
 ThemeModule:SetThemeTag(A.Indicator,'ImageColor3','Indicator')af.TweenModule:Tween(A.Indicator,0.16,{ImageColor3=T.Color
@@ -2253,7 +2322,7 @@ Window=k W.AccentColor=W.AccentColor or'Button'W.FullWidth=true W.Radius=k.Radiu
 OnClick if X then W.OnClick=function()X(N)end end local Y=ak:New(W)Y.ButtonFrame.Size=UDim2.new(1,0,0,n-(math.round(6*af
 .GlobalScale)*2))Y.HolderFrame.Size=UDim2.new(1,0,0,n-(math.round(6*af.GlobalScale)*2))Y.ButtonFrame.Highlight.TextLabel
 .TextSize=math.round(10*af.GlobalScale)end end U()function N.Open(V)task.spawn(function()repeat task.wait()until not l N
-.Opened=true V.ActiveDialogs[N.Index]=N V:ShowSomething()O:Open()end)return V end function N.Close(V)N.Opened=false k.
+.Opened=true k.ActiveDialogs[N.Index]=N k:ShowSomething()O:Open()end)return V end function N.Close(V)N.Opened=false k.
 ActiveDialogs[V.Index]=nil if next(k.ActiveDialogs)==nil then k:HideSomething()end O:Close()return V end return N end
 function k.AdvancedDialog(an,ao)ao.Window=k ao.Config=k.Config ao.Library=j return f:New(ao)end function k.BottomButton(
 an,ao)ao.Self=M return M:New(ao)end function k.SetTitle(an,ao:string)an.Title=ao if w then w.Text=ao end end local an=
@@ -21849,7 +21918,8 @@ function(...)local ae,af:Types.IconsModuleType,ag:Types.CreatorType=ac(ab.Parent
 =nil,GetIcon=nil,ParseIconString=nil,Icons={},IconsType=nil,Blacklist={'geist','craft'}}function af.Init(ah,ai)ag=ai
 local aj aj=ac(ab.Parent.Parent.Icons['Main-v2'])ah.Icons=aj.Icons ah.IconsType=aj.IconsType return ah end function af.
 ParseIconString(ah,ai)if type(ai)=='string'then local aj=ai:find':'if aj then local ak,al=ai:sub(1,aj-1),ai:sub(aj+1)
-return ak,al end end return nil,ai end function af.GetIcon(ah,ai)if string.find(ai.Icon,'rbxasset')or string.find(ai.
+return ak,al end end return nil,ai end local Alias={['solar:palette-2-bold']='solar:pallete-2-bold',['solar:panel-right-outline']='lucide:panel-right'}
+function af.GetIcon(ah,ai)ai={Icon=Alias[ai.Icon]or ai.Icon} if string.find(ai.Icon,'rbxasset')or string.find(ai.
 Icon,'rbxthumb')then return ai.Icon end local aj,ak=ah:ParseIconString(ai.Icon)return ah.Icons[aj or ah.IconsType]~=nil
 and ah.Icons[aj or ah.IconsType][ak]or ai.Icon end function af.GetImage(ah,ai)local aj=ah:GetIcon{Icon=ai.Icon}local ak=
 ag:New('ImageLabel',{Image=aj,Name=ai.Name,Size=UDim2.new(0,ai.IconSize or 24,0,ai.IconSize or 24),
@@ -22214,8 +22284,29 @@ ViewportSize}),ae:New('CFrameValue',{Name='Offset',Value=CFrame.new(0,0,0)})})am
 local ao=ae:New('Frame',{Size=UDim2.new(1,0,1,0),BackgroundTransparency=1,Parent=ak.ScreenGui})local ap=ao.AbsoluteSize/
 ae.UIScale ah.RenderStepped:Connect(function(aq:number)ap=ao.AbsoluteSize/ae.UIScale aj:ResetSize(an,ap)end)aj:
 ResetSize(an,ap)return am end return ai end)()end,[103]=function()local aa,ab,ac=a(103)local ad return(function(...)
-local ae=ac(ab.Parent.types)return function(af:ae.CreatorType)local ag={}for ah,ai in next,ab:GetChildren()do if ai.Name
-~='Fallbacks'then ag[ai.Name]=ac(ai)(af)end end return ag end end)()end,[104]=function()local aa,ab,ac=a(104)local ad
+local ae=ac(ab.Parent.types)return function(af:ae.CreatorType)local ag={}for ah,ai in next,ab:GetChildren()do if ai.Name~='Fallbacks'then ag[ai.Name]=ac(ai)(af)end end
+-- Name, Background, Panel, Element, Foreground, Accent, text on accent
+for _,T in next,{
+	{'Midnight','#090C16','#111627','#1B2138','#E8ECFF','#5B7CFF','#FFFFFF'},
+	{'Ocean','#06121A','#0C1E2A','#142C3B','#E3F6FF','#1FB6FF','#03121B'},
+	{'Crimson','#140709','#211013','#30191D','#FFECEE','#FF3B52','#FFFFFF'},
+	{'Sakura','#170D13','#24161E','#35212C','#FFEFF6','#FF8FC0','#2A0B1A'},
+	{'Amethyst','#100A19','#1B1228','#291C3B','#F3EBFF','#A66BFF','#FFFFFF'},
+	{'Sunset','#170C07','#25150D','#362116','#FFF1E8','#FF7A33','#200C02'},
+	{'Gold','#110E06','#1D180C','#2B2413','#FFF8E3','#FFC727','#1A1300'},
+	{'Dracula','#21222C','#282A36','#3A3D4E','#F8F8F2','#BD93F9','#1B1426'},
+	{'Nord','#242933','#2E3440','#3B4252','#ECEFF4','#88C0D0','#1C2530'},
+	{'Cyberpunk','#0B0714','#150E24','#221736','#F2F7FF','#00F0D8','#04110F'},
+}do
+	local function Hex(Value,Transparency)return af:SetColor(Color3.fromHex(Value),Transparency or 0)end
+	ag[T[1]]={
+		Background=Hex(T[2]),Panel=Hex(T[3]),Element=Hex(T[4]),Foreground=Hex(T[5]),
+		Accent=Hex(T[6]),Primary='Accent',PrimaryForeground=Hex(T[7]),PrimaryTransparent=af:SetColor('Accent',1),
+		Icon='Accent',Hover=Hex(T[5],0.93),Indicator=Hex(T[5],0.7),
+		SwitchEnabled='Accent',SliderAccent='Accent',BottomButtonIcon=af:SetColor('Foreground',0.3),
+	}
+end
+return ag end end)()end,[104]=function()local aa,ab,ac=a(104)local ad
 return(function(...)local ae=ac(ab.Parent.Parent.types)return function(af:ae.CreatorType)return{Background=af:SetColor(
 Color3.fromHex'#0E0E0E',0),Foreground=af:SetColor(Color3.fromHex'#f7f7ff',0),Accent=af:SetColor(Color3.fromHex'#0E0E0E',
 0),Primary='Blue',PrimaryForeground='Foreground',PrimaryTransparent='BlueTransparent',SecondaryForeground=af:SetColor(
