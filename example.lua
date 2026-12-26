@@ -1,5 +1,5 @@
 local WindUI = loadstring(game:HttpGet(
-    "https://raw.githubusercontent.com/IsnowDev7/Wind2/42228c72a513f92e76c9645aaa15f97e5d44fccd/windUI2"
+    "https://raw.githubusercontent.com/IsnowDev7/Wind2/2dd65eafdf63e0f45be03da49bea35c201338740/windUI2"
 ))()
 
 WindUI.Creator.ThemeModule:SetTheme("Gold")
@@ -433,6 +433,31 @@ Messages:Button({
 
     OnClick = function()
         Notify("Isnow Hub", "Notification test.")
+    end,
+})
+
+Messages:Button({
+    Title = "Notification with buttons",
+    Content = "Stays until you answer.",
+    OnClick = function()
+        WindUI:Notification({
+            Title = "Teleport to the boss?",
+            Content = "You will leave this area.",
+            Icon = "solar:bolt-bold",
+            IconColor = AccentColor,
+            AccentColor = AccentColor,
+            AccentForegroundColor = AccentForegroundColor,
+            ProceedTitle = "Proceed",
+            CancelTitle = "Cancel",
+
+            OnProceed = function()
+                Notify("Teleport", "You pressed Proceed.")
+            end,
+
+            OnCancel = function()
+                Notify("Teleport", "You pressed Cancel.")
+            end,
+        })
     end,
 })
 
