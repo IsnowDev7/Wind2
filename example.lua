@@ -1,5 +1,5 @@
 local WindUI = loadstring(game:HttpGet(
-    "https://raw.githubusercontent.com/IsnowDev7/Wind2/1ccf29c1051e4f7df7ace93f2584be5bee92e31e/windUI2"
+    "https://raw.githubusercontent.com/IsnowDev7/Wind2/35488cd9f677f616b169007a416bb1be763f1d54/windUI2"
 ))()
 
 -- Themes: Dark, Light, Emerald, Midnight, Ocean, Crimson, Sakura, Amethyst,
@@ -92,53 +92,75 @@ Window:SetProfile({
     },
 })
 
-local Main = Window:Tab({
-    Title = "Main",
-    Description = "Auto farm and player features.", -- text in the tour
-    Icon = "solar:home-2-bold",
-    IconColor = AccentColor,
-    SelectedIconColor = AccentColor,
-})
+-- Every tab uses the same look
+local function AddTab(title, description, icon, badge)
+    return Window:Tab({
+        Title = title,
+        Description = description, -- text in the tour
+        Icon = icon,
+        IconColor = AccentColor,
+        SelectedIconColor = AccentColor,
+        Badge = badge, -- change later: Tab:Badge(3), Tab:Badge(nil)
+    })
+end
 
-local Settings = Window:Tab({
-    Title = "Settings",
-    Description = "Change how the hub works.", -- text in the tour
-    Icon = "solar:settings-bold",
-    IconColor = AccentColor,
-    SelectedIconColor = AccentColor,
-})
+-- One glass box around several components
+local function AddBox(tab, title)
+    local box = tab:Group({
+        Box = true,
+        BoxBorder = true,
+    })
 
-local Info = Window:Tab({
-    Title = "Info",
-    Description = "Credits and links.", -- text in the tour
-    Icon = "solar:info-circle-bold",
-    IconColor = AccentColor,
-    SelectedIconColor = AccentColor,
-})
+    if title then
+        box:Label({
+            Text = title,
+            Weight = "Medium",
+            TextColor = "SecondaryForeground",
+            IsPadding = true,
+        })
+    end
 
-local MainSection = Main:Group({
-    Box = true,
-    BoxBorder = true,
-})
+    return box
+end
 
-MainSection:Label({
-    Text = "Main Features",
-    Weight = "Medium",
-    TextSize = 22,
-    IsPadding = true,
-})
+local function Notify(title, content, icon)
+    WindUI:Notification({
+        Title = title,
+        Content = content,
+        Icon = icon or "solar:bolt-bold",
+        IconColor = AccentColor,
+        Duration = 4,
+    })
+end
 
-MainSection:Paragraph({
+local Main = AddTab("Main", "Welcome page and quick actions.", "solar:home-2-bold")
+local Inputs = AddTab("Inputs", "Switches, sliders, lists, keys and colors.", "solar:slider-vertical-bold")
+local Buttons = AddTab("Buttons", "Buttons, menus, dialogs and notifications.", "solar:cursor-bold")
+local Layout = AddTab("Layout", "Text, pictures, code and ways to arrange things.", "solar:widget-5-bold")
+local Status = AddTab("Status", "Warnings, stats, progress and logs.", "solar:shield-warning-bold")
+local Data = AddTab("Data", "Graphs and a table.", "solar:chart-bold-duotone", "New")
+local Settings = AddTab("Settings", "Favorites, presets, keys and themes.", "solar:settings-bold")
+local Premium = AddTab("Premium", "Extra features. Needs a premium key.", "solar:lock-bold", "Pro")
+
+----------------------------------------------------------------
+-- MAIN
+----------------------------------------------------------------
+local Welcome = AddBox(Main)
+
+-- Paragraph
+Welcome:Paragraph({
     Title = "Welcome to Isnow Hub",
-    Content = "This group has one glass squircle border and auto-resizes to its features.",
+    Content = "Every component of WindUI v2 Modded is in this example.",
     Icon = "solar:widget-5-bold",
     IconColor = AccentColor,
 })
 
-MainSection:Switch({
+-- Switch
+Welcome:Switch({
     Title = "Auto Farm",
     Content = "Enable or disable auto farming.",
     Value = false,
+    Flag = "AutoFarm", -- a Flag saves the value and adds it to presets
     EnabledAccentColor = AccentColor,
     EnabledIconColor = AccentForegroundColor,
 
@@ -147,13 +169,15 @@ MainSection:Switch({
     end,
 })
 
-MainSection:Slider({
+-- Slider
+Welcome:Slider({
     Title = "Walk Speed",
     Content = "Adjust the player walk speed.",
-    Value = 50,
+    Value = 16,
     Min = 16,
     Max = 200,
     Step = 1,
+    Flag = "WalkSpeed",
     AccentColor = AccentColor,
 
     OnChange = function(value)
@@ -161,156 +185,437 @@ MainSection:Slider({
     end,
 })
 
-MainSection:Button({
-    Title = "Test Notification",
-    Icon = "solar:bell-bold",
+-- Button
+Welcome:Button({
+    Title = "Pick favorites",
+    Icon = "solar:star-bold",
     AccentColor = AccentColor,
     TitleColor = AccentForegroundColor,
 
     OnClick = function()
-        WindUI:Notification({
-            Title = "Isnow Hub",
-            Content = "Notification test.",
-            Icon = "solar:bolt-bold",
-            IconColor = AccentColor,
-            Duration = 4,
-        })
+        Window:OpenFavorites(Main) -- the first one you check becomes #1
     end,
 })
 
--- Image: png or jpg link. Tap it to open the big preview.
-local ImageSection = Main:Group({
-    Box = true,
-    BoxBorder = true,
-})
+-- Image: png or jpg link
+local Picture = AddBox(Main, "Image")
 
-ImageSection:Label({
-    Text = "Image",
-    Weight = "Medium",
-    TextColor = "SecondaryForeground",
-    IsPadding = true,
-})
-
-ImageSection:Image({
-    Image = "https://i.imgur.com/kd65fBV.jpeg",
+Picture:Image({
+    Image = ScriptImage,
     AspectRatio = 16 / 9,
     ScaleType = "Crop", -- "Fit" shows the whole picture
-    Preview = true,     -- tap the picture to open it big (16:9) with an X to close
+    Preview = true, -- tap the picture to open it big
 })
 
-local SettingsSection = Settings:Group({
-    Box = true,
-    BoxBorder = true,
-})
+----------------------------------------------------------------
+-- INPUTS
+----------------------------------------------------------------
+local Toggles = AddBox(Inputs, "On and off")
 
-SettingsSection:Label({
-    Text = "Settings",
-    Weight = "Medium",
-    TextColor = "SecondaryForeground",
-    IsPadding = true,
-})
-
-SettingsSection:Switch({
-    Title = "Glass Refraction",
-    Content = "Enable or disable the glass refraction effect.",
-    Value = Window.IsRefraction,
+Toggles:Switch({
+    Title = "Switch",
+    Value = true,
     EnabledAccentColor = AccentColor,
     EnabledIconColor = AccentForegroundColor,
 
     OnSwitch = function(value)
-        Window.IsRefraction = value
+        print("Switch:", value)
     end,
 })
 
-SettingsSection:Switch({
-    Title = "Anonymous Profile",
-    Content = "Hide your profile information.",
+-- Checkbox
+Toggles:Checkbox({
+    Title = "Checkbox",
+    Content = "Small on and off box.",
     Value = false,
+    Flag = "Checkbox",
     EnabledAccentColor = AccentColor,
     EnabledIconColor = AccentForegroundColor,
 
-    OnSwitch = function(value)
-        Window.User.Anonymous = value
+    OnCheckbox = function(value)
+        print("Checkbox:", value)
     end,
 })
 
-SettingsSection:Button({
-    Title = "Switch to Info",
+local Numbers = AddBox(Inputs, "Numbers")
+
+Numbers:Slider({
+    Title = "Slider",
+    Value = 50,
+    Min = 0,
+    Max = 100,
+    Step = 1,
+    AccentColor = AccentColor,
+
+    OnChange = function(value)
+        print("Slider:", value)
+    end,
+})
+
+-- RangeSlider
+Numbers:RangeSlider({
+    Title = "Range Slider",
+    Min = 1,
+    Max = 100,
+    Value = { 10, 60 },
+    Flag = "EnemyLevel",
+
+    OnChange = function(low, high)
+        print("Range:", low, high)
+    end,
+})
+
+-- Stepper
+Numbers:Stepper({
+    Title = "Stepper",
+    Content = "Hold a button to keep going.",
+    Value = 5,
+    Min = 0,
+    Max = 50,
+    Step = 1,
+    Flag = "Stepper",
+
+    OnChange = function(value)
+        print("Stepper:", value)
+    end,
+})
+
+local Writing = AddBox(Inputs, "Text, key and color")
+
+-- Input
+Writing:Input({
+    Title = "Input",
+    Placeholder = "Player name",
+    Value = "",
+    Flag = "PlayerName",
+
+    OnChange = function(text)
+        print("Input:", text)
+    end,
+})
+
+-- Keybind
+Writing:Keybind({
+    Title = "Keybind",
+    Content = "Tap the key, then press a new one.",
+    KeyCode = Enum.KeyCode.G,
+    CanToggled = true,
+    Flag = "ExampleKey",
+
+    OnKeyCode = function(key)
+        print("Key pressed:", key.Name)
+    end,
+})
+
+-- Colorpicker
+Writing:Colorpicker({
+    Title = "Color Picker",
+    Color = Color3.fromRGB(0, 230, 200),
+    IsTransparent = true,
+    Flag = "EspColor",
+
+    OnChange = function(color, transparency)
+        print("Color:", color, transparency)
+    end,
+})
+
+local Lists = AddBox(Inputs, "Lists")
+
+-- Dropdown: one choice
+Lists:Dropdown({
+    Title = "Dropdown",
+    Options = { "Sword", "Bow", "Staff" },
+    Selected = "Sword",
+    AllowNone = false,
+    Flag = "Weapon",
+
+    OnChange = function(value)
+        print("Dropdown:", value)
+    end,
+})
+
+-- Dropdown: several choices
+Lists:Dropdown({
+    Title = "Multi Dropdown",
+    Options = { "Coins", "Gems", "Chests" },
+    Selected = { "Coins" },
+    IsMulti = true,
+    AllowNone = true,
+
+    OnChange = function(list)
+        print("Multi Dropdown:", table.concat(list, ", "))
+    end,
+})
+
+-- Segmented
+Lists:Segmented({
+    Title = "Segmented",
+    Options = { "Safe", "Normal", "Fast" },
+    Value = "Normal",
+    Flag = "FarmMode",
+
+    OnChange = function(value)
+        print("Segmented:", value)
+    end,
+})
+
+-- Radio
+Lists:Radio({
+    Title = "Radio",
+    Options = {
+        { Title = "Nearest", Content = "Closest enemy first" },
+        { Title = "Lowest HP", Content = "Finish weak enemies first" },
+        { Title = "Boss only" },
+    },
+    Value = "Nearest",
+    Flag = "TargetMode",
+
+    OnChange = function(value)
+        print("Radio:", value)
+    end,
+})
+
+-- Chips
+Lists:Chips({
+    Title = "Chips",
+    Options = { "Coins", "Gems", "Chests", "Fruits", "Weapons", "Keys" },
+    Value = { "Coins", "Gems" },
+    -- Max = 3, -- at most 3 at the same time
+    Flag = "Collect",
+
+    OnChange = function(list)
+        print("Chips:", table.concat(list, ", "))
+    end,
+})
+
+----------------------------------------------------------------
+-- BUTTONS
+----------------------------------------------------------------
+local Press = AddBox(Buttons, "Buttons")
+
+Press:Button({
+    Title = "Button",
+    Icon = "solar:cursor-bold",
+    Badge = "Beta", -- Badge works on most components
+
+    OnClick = function()
+        Notify("Button", "You pressed it.")
+    end,
+})
+
+-- ButtonGroup: several buttons in one row
+Press:ButtonGroup({
+    Title = "Button Group",
+    Actions = {
+        {
+            Title = "Yes",
+            AccentColor = AccentColor,
+            TitleColor = AccentForegroundColor,
+            OnClick = function()
+                print("Yes")
+            end,
+        },
+        {
+            Title = "No",
+            AccentColor = AccentColor,
+            TitleColor = AccentForegroundColor,
+            OnClick = function()
+                print("No")
+            end,
+        },
+    },
+})
+
+-- HoldButton
+Press:HoldButton({
+    Title = "Hold Button",
+    Content = "Hold until the ring is full.",
+    ButtonTitle = "Hold",
+    Duration = 1.2,
+
+    OnClick = function()
+        Notify("Hold Button", "Confirmed.")
+    end,
+})
+
+-- HoldMenu
+Press:HoldMenu({
+    Title = "Hold Menu",
+    Content = "Hold here, or tap the dots.",
+    Options = {
+        {
+            Title = "Copy name",
+            Icon = "lucide:copy",
+            OnClick = function()
+                print("Copy name")
+            end,
+        },
+        {
+            Title = "Delete",
+            Icon = "solar:close-circle-bold",
+            Color = "Red",
+            OnClick = function()
+                print("Delete")
+            end,
+        },
+    },
+})
+
+local Messages = AddBox(Buttons, "Messages")
+
+-- Notification
+Messages:Button({
+    Title = "Notification",
+    Icon = "solar:bell-bold",
+
+    OnClick = function()
+        Notify("Isnow Hub", "Notification test.")
+    end,
+})
+
+-- At most 4 notifications show at once, the rest wait their turn.
+-- WindUI:SetNotificationLimit(3) changes that number.
+Messages:Button({
+    Title = "Notification queue (7)",
+    Icon = "solar:bell-bold",
+
+    OnClick = function()
+        for number = 1, 7 do
+            Notify("Notification " .. number, "Shown in order.")
+        end
+    end,
+})
+
+-- Dialog
+Messages:Button({
+    Title = "Dialog",
     Icon = "solar:info-circle-bold",
 
     OnClick = function()
-        Info:Select()
+        Window:Dialog({
+            Title = "Reset everything?",
+            Content = "This is only a test.",
+            Icon = "solar:info-circle-bold",
+            Actions = {
+                {
+                    Title = "Cancel",
+                    OnClick = function(dialog)
+                        dialog:Close()
+                    end,
+                },
+                {
+                    Title = "Reset",
+                    AccentColor = AccentColor,
+                    TitleColor = AccentForegroundColor,
+                    OnClick = function(dialog)
+                        dialog:Close()
+                        Notify("Dialog", "Reset pressed.")
+                    end,
+                },
+            },
+        }):Open()
     end,
 })
 
-local InfoSection = Info:Group({
-    Box = true,
-    BoxBorder = true,
-})
-
-InfoSection:Label({
-    Text = "Information",
+----------------------------------------------------------------
+-- LAYOUT
+----------------------------------------------------------------
+-- Label
+Layout:Label({
+    Text = "Label: big text",
     Weight = "Medium",
-    TextColor = "SecondaryForeground",
+    TextSize = 22,
     IsPadding = true,
 })
 
-InfoSection:Paragraph({
-    Title = "WindUI v2 Modded",
-    Content = "One glass squircle border is rendered around each boxed group.",
-    Icon = "solar:code-bold",
-    IconColor = AccentColor,
+-- Divider and Space
+Layout:Divider({ IsPadding = true })
+Layout:Space({ Height = 4 })
+
+-- HStack: side by side
+local Row = Layout:HStack({})
+Row:Button({ Title = "HStack 1", OnClick = function() print("Left") end })
+Row:Button({ Title = "HStack 2", OnClick = function() print("Right") end })
+
+-- VStack: below each other
+local Column = Layout:VStack({})
+Column:Paragraph({ Title = "VStack 1", Content = "First row" })
+Column:Paragraph({ Title = "VStack 2", Content = "Second row" })
+
+-- Group: side by side in one glass box
+local Pair = Layout:Group({
+    Box = true,
+    BoxBorder = true,
+    Direction = "Horizontal",
+})
+Pair:Paragraph({ Title = "Group", Content = "Left side" })
+Pair:Paragraph({ Title = "Group", Content = "Right side" })
+
+-- Accordion: opens and closes
+local More = Layout:Accordion({
+    Title = "Accordion",
+    Content = "Tap to open.",
+    Icon = "solar:info-circle-bold",
+    Opened = false,
 })
 
-InfoSection:Button({
-    Title = "Show Notification",
-    Icon = "solar:notification-unread-bold",
-
-    OnClick = function()
-        WindUI:Notification({
-            Title = "Information",
-            Content = "WindUI v2 is running successfully.",
-            Icon = "solar:check-circle-bold",
-            IconColor = AccentColor,
-            Duration = 4,
-        })
-    end,
+More:Paragraph({
+    Title = "Hidden content",
+    Content = "Any component can be placed in here.",
 })
 
--- New components
-local Components = Window:Tab({
-    Title = "Components",
-    Icon = "solar:chart-bold-duotone",
-    IconColor = AccentColor,
-    SelectedIconColor = AccentColor,
+More:Switch({
+    Title = "Switch in an accordion",
+    Value = false,
+    EnabledAccentColor = AccentColor,
+    EnabledIconColor = AccentForegroundColor,
 })
 
--- Stat: green glow when the number grows, red glow when it drops.
--- Source is where the number comes from:
---   "leaderstats.Coins"            a path that starts at your player
---   "Character.Humanoid.Health"    works for properties too
---   workspace.Something.Value      any IntValue / NumberValue / StringValue object
---   { object, "Name" }             child, attribute or property of an object
---   function() return 123 end      anything you calculate
---   leave it out                   and call Cash:Set(500) or Cash:Add(50) yourself
-local Cash = -- Warning: red alert, always on top of this tab (Pinned = true)
-Components:Warning({
+-- Code
+Layout:Code({
+    Title = "Code",
+    Code = 'local message = "Hello"\nprint(message)',
+})
+
+-- Viewport: shows a 3D object
+local Cube = Instance.new("Part")
+Cube.Size = Vector3.new(4, 4, 4)
+Cube.Color = Color3.fromRGB(0, 230, 200)
+Cube.Material = Enum.Material.Neon
+
+Layout:Viewport({
+    Object = Cube,
+    Height = 180,
+    Interactive = true, -- drag to turn it
+})
+
+----------------------------------------------------------------
+-- STATUS
+----------------------------------------------------------------
+-- Warning: red alert, always on top of this tab (Pinned = true)
+Status:Warning({
     Title = "Do not close this window",
     Content = "Auto Farm is running. Closing the hub stops it.",
     Pinned = true,
 })
 
-Components:Stat({
+-- Banner
+local State = Status:Banner({
+    Type = "Info", -- Info, Success, Warning, Error, Loading
+    Title = "Ready",
+    Content = "The buttons below change this banner.",
+})
+
+-- Stat: green glow when the number grows, red glow when it drops
+local Cash = Status:Stat({
     Title = "Cash (demo)",
     Value = 40000,
     Prefix = "$",
-    -- Compare = "Trend",      -- "Trend": since it last turned, "Last": since the last change, "Start": since opened
-    -- ShowChange = "Percent", -- "Percent", "Amount" or "Both"
-    -- Compact = true,         -- 1.24M instead of 1,240,000
+    -- Source = "leaderstats.Coins", -- reads a live value from your player
+    -- Compact = true,               -- 1.24M instead of 1,240,000
 })
 
--- Two stats side by side
-local StatRow = Components:Group({
+local StatRow = Status:Group({
     Box = true,
     BoxBorder = true,
     Direction = "Horizontal",
@@ -325,177 +630,103 @@ StatRow:Stat({
 
 StatRow:Stat({
     Title = "Ping",
-    Icon = "solar:chart-bold-duotone",
     Suffix = " ms",
     LowerIsBetter = true, -- going up is red, going down is green
     Interval = 1,
+
     Source = function()
         return math.round(game:GetService("Players").LocalPlayer:GetNetworkPing() * 1000)
     end,
 })
 
--- Banner: a status line inside the page
-local Status = Components:Banner({
-    Type = "Info", -- Info, Success, Warning, Error, Loading
-    Title = "Ready",
-    Content = "Use the stepper and the buttons below to change the cash.",
-})
+local CashButtons = AddBox(Status)
 
-local Controls = Components:Group({
-    Box = true,
-    BoxBorder = true,
-})
-
-local Amount = Controls:Stepper({
-    Title = "Amount",
-    Content = "Hold a button to keep going.",
-    Value = 5000,
-    Min = 500,
-    Max = 50000,
-    Step = 500,
-    Flag = "DemoAmount",
-})
-
-Controls:Button({
-    Title = "Gain",
-    Icon = "lucide:arrow-up",
-
-    OnClick = function()
-        Cash:Add(Amount.Value)
-    end,
-})
-
-Controls:Button({
-    Title = "Lose",
-    Icon = "lucide:arrow-down",
-
-    OnClick = function()
-        Cash:Add(-Amount.Value)
-    end,
-})
-
-Controls:HoldButton({
-    Title = "Reset cash",
-    Content = "Hold until the ring is full.",
-    ButtonTitle = "Hold",
-    Duration = 1.2,
-
-    OnClick = function()
-        Cash:Set(40000)
-        Cash:Reset()
-        Status:Set("Success", "Cash reset", "Back to $40,000.")
-    end,
-})
-
-local Choices = Components:Group({
-    Box = true,
-    BoxBorder = true,
-})
-
-Choices:Segmented({
-    Title = "Farm Mode",
-    Options = { "Safe", "Normal", "Fast" },
-    Value = "Normal",
-    Flag = "FarmMode",
-
-    OnChange = function(value)
-        print("Mode:", value)
-    end,
-})
-
-Choices:RangeSlider({
-    Title = "Enemy Level",
-    Min = 1,
-    Max = 100,
-    Value = { 10, 60 },
-    Flag = "EnemyLevel",
-
-    OnChange = function(low, high)
-        print("Level:", low, high)
-    end,
-})
-
-Choices:Radio({
-    Title = "Target",
-    Options = {
-        { Title = "Nearest", Content = "Closest enemy first" },
-        { Title = "Lowest HP", Content = "Finish weak enemies first" },
-        { Title = "Boss only" },
+CashButtons:ButtonGroup({
+    Title = "Change the cash",
+    Actions = {
+        {
+            Title = "Gain",
+            AccentColor = AccentColor,
+            TitleColor = AccentForegroundColor,
+            OnClick = function()
+                Cash:Add(5000)
+                State:Set("Success", "Cash went up", "+$5,000")
+            end,
+        },
+        {
+            Title = "Lose",
+            AccentColor = AccentColor,
+            TitleColor = AccentForegroundColor,
+            OnClick = function()
+                Cash:Add(-5000)
+                State:Set("Error", "Cash went down", "-$5,000")
+            end,
+        },
     },
-    Value = "Nearest",
-    Flag = "TargetMode",
-
-    OnChange = function(value)
-        print("Target:", value)
-    end,
 })
 
-Choices:Chips({
-    Title = "Collect",
-    Options = { "Coins", "Gems", "Chests", "Fruits", "Weapons", "Keys" },
-    Value = { "Coins", "Gems" },
-    -- Max = 3, -- at most 3 at the same time
-    Flag = "Collect",
+local Waiting = AddBox(Status, "Progress")
 
-    OnChange = function(list)
-        print("Collect:", table.concat(list, ", "))
-    end,
+-- Progress
+local Bar = Waiting:Progress({
+    Title = "Progress",
+    Value = 40,
+    Min = 0,
+    Max = 100,
+    AccentColor = AccentColor,
 })
 
-local Tools = Components:Group({
-    Box = true,
-    BoxBorder = true,
-})
-
-local Cooldown
-Cooldown = Tools:Ring({
-    Title = "Skill Cooldown",
+-- Ring
+local Cooldown = Waiting:Ring({
+    Title = "Ring",
     Content = "Round progress or countdown.",
     Value = 75,
 })
 
-Tools:Button({
-    Title = "Start Cooldown",
+-- Steps
+local Teleport = Waiting:Steps({
+    Title = "Steps",
+    Steps = { "Loading", "Teleporting", "Done" },
+})
+
+Waiting:Button({
+    Title = "Run all three",
+    AccentColor = AccentColor,
+    TitleColor = AccentForegroundColor,
 
     OnClick = function()
-        Status:Set("Loading", "Cooldown running", "10 seconds.")
-        Cooldown:Countdown(10, function()
-            Status:Set("Success", "Skill ready", "")
-        end)
+        State:Set("Loading", "Working", "This takes 5 seconds.")
+        Cooldown:Countdown(5)
+        Teleport:Set(1)
+
+        for value = 0, 100, 5 do
+            Bar:Set(value)
+            if value == 50 then
+                Teleport:Next() -- Teleport:Fail("No server") shows an error
+            end
+            task.wait(0.25)
+        end
+
+        Teleport:Finish()
+        State:Set("Success", "Finished", "All steps are done.")
     end,
 })
 
-local Log
-
-Tools:HoldMenu({
-    Title = "Player Menu",
-    Content = "Hold here, or tap the dots.",
-    Options = {
-        { Title = "Write to log", Icon = "solar:info-circle-bold", OnClick = function() Log:Log("Hello from the menu") end },
-        { Title = "Log a warning", Icon = "solar:danger-triangle-bold", OnClick = function() Log:Warn("This is a warning") end },
-        { Title = "Log an error", Icon = "solar:close-circle-bold", Color = "Red", OnClick = function() Log:Error("This is an error") end },
-    },
-})
-
-Log = Components:Console({
+-- Console
+local Log = Status:Console({
     Title = "Console",
     Height = 150,
 })
 
 Log:Log("Hub loaded")
 Log:Success("All components are ready")
+Log:Warn("This is a warning")
+Log:Error("This is an error")
 
--- Graphs, steps and table
-local Data = Window:Tab({
-    Title = "Data",
-    Description = "Graphs, task steps and a player table.",
-    Icon = "solar:chart-bold-duotone",
-    IconColor = AccentColor,
-    SelectedIconColor = AccentColor,
-    Badge = "New", -- change later: Data:Badge(3), Data:Badge(nil)
-})
-
--- Live graph: reads Source every Interval seconds
+----------------------------------------------------------------
+-- DATA
+----------------------------------------------------------------
+-- Live line: reads Source every Interval seconds
 Data:Graph({
     Type = "Line",
     Title = "FPS",
@@ -510,6 +741,18 @@ Data:Graph({
     end,
 })
 
+-- Two lines in one graph
+Data:Graph({
+    Type = "Line",
+    Title = "Coins per hour",
+    Labels = { "1h", "2h", "3h", "4h", "5h" },
+    Series = {
+        { Title = "Earned", Data = { 1200, 1900, 1700, 2600, 3100 } },
+        { Title = "Spent", Data = { 400, 900, 1500, 1100, 1300 } },
+    },
+})
+
+-- Bars
 local Kills = Data:Graph({
     Type = "Bar",
     Title = "Kills this week",
@@ -529,17 +772,7 @@ Data:Button({
     end,
 })
 
--- Two lines in one graph
-Data:Graph({
-    Type = "Line",
-    Title = "Coins per hour",
-    Labels = { "1h", "2h", "3h", "4h", "5h" },
-    Series = {
-        { Title = "Earned", Data = { 1200, 1900, 1700, 2600, 3100 } },
-        { Title = "Spent", Data = { 400, 900, 1500, 1100, 1300 } },
-    },
-})
-
+-- Pie
 Data:Graph({
     Type = "Pie",
     Title = "Loot",
@@ -552,43 +785,9 @@ Data:Graph({
     },
 })
 
-local Teleport = Data:Steps({
-    Title = "Teleport",
-    Content = "Shows how far a task is.",
-    Steps = { "Loading", "Teleporting", "Done" },
-})
-
-local TeleportButtons = Data:Group({
-    Box = true,
-    BoxBorder = true,
-})
-
-TeleportButtons:Button({
-    Title = "Run task",
-
-    OnClick = function()
-        Teleport:Set(1)
-        task.wait(1.5)
-        Teleport:Next()
-        task.wait(1.5)
-        Teleport:Finish()
-    end,
-})
-
-TeleportButtons:Button({
-    Title = "Run task that fails",
-
-    OnClick = function()
-        Teleport:Set(1)
-        task.wait(1.5)
-        Teleport:Next()
-        task.wait(1)
-        Teleport:Fail()
-    end,
-})
-
+-- Table
 local Players = Data:Table({
-    Title = "Players",
+    Title = "Table",
     Content = "Tap a column name to sort.",
     Height = 170,
     Columns = {
@@ -606,7 +805,7 @@ local Players = Data:Table({
     Descending = true,
 
     OnRowClick = function(row)
-        print("Player:", row[1])
+        print("Row:", row[1])
     end,
 })
 
@@ -618,58 +817,108 @@ Data:Button({
     end,
 })
 
--- At most 4 notifications show at once, the rest wait their turn
-Data:Button({
-    Title = "Send 7 notifications",
-    Badge = "Queue",
+----------------------------------------------------------------
+-- SETTINGS
+----------------------------------------------------------------
+-- These are also in the "..." menu at the top
+local Manage = AddBox(Settings, "Hub tools")
 
+Manage:Button({
+    Title = "Favorites",
+    Content = "Check what you like. #1 goes to the top.",
     OnClick = function()
-        for number = 1, 7 do
-            WindUI:Notification({
-                Title = "Notification " .. number,
-                Content = "Shown in order.",
-                Icon = "solar:bell-bold",
-                IconColor = AccentColor,
-                Duration = 3,
-            })
-        end
+        Window:OpenFavorites(Main)
     end,
 })
 
--- Window tools, also in the "..." menu
-local Manage = Settings:Group({
-    Box = true,
-    BoxBorder = true,
+Manage:Button({
+    Title = "Presets",
+    Content = "Save, load and share your settings.",
+    OnClick = function()
+        Window:OpenPresets()
+    end,
 })
 
-Manage:Button({ Title = "Favorites", Content = "Pin features to the top of their tab.", OnClick = function() Window:EditFavorites(true) end })
-Manage:Button({ Title = "Presets", Content = "Save, load and share your settings.", OnClick = function() Window:OpenPresets() end })
-Manage:Button({ Title = "Keybinds", Content = "See and change every key.", OnClick = function() Window:OpenKeybinds() end })
-Manage:Button({ Title = "Theme editor", Content = "Build your own theme.", OnClick = function() Window:EditTheme() end })
-Manage:Button({ Title = "Show tour", Content = "See the tabs again.", OnClick = function() Window:Tour() end })
-
--- Locked feature: covered until the right key is entered
-local Premium = Window:Tab({
-    Title = "Premium",
-    Description = "Extra features. Needs a premium key.", -- text in the tour
-    Icon = "solar:star-bold",
-    IconColor = AccentColor,
-    SelectedIconColor = AccentColor,
-    Badge = "Pro",
+Manage:Button({
+    Title = "Keybinds",
+    Content = "See and change every key.",
+    OnClick = function()
+        Window:OpenKeybinds()
+    end,
 })
 
-local PremiumSection = Premium:Group({
-    Box = true,
-    BoxBorder = true,
+Manage:Button({
+    Title = "Theme editor",
+    Content = "Build your own theme.",
+    OnClick = function()
+        Window:EditTheme()
+    end,
 })
 
-PremiumSection:Paragraph({
+Manage:Button({
+    Title = "Search",
+    Content = "Find a tab or a component.",
+    OnClick = function()
+        Window:Search()
+    end,
+})
+
+Manage:Button({
+    Title = "Show tour",
+    Content = "See the tabs again.",
+    OnClick = function()
+        Window:Tour()
+    end,
+})
+
+local WindowBox = AddBox(Settings, "Window")
+
+WindowBox:Switch({
+    Title = "Glass Refraction",
+    Content = "Enable or disable the glass refraction effect.",
+    Value = Window.IsRefraction,
+    EnabledAccentColor = AccentColor,
+    EnabledIconColor = AccentForegroundColor,
+
+    OnSwitch = function(value)
+        Window.IsRefraction = value
+    end,
+})
+
+WindowBox:Switch({
+    Title = "Anonymous Profile",
+    Content = "Hide your profile information.",
+    Value = false,
+    EnabledAccentColor = AccentColor,
+    EnabledIconColor = AccentForegroundColor,
+
+    OnSwitch = function(value)
+        Window.User.Anonymous = value
+    end,
+})
+
+WindowBox:Button({
+    Title = "Go to Main",
+    Icon = "solar:home-2-bold",
+
+    OnClick = function()
+        Main:Select()
+    end,
+})
+
+----------------------------------------------------------------
+-- PREMIUM
+----------------------------------------------------------------
+local PremiumBox = AddBox(Premium)
+
+PremiumBox:Paragraph({
     Title = "Premium tools",
     Content = "Auto farm boost and extra player tools.",
     Icon = "solar:star-bold",
     IconColor = AccentColor,
 })
 
+-- Lock: covers the tab until the right key is entered
 Premium:Lock({
     Title = "Locked",
     Content = "This feature is for premium users.",
@@ -678,13 +927,7 @@ Premium:Lock({
     Key = "premium",
 
     OnUnlock = function()
-        WindUI:Notification({
-            Title = "Premium",
-            Content = "Premium unlocked.",
-            Icon = "solar:check-circle-bold",
-            IconColor = AccentColor,
-            Duration = 4,
-        })
+        Notify("Premium", "Premium unlocked.", "solar:check-circle-bold")
     end,
 })
 
