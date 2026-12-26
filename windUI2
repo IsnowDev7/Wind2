@@ -278,8 +278,9 @@ CurrentTheme end local function t()s()r:Select(p[m],true)end local function u()s
 r=g:Dropdown{Title='Theme',Options=n::any,Selected=p[m],Flag='CurrentTheme',MenuColor='Dropdown2',AllowNone=false,
 OnChange=function(v)local w=o[v]i.Creator.ThemeModule:SetTheme(w)print('theme setted:',w,r and r.Selected or nil)end}i.
 Creator.ThemeModule.OnThemeChange:Connect(function()t()end)g.OnOpen:Connect(function()u()k.IsRefractions=l and l.Value or h.IsRefraction k.
-CurrentTheme=r.Selected end)j.OnReset=function()l:Set(k.IsRefractions)r:Select(k.CurrentTheme)end j.OnConfirm=function()
-j:Close()end end end)()end,[12]=function()local b,c,d=a(12)local e return(function(...)return{Element=d(c.Parent.ui.
+CurrentTheme=r.Selected end)j.OnReset=function()l:Set(k.IsRefractions)r:Select(k.CurrentTheme)end
+j.OnConfirm=function()j:Close()end d(c.Parent.Parent.Parent.ui.Configs):Attach(g,h,i)end
+ end)()end,[12]=function()local b,c,d=a(12)local e return(function(...)return{Element=d(c.Parent.ui.
 Element)}end)()end,[13]=function()local b,c,d=a(13)local e return(function(...)local f={}function f.New(g,h)return d(c.
 Parent.Parent.ui.Accordion):New(h)end return f end)()end,[14]=function()local b,c,d=a(14)local e return(function(...)
 local f={}function f.New(g,h)h.IsClick=true h.IsHover=true h.BackgroundColor=h.AccentColor h.TextXAlignment=h.
@@ -346,7 +347,9 @@ Selected or(j.IsMulti and{}or''))i.OnChange2=function(n)if k then j.Value=k.Valu
 )end i.HoldFrame=l.HolderFrame i.OnOpen=function()l.HolderFrame.Visible=false end i.OnFullClose=function()l.HolderFrame.
 Visible=true end k=d(c.Parent.Parent.ui.Dropdown):New(i)function j.Set(n,...)return k:Set(...)end function j.Select(n,
 ...)return k:Select(...)end function j.Refresh(n,...)return k:Refresh(...)end end return j end return f end)()end,[21]=
-function()local b,c,d=a(21)local e return(function(...)local f={}function f.New(g,h)local i={Elements={},Radius=h.Window.ElementRadius,Direction=h.Direction or'Vertical',Holder=nil,Box=h.Box==true,BoxBorder=h.BoxBorder==true}local j=h.Creator:DynamicShape(i.Radius,'Squircle',{Size=UDim2.new(1,0,0,0),Parent=h.Parent,BackgroundTransparency=1,AutomaticSize='Y',Name='Group',ImageTransparency=1,ThemeTag={ImageColor3='Element'}},{h.Creator:New('UIListLayout',{FillDirection=i.Direction or'Vertical',Padding=UDim.new(0,0),HorizontalAlignment='Center',VerticalAlignment='Center'})})j:SetAttribute('WindUIBoxGroup',i.Box or i.BoxBorder)local body=j if i.BoxBorder then local layout=j:FindFirstChildOfClass'UIListLayout'body=h.Creator:New('Frame',{Name='Content',Size=UDim2.new(1,0,0,0),AutomaticSize='Y',BackgroundTransparency=1,Parent=j})layout.Parent=body  d(c.Parent.Parent.ui.Border):Glass{Radius=i.Radius,Name='BoxBorder',ZIndex=999999,Parent=j}
+function()local b,c,d=a(21)local e return(function(...)local f={}function f.New(g,h)local i={Elements={},Radius=h.Window.ElementRadius,Direction=h.Direction or'Vertical',Holder=nil,Box=h.Box==true,
+BoxBorder=h.BoxBorder==true}if h.BoxBorder==nil and not d(c.Parent.Parent.ui.Kit).InBox(h.Parent)then i.BoxBorder=true end
+local j=h.Creator:DynamicShape(i.Radius,'Squircle',{Size=UDim2.new(1,0,0,0),Parent=h.Parent,BackgroundTransparency=1,AutomaticSize='Y',Name='Group',ImageTransparency=1,ThemeTag={ImageColor3='Element'}},{h.Creator:New('UIListLayout',{FillDirection=i.Direction or'Vertical',Padding=UDim.new(0,0),HorizontalAlignment='Center',VerticalAlignment='Center'})})j:SetAttribute('WindUIBoxGroup',i.Box or i.BoxBorder)local body=j if i.BoxBorder then local layout=j:FindFirstChildOfClass'UIListLayout'body=h.Creator:New('Frame',{Name='Content',Size=UDim2.new(1,0,0,0),AutomaticSize='Y',BackgroundTransparency=1,Parent=j})layout.Parent=body  d(c.Parent.Parent.ui.Border):Glass{Radius=i.Radius,Name='BoxBorder',ZIndex=999999,Parent=j}
 j.AutomaticSize='None'
 local function Fit()
 	local Height=math.ceil(body.AbsoluteSize.Y/h.Creator.UIScale)
@@ -570,16 +573,19 @@ function g.Glass(h,i)
 	local Power=(i.Strength or 0.6)/0.6
 	local j=f:New('Frame',{Name='Glass',Size=UDim2.new(1,0,1,0),BackgroundTransparency=1},{
 		f:New('UICorner',{CornerRadius=UDim.new(0,i.Radius)}),
-		f:New('UIShadow',{BlurRadius=UDim.new(0,i.Blur or 12),ShowBehindParent=false,Color=Color3.fromHex'#000000',Transparency=0.4}),
+
+not i.Light and f:New('UIShadow',{BlurRadius=UDim.new(0,i.Blur or 12),ShowBehindParent=false,Color=Color3.fromHex'#000000',Transparency=0.4})or nil,
 	})
 	for _,Layer in next,
-{{1.2,0.1},{5,0.03}}
+i.Light and{{1.4,0.3}}or{{1.4,0.28},{5,0.05}}
 do
 		f:DynamicShape(i.Radius,'SquircleStroke_Inner_'..Layer[1],{Name='Glow',Size=UDim2.new(1,0,1,0),ImageColor3=Color3.fromHex'#ffffff',ImageTransparency=1-math.min(Layer[2]*Power,1),Parent=j},{
 			f:New('UIGradient',{Rotation=90,Transparency=NumberSequence.new{NumberSequenceKeypoint.new(0,0),NumberSequenceKeypoint.new(0.5,0.5),NumberSequenceKeypoint.new(1,0.15)}}),
 		})
 	end
-	for k,l in next,i do if k~='Radius'and k~='Strength'and k~='Blur'then j[k]=l end end
+	for k,l in next,i do
+if k~='Radius'and k~='Strength'and k~='Blur'and k~='Light'then
+ j[k]=l end end
 	return j
 end
 return g end)()end,[38]=function()local b,c,d=a(38)local e return(function(...)local g=d(c.Parent.Parent.Parent.modules.creator)local h={}
@@ -806,7 +812,9 @@ PaddingTop=UDim.new(0,n),PaddingLeft=UDim.new(0,math.round(9*g.GlobalScale)),Pad
 GlobalScale)),PaddingBottom=UDim.new(0,o)})})})})local function q()p.Size=UDim2.new(p.Size.X.Scale,p.Size.X.Offset,0,
 math.max(j.Radius*2,math.min(l.MaxHeight or math.huge,(p.CanvasHolder.ScrollingFrame.UIListLayout.AbsoluteContentSize.Y/
 g.UIScale)+n+o)))end g:AddSignal(p.CanvasHolder.ScrollingFrame:GetPropertyChangedSignal'AbsoluteCanvasSize',q)q()l.
-Holder=p if l.CanCopy then local r=i:New{Size=j.Radius*2-(12),IconSize=14,Icon='lucide:copy',IconColor=
+Holder=p
+d(c.Parent.Border):Glass{Radius=k.Window.ElementRadius,Name='GlassRim',Light=true,ZIndex=999999,Parent=p}
+ if l.CanCopy then local r=i:New{Size=j.Radius*2-(12),IconSize=14,Icon='lucide:copy',IconColor=
 'StretchButtonIcon',AccentColor='StretchButton2',Parent=p,Window=k.Window}r.HolderFrame.Position=UDim2.new(1,-6,0,6)r.
 HolderFrame.AnchorPoint=Vector2.new(1,0)r.HolderFrame.ZIndex=999999 end function l.SetCode(r,s)if p.CanvasHolder.
 ScrollingFrame:FindFirstChild'DynamicText'then p.CanvasHolder.ScrollingFrame.DynamicText:Destroy()end g.TextModule:New{
@@ -1261,7 +1269,39 @@ FillDirection='Horizontal',Padding=UDim.new(0,4*af.GlobalScale),VerticalAlignmen
 ,af:New('UIPadding',{PaddingLeft=UDim.new(0,3*af.GlobalScale),PaddingRight=UDim.new(0,3*af.GlobalScale)})})},aj.IsClick)
 local e,f=af:DynamicShape(aj.Radius,'Squircle',{Size=UDim2.new(1,0,1,0),Name='Highlight',ImageTransparency=1,ZIndex=
 99999999999})local g=af:New('Frame',{Size=UDim2.new(1,0,0,aj.Radius*2),Name='Element',Parent=ai.Parent,AutomaticSize='Y'
-,BackgroundTransparency=1},{c,e})if aj.IsHover then af:AddSignal(c.InputBegan,function(h:InputObject)if af:IsInputMove(h
+,BackgroundTransparency=1},{c,e})
+do
+	local Rim
+	local function Grouped()
+		local Parent=g.Parent
+		for _=1,6 do
+			if not Parent then return false end
+			if Parent:GetAttribute'WindUIBoxGroup'then return true end
+			Parent=Parent.Parent
+		end
+		return false
+	end
+	local function Fit()
+		if not Rim then return end
+		local Over=g.Size.X.Scale==1 and math.max(g.Size.X.Offset,0)/2 or 0
+		Rim.Position=UDim2.fromOffset(Over/2,0)
+		Rim.Size=UDim2.new(1,-Over,0,math.round(c.AbsoluteSize.Y/af.UIScale))
+	end
+	local function Check()
+		if not g.Parent then return end
+		local Alone=not Grouped()
+		if Alone and not Rim then
+			Rim=ac(ab.Parent.Border):Glass{Radius=aj.Radius,Name='GlassRim',Light=true,ZIndex=5,Parent=g}
+			Fit()
+		end
+		if Rim then Rim.Visible=Alone end
+	end
+	af:AddSignal(c:GetPropertyChangedSignal'AbsoluteSize',Fit)
+	af:AddSignal(g:GetPropertyChangedSignal'Size',Fit)
+	af:AddSignal(g:GetPropertyChangedSignal'Parent',Check)
+	Check()
+end
+if aj.IsHover then af:AddSignal(c.InputBegan,function(h:InputObject)if af:IsInputMove(h
 )then g.Highlight.ImageColor3=af.ThemeModule:GetProperty(aj.BackgroundColor).Transparency<0.5 and(af.ColorModule:
 GetPerceivedBrightness(af.ThemeModule:GetProperty(aj.BackgroundColor).Color)>0.45 and Color3.fromHex'#000000'or Color3.
 fromHex'#ffffff')or af.ThemeModule:GetProperty'Hover'.Color af.TweenModule:Tween(g.Highlight,0.09,{ImageTransparency=
@@ -1292,7 +1332,8 @@ ai.Radius or ai.Window.ElementRadius,Set=nil,SetAspectRatio=nil,SetHeight=nil,Im
 'ImageLabel',{Size=UDim2.new(1,0,0,aj.Height or 0),Image='',ScaleType=aj.ScaleType,Parent=ai.Parent},{aj.IsStroke
 and ae:DynamicShape(aj.Radius,'SquircleStroke_Inner_1',{Size=UDim2.new(1,0,1,0),ThemeTag={ImageColor3='Hover'}})or nil,
 ae:DynamicShape(aj.Radius,'SquircleSubtract',{Name='Mask',Size=UDim2.new(1,0,1,0),ThemeTag={ImageColor3='Panel'}}),ae:
-New('UICorner',{CornerRadius=UDim.new(0,aj.Radius)})})aj.ImageFrame=ak aj.Holder=ak
+New('UICorner',{CornerRadius=UDim.new(0,aj.Radius)})})
+aj.ImageFrame=ak aj.Holder=ak if aj.IsStroke then ac(ab.Parent.Border):Glass{Radius=aj.Radius,Name='GlassRim',Light=true,ZIndex=5,Parent=ak}end
 local function ShowImage(Source)
 	aj.Image=Source
 	if not ae.IconsModule:IsPhoto(Source)then ak.Image=Source or''return end
@@ -1468,8 +1509,19 @@ Overlay,ZIndex=999999999},{ae:New('UIListLayout',{FillDirection='Vertical',Verti
 .Padding),PaddingRight=UDim.new(0,aj.Padding),PaddingBottom=UDim.new(0,aj.Padding)})})aj.Container=c ae.Services.
 RunService.RenderStepped:Connect(function()if al==ak.Calibrate.AbsolutePosition and b==ak.AbsoluteSize.X-ak.Calibrate.
 AbsolutePosition.X then return end al=ak.Calibrate.AbsolutePosition b=ak.AbsoluteSize.X-ak.Calibrate.AbsolutePosition.X
-c.Size=UDim2.new(0,aj.Width,1,al.Y)c.Position=UDim2.new(1,-b,0,-al.Y)end)end function ag.New(aj,ak)local al:af.
-NotificationComponentType={ID=aj.LastID-1,Icon=ak.Icon,Title=ak.Title or'Notification',Content=ak.Content,Actions=ak.
+c.Size=UDim2.new(0,aj.Width,1,al.Y)c.Position=UDim2.new(1,-b,0,-al.Y)end)end
+function ag.New(aj,ak)
+	ak=table.clone(ak)
+	if not ak.Actions and(ak.OnProceed or ak.OnCancel or ak.Confirm)then
+		ak.Actions={
+			{Title=ak.ProceedTitle or'Proceed',AccentColor=ak.AccentColor or'Primary',TitleColor=ak.AccentForegroundColor or'PrimaryForeground',IsTitleBold=true,OnClick=ak.OnProceed},
+			{Title=ak.CancelTitle or'Cancel',IsTitleBold=true,OnClick=ak.OnCancel},
+		}
+	end
+	local Asks=ak.Actions~=nil and next(ak.Actions)~=nil
+	if Asks then ak.Duration,ak.CanClose=nil,ak.CanClose==true end
+	local al:af.NotificationComponentType={
+ID=aj.LastID-1,Icon=ak.Icon,Title=ak.Title or'Notification',Content=ak.Content,Actions=ak.
 Actions or{},Duration=ak.Duration,Radius=ak.Radius or math.round(16*ae.GlobalScale),IsFlat=ak.IsFlat~=false,CanClose=ak.
 CanClose~=false,BackgroundColor=ak.BackgroundColor or'Notification',DurationColor=ak.DurationColor or
 'NotificationDuration',IconColor=ak.IconColor or'NotificationIcon',TitleColor=ak.TitleColor or'NotificationTitle',
@@ -1506,7 +1558,18 @@ al,OnClick=function()al:Hide()end}l.HolderFrame.Position=UDim2.new(0,4,0,4)l.Hol
 )end ae:AddSignal(j:GetPropertyChangedSignal'AbsoluteSize',function()if b then return end k.Size=UDim2.new(1,0,0,j.AbsoluteSize.Y/ae.UIScale)end)local function l()if next(al.Actions)==nil then return end for m,n in next,j.Content.VStack.Buttons:
 GetChildren()do if not table.find({'UIListLayout','UIPadding'},n.ClassName)then n:Destroy()end end for m,n in next,al.
 Actions do n.Parent=j.Content.VStack.Buttons n.FullWidth=true n.Window=al n.AccentColor=n.AccentColor or'StretchButton'
-local o=n.OnClick n.OnClick=function()return o and o(al)or nil end ah:New(n)end end l() do
+
+local o=n.OnClick
+	n.OnClick=function()
+		if al.Answered then return end
+		al.Answered=not n.KeepOpen
+		if o then task.spawn(o,al)end
+		if al.Answered then al:Hide()end
+	end
+	local Made=ah:New(n)
+	ac(ab.Parent.Border):Glass{Radius=Made.Radius,Name='GlassRim',Strength=1.2,Light=true,ZIndex=5,Parent=Made.HolderFrame}
+end end
+ l() do
 	local Box=j.Content.VStack
 	local Rim=ac(ab.Parent.Border):Glass{Radius=al.Radius,Name='GlassRim',ZIndex=9998,Parent=j.Content}
 	local function Fit()Rim.Size=UDim2.new(1,0,0,math.floor(Box.AbsoluteSize.Y/ae.UIScale))end
@@ -1531,12 +1594,15 @@ end end
 	function al.Start()
 		State='shown'
 		Slot.Visible=true
-		table.insert(ag.Active,al)
+
+if not Asks then table.insert(ag.Active,al)end
 		Enter(al)
 	end
 	function al.Show(m)
 		if State then return al end
-		if#ag.Active>=ag.Limit then State='waiting'Slot.Visible=false table.insert(ag.Queue,al)else al.Start()end
+
+if not Asks and#ag.Active>=ag.Limit then State='waiting'
+Slot.Visible=false table.insert(ag.Queue,al)else al.Start()end
 		return al
 	end
 	function al.Hide(m)
@@ -1549,7 +1615,8 @@ end end
 			task.spawn(function()
 				while b do task.wait()end
 				Leave(al)
-				table.remove(ag.Active,table.find(ag.Active,al))
+
+if not Asks then table.remove(ag.Active,table.find(ag.Active,al))end
 				Pump()
 			end)
 		end
@@ -2172,7 +2239,7 @@ AnchorPoint=Vector2.new(0.5,0.5),Position=UDim2.new(0.5,0,0.5,0),Name='Indicator
 'IndicatorHidden'}})})end local function GlassEdge(Props)return ac(ab.Parent.Border):Glass(Props)end
 local C,D=af:DynamicShape(k.Radius,'Squircle',{Size=UDim2.fromOffset(k.Size.X,k.Size.Y),
 ThemeTag={ImageColor3='Background'},Parent=v,Name='Background',Active=true},{
-GlassEdge{Radius=k.Radius,Name='GlassRim',ZIndex=2000000000},
+GlassEdge{Radius=k.Radius,Name='GlassRim',Strength=1.5,ZIndex=2000000000},
 af:New('Frame',{Size=UDim2.new(1,0,1,0),
 ZIndex=999,BackgroundTransparency=1,Name='Content'},{af:New('UIListLayout',{FillDirection='Horizontal',Padding=UDim.new(
 0,-k.Padding),VerticalAlignment='Center',HorizontalAlignment='Center'}),af:New('Frame',{Name='Sidebar',Size=UDim2.new(0,
@@ -2229,7 +2296,7 @@ local PPanel=af:DynamicShape(k.Radius-k.Padding,'Squircle',{Size=UDim2.new(1,-k.
 	af:DynamicShape(k.Radius-k.Padding,'SquircleSubtract',{Size=UDim2.new(1,0,1,0),ThemeTag={ImageColor3='Background'},ZIndex=999999999}),
 })
 local PBody=af:DynamicShape(k.Radius,'Squircle',{Name='Background',Size=UDim2.new(1,0,1,0),ThemeTag={ImageColor3='Background'},Active=true},{
-	GlassEdge{Radius=k.Radius,Name='GlassRim',ZIndex=2000000000},
+	GlassEdge{Radius=k.Radius,Name='GlassRim',Strength=1.5,ZIndex=2000000000},
 	af:New('Frame',{Name='PanelHolder',Size=UDim2.new(1,0,1,0),BackgroundTransparency=1},{
 		PPanel,
 		GlassEdge{Radius=k.Radius-k.Padding,Name='GlassRim',Size=UDim2.new(1,-k.Padding*2,1,-k.Padding*2),Position=UDim2.new(0.5,0,0.5,0),AnchorPoint=Vector2.new(0.5,0.5),ZIndex=1000},
@@ -22708,7 +22775,7 @@ function K.Fit(Box,Content,Extra,Least)
 	Fit()
 end
 function K.Edge(Parent,Radius,ZIndex)
-	return C:DynamicShape(Radius,'SquircleStroke_Inner_2',{Name='Edge',Size=UDim2.new(1,0,1,0),ImageColor3=Color3.new(1,1,1),ImageTransparency=0.08,ZIndex=ZIndex,Parent=Parent},{
+	return C:DynamicShape(Radius,'SquircleStroke_Inner_2',{Name='Edge',Size=UDim2.new(1,0,1,0),ImageColor3=Color3.new(1,1,1),ImageTransparency=0,ZIndex=ZIndex,Parent=Parent},{
 		New('UIGradient',{Rotation=60,Transparency=NumberSequence.new{NumberSequenceKeypoint.new(0,0),NumberSequenceKeypoint.new(0.5,0.5),NumberSequenceKeypoint.new(1,0.1)}}),
 	})
 end
@@ -24694,6 +24761,85 @@ end
 return f
 end)()end,
 [146]=function()local b,c,d=a(146)local e return(function(...)
+local f={}
+function f.Attach(g,Dialog,Window,Library)
+	local Name,Drawing='',false
+	local List,Load,Save
+	local function Tell(Title,Content,Bad)
+		Library:Notification{Title=Title,Content=Content,Icon=Bad and'solar:danger-triangle-bold'or'solar:check-circle-bold',Duration=3}
+	end
+	local function Draw()
+		if not Window.GetConfigs then return end
+		Drawing=true
+		local Options={}
+		for _,Config in next,Window:GetConfigs()do table.insert(Options,{Title=Config})end
+		List:Refresh(Options)
+		List:Select(Window:SelectedConfig()or'',true)
+		Load:Set(Window:GetConfigOption'AutoLoad')
+		Save:Set(Window:GetConfigOption'AutoSave')
+		Drawing=false
+	end
+	local function Picked()
+		local Config=Window:SelectedConfig()
+		if not Config then Tell('No config selected','Save one or pick one from the list.',true)end
+		return Config
+	end
+	local function Write(Config)
+		local Kept=Window:SaveConfig(Config)
+		Tell('Config saved',Kept and Config or'Kept until you leave: this executor cannot write files.')
+		Draw()
+	end
+
+	Dialog:Space()
+	Dialog:Label{Text='Configs',IsPadding=true,TextColor='SecondaryForeground',Weight='Medium'}
+	local Field=Dialog:Input{Title='New config',Placeholder='Name',Value='',OnChange=function(Text)Name=Text end}
+	Dialog:ButtonGroup{Title='Create',Actions={{Title='Create',Icon='lucide:plus',AccentColor=Window.AccentColor,TitleColor=Window.AccentForegroundColor,IconColor=Window.AccentForegroundColor,OnClick=function()
+		local Config=string.match(tostring(Name),'^%s*(.-)%s*$')
+		if Config==''then Tell('Give the config a name',nil,true)return end
+		Write(Config)
+		Name=''
+		Field:Set''
+	end}}}
+	List=Dialog:Dropdown{Title='Config',Options={},Selected='',MenuColor='Dropdown2',AllowNone=true,OnChange=function(Config)
+		if not Drawing then Window:SelectConfig(Config)end
+	end}
+	Dialog:ButtonGroup{Title='Selected',Actions={
+		{Title='Load',AccentColor=Window.AccentColor,TitleColor=Window.AccentForegroundColor,OnClick=function()
+			local Config=Picked()
+			if not Config then return end
+			local _,Count=Window:LoadConfig(Config)
+			Tell('Config loaded',Config..': '..(Count or 0)..' settings changed.')
+		end},
+		{Title='Save',AccentColor='StretchButton2',OnClick=function()
+			local Config=Picked()
+			if Config then Write(Config)end
+		end},
+		{Title='Delete',AccentColor='StretchButton2',TitleColor='Red',OnClick=function(Button)
+			local Config=Picked()
+			if not Config then return end
+			if Button.Title~='Sure?'then
+				Button:SetTitle'Sure?'
+				task.delay(2,function()Button:SetTitle'Delete'end)
+				return
+			end
+			Button:SetTitle'Delete'
+			Window:DeleteConfig(Config)
+			Tell('Config deleted',Config)
+			Draw()
+		end},
+	}}
+	Load=Dialog:Switch{Title='Auto load',Content='Loads the selected config when the hub starts',Value=false,EnabledAccentColor=Window.AccentColor,EnabledIconColor=Window.AccentForegroundColor,OnSwitch=function(On)
+		if not Drawing then Window:SetConfigOption('AutoLoad',On)end
+	end}
+	Save=Dialog:Switch{Title='Auto save',Content='Keeps the config you loaded up to date',Value=false,EnabledAccentColor=Window.AccentColor,EnabledIconColor=Window.AccentForegroundColor,OnSwitch=function(On)
+		if not Drawing then Window:SetConfigOption('AutoSave',On)end
+	end}
+	Dialog.OnOpen:Connect(Draw)
+	return{Draw=Draw,List=List,AutoLoad=Load,AutoSave=Save}
+end
+return f
+end)()end,
+[147]=function()local b,c,d=a(147)local e return(function(...)
 local K=d(c.Parent.Kit)
 local C,Px=K.C,K.Px
 local New=function(...)return C:New(...)end
@@ -24733,6 +24879,7 @@ function f.Attach(g,k,Props,Library,Card,HeaderHeight)
 	local Data=Store:Read(File)
 	Data.Favorites=type(Data.Favorites)=='table'and Data.Favorites or{}
 	Data.Presets=type(Data.Presets)=='table'and Data.Presets or{}
+	Data.Configs=type(Data.Configs)=='table'and Data.Configs or{}
 	local function Keep()return Store:Write(File,Data)end
 	local function Tell(Title,Content,Bad)Library:Notification{Title=Title,Content=Content,Icon=Bad and'solar:danger-triangle-bold'or'solar:check-circle-bold',Duration=3}end
 	local function TabOf(Object)
@@ -25130,13 +25277,33 @@ function f.Attach(g,k,Props,Library,Card,HeaderHeight)
 		if Preset.Theme and C.ThemeModule.AllThemes[Preset.Theme]and Preset.Theme~=C.ThemeModule.CurrentTheme then C.ThemeModule:SetTheme(Preset.Theme)end
 		return Count
 	end
-	function k.SavePreset(_,Name)Data.Presets[tostring(Name)]=Collect()return Keep()end
+	local Active
+	local function Same(A,B)
+		if type(A)~='table'or type(B)~='table'then return A==B end
+		for Key,Value in next,A do if not Same(Value,B[Key])then return false end end
+		for Key in next,B do if A[Key]==nil then return false end end
+		return true
+	end
+	function k.SavePreset(_,Name)
+		Name=tostring(Name)
+		Data.Presets[Name]=Collect()
+		Data.Configs.Selected,Active=Name,Name
+		return Keep()
+	end
 	function k.LoadPreset(_,Name)
 		local Preset=Data.Presets[tostring(Name)]
 		if not Preset then return false end
+		Data.Configs.Selected,Active=tostring(Name),tostring(Name)
+		Keep()
 		return true,Apply(Preset)
 	end
-	function k.DeletePreset(_,Name)Data.Presets[tostring(Name)]=nil return Keep()end
+	function k.DeletePreset(_,Name)
+		Name=tostring(Name)
+		Data.Presets[Name]=nil
+		if Active==Name then Active=nil end
+		if Data.Configs.Selected==Name then Data.Configs.Selected=nil end
+		return Keep()
+	end
 	function k.GetPresets(_)
 		local Names={}
 		for Name in next,Data.Presets do table.insert(Names,Name)end
@@ -25150,6 +25317,32 @@ function f.Attach(g,k,Props,Library,Card,HeaderHeight)
 		if type(Preset.Flags)~='table'then return false,'The code has no settings in it.'end
 		return true,Apply(Preset)
 	end
+	k.SaveConfig,k.LoadConfig,k.DeleteConfig,k.GetConfigs=k.SavePreset,k.LoadPreset,k.DeletePreset,k.GetPresets
+	function k.SelectedConfig(_)return Data.Presets[Data.Configs.Selected or'']and Data.Configs.Selected or nil end
+	function k.SelectConfig(_,Name)
+		Data.Configs.Selected=Data.Presets[tostring(Name)]and tostring(Name)or nil
+		return Keep()
+	end
+	function k.GetConfigOption(_,Option)return Data.Configs[Option]==true end
+	function k.SetConfigOption(_,Option,On)
+		Data.Configs[Option]=On==true
+		return Keep()
+	end
+	task.spawn(function()
+		task.wait(6)
+		while k.Holder.Parent do
+			local Old=Active and Data.Configs.AutoSave and Data.Presets[Active]
+			if Old then
+				local Now=Collect()
+				for Flag,Value in next,Old.Flags or{}do if Now.Flags[Flag]==nil then Now.Flags[Flag]=Value end end
+				if not Same(Old,Now)then
+					Data.Presets[Active]=Now
+					Keep()
+				end
+			end
+			task.wait(2)
+		end
+	end)
 	function k.OpenPresets(_)
 		local Name,Code='',''
 		local p=Panel:New{Window=k,Library=Library,Title='Presets',Icon='lucide:save'}
@@ -25339,7 +25532,18 @@ function f.Attach(g,k,Props,Library,Card,HeaderHeight)
 		end
 		for _,Id in next,Data.Favorites do if Known[Id]and not Pinned[Known[Id]]then Pin(Known[Id])end end
 	end
-	for _,Wait in next,{0.1,0.6,2,5}do task.delay(Wait,function()if k.Holder.Parent then Restore()end end)end
+	local Startup=Data.Configs.AutoLoad and Data.Configs.Selected
+	local Waiting=Startup and Data.Presets[Startup]and table.clone(Data.Presets[Startup])
+	if Waiting then Waiting.Flags=table.clone(Waiting.Flags or{})end
+	local function AutoLoad()
+		if not Waiting then return end
+		if Active and Active~=Startup then Waiting=nil return end
+		Active=Startup
+		Apply(Waiting)
+		Waiting.Theme=nil
+		for Flag in next,k.AllElementsWithFlag do Waiting.Flags[Flag]=nil end
+	end
+	for _,Wait in next,{0.1,0.6,2,5}do task.delay(Wait,function()if k.Holder.Parent then Restore()AutoLoad()end end)end
 	local Open,Close=k.Open,k.Close
 	function k.Open(Self,...)
 		local Result=Open(Self,...)
@@ -25950,7 +26154,7 @@ SearchBarType,Close:(self:SearchBarType)->SearchBarType}export type BottomButton
 {'Keybind'}},{31,2,{'Switch'}},{30,2,{'Space'}},{13,2,{'Accordion'}},{28,2,{'Progress'}},{27,2,{'Paragraph'}},{24,2,{
 'Input'}},{23,2,{'Image'}},{17,2,{'Code'}},{22,2,{'HStack'}}}},{34,1,{'ui'},{{50,2,{'Radial'}},{54,2,{'Switch'}},{44,2,{
 'Element'}},{46,2,{'Input'}},{53,2,{'StretchButton'}},{124,2,{'Lock'}},
-{125,2,{'Kit'}},{142,2,{'Badge'}},{143,2,{'Store'}},{144,2,{'Panel'}},{145,2,{'Themes'}},{146,2,{'Hub'}},
+{125,2,{'Kit'}},{142,2,{'Badge'}},{143,2,{'Store'}},{144,2,{'Panel'}},{145,2,{'Themes'}},{146,2,{'Configs'}},{147,2,{'Hub'}},
 {39,2,{'Button'}},{38,2,{'BottomButton'}},{55,2,{'Tab'}},{51,2,{
 'Select'}},{41,2,{'Code'}},{36,2,{'AdvancedDialog'}},{45,2,{'Image'}},{48,2,{'Modal'}},{59,2,{'Window'}},{47,2,{
 'KeySystem'}},{37,2,{'Border'}},{58,2,{'Viewport'}},{57,2,{'Tooltip'}},{52,2,{'Slider'}},{56,2,{'Tag'}},{43,2,{
