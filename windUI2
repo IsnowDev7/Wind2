@@ -2218,6 +2218,7 @@ local Actions=af:New('Frame',{Name='SidebarActions',Size=UDim2.fromOffset(Button
 	af:New('UIListLayout',{FillDirection='Horizontal',HorizontalAlignment='Right',VerticalAlignment='Center',SortOrder='LayoutOrder',Padding=UDim.new(0,6)}),
 })
 k.SidebarCollapsed=false
+local Sliding,SlideToken=false,0
 if not k.SidebarOnlyIcon then x.Content.Left.Size=UDim2.new(1,-(Button*2+14),1,0)end
 -- Top right of the sidebar while it is open, top right of the grey panel otherwise
 local function ActionsPlace()
@@ -2231,17 +2232,41 @@ function k.SetSidebar(am,Collapsed)
 	if k.SidebarCollapsed==Collapsed then return am end
 	k.SidebarCollapsed=Collapsed
 	k:HideProfile()
-	-- Slide the whole row left; the window clips the part that leaves it
-	C.ClipsDescendants=true
-	local Offset=Collapsed and k.SidebarWidth-k.Padding or 0
-	af.TweenModule:Tween(C.Content,0.5,{Size=UDim2.new(1,Offset,1,0),Position=UDim2.new(0,-Offset,0,0)},Enum.EasingStyle.Quint,Enum.EasingDirection.Out):Play()
-	af.TweenModule:Tween(Actions,0.5,{Position=ActionsPlace()},Enum.EasingStyle.Quint,Enum.EasingDirection.Out):Play()
-	task.delay(0.52,function()if not k.SidebarCollapsed then C.ClipsDescendants=false end end)
+	-- Only the sidebar is clipped. Clipping the window would cut its glow into a rectangle.
+	SlideToken+=1
+	local Token=SlideToken
+	local Side,Holder,Width=C.Content.Sidebar,C.Content.PanelHolder,k.SidebarWidth
+	local Tabs=Side.TabsHolder
+	local function Move(Obj,Goal)af.TweenModule:Tween(Obj,0.5,Goal,Enum.EasingStyle.Quint,Enum.EasingDirection.Out):Play()end
+	Sliding=true
+	Side.ClipsDescendants=true
+	x.Size=UDim2.new(0,Width,0,n)
+	Tabs.Size=UDim2.new(0,Width+k.Radius,1,0)
+	Tabs.Mask.Visible=false
+	z.Mask.Visible=false
+	if A then A.Visible=false end
+	local Left=UDim2.new(0,Collapsed and-Width or 0,0,0)
+	Move(x,{Position=Left})
+	Move(Tabs,{Position=Left})
+	Move(Side,{Size=UDim2.new(0,Collapsed and k.Padding or Width,1,0)})
+	Move(Holder,{Size=UDim2.new(1,Collapsed and 0 or k.Padding-Width,1,0)})
+	Move(Actions,{Position=ActionsPlace()})
+	task.delay(0.52,function()
+		if Token~=SlideToken then return end
+		Sliding=false
+		if k.SidebarCollapsed then return end
+		Side.ClipsDescendants=false
+		x.Size=UDim2.new(1,0,0,n)
+		Tabs.Size=UDim2.new(1,k.Radius,1,0)
+		Tabs.Mask.Visible=HasTop
+		z.Mask.Visible=true
+		if A then A.Visible=true end
+	end)
 	return am
 end
 function k.ToggleSidebar(am)return am:SetSidebar(not k.SidebarCollapsed)end
 af:AddSignal(C.Content.Sidebar:GetPropertyChangedSignal'AbsoluteSize',function()
-	if not k.SidebarCollapsed then Actions.Position=ActionsPlace()end
+	if not k.SidebarCollapsed and not Sliding then Actions.Position=ActionsPlace()end
 end)
 
 local Menu,MenuClosed=nil,-1
