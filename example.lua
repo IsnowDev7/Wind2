@@ -186,6 +186,7 @@ ImageSection:Image({
     Image = "https://i.imgur.com/kd65fBV.jpeg",
     AspectRatio = 16 / 9,
     ScaleType = "Crop", -- "Fit" shows the whole picture
+    Preview = true,     -- tap the picture to open it big (16:9) with an X to close
 })
 
 local SettingsSection = Settings:Group({
