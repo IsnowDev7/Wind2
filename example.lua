@@ -1,9 +1,14 @@
 local WindUI = loadstring(game:HttpGet(
-    "https://raw.githubusercontent.com/IsnowDev7/Wind2/fba8cbfd7fc3dd8f3b48b191b8a1d5cdc2f755b2/windUI2"
+    "https://raw.githubusercontent.com/IsnowDev7/Wind2/699bf41723e18e29667d5a1a92b4774107887898/windUI2"
 ))()
 
-local AccentColor = "Yellow"
-local AccentForegroundColor = "Black"
+-- Themes: Dark, Light, Emerald, Midnight, Ocean, Crimson, Sakura, Amethyst,
+-- Sunset, Gold, Dracula, Nord, Cyberpunk
+WindUI.Creator.ThemeModule:SetTheme("Gold")
+
+-- "Primary" follows the current theme. Use a fixed name such as "Yellow" to keep one color.
+local AccentColor = "Primary"
+local AccentForegroundColor = "PrimaryForeground"
 
 local Window = WindUI:Window({
     Title = "Isnow Hub",
