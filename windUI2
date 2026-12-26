@@ -854,7 +854,91 @@ UIScale)+(ai.HoldFrame.Visible and math.round(ai.HoldFrame.AbsoluteSize.X/ae.UIS
 AbsolutePosition.Y/ae.UIScale)-m.Y)if c and not d then h.Position=k()end if not c and not d then h.Position=UDim2.new(1,
 0,0.5,0)end end local function m()e.Size=UDim2.new(0,aj.Width,0,math.min(e.UIListLayout.AbsoluteContentSize.Y/ae.UIScale
 +(aj.Padding*2),ak))end ae:AddSignal(ai.HoldFrame:GetPropertyChangedSignal'AbsolutePosition',l)l()ae:AddSignal(e.
-UIListLayout:GetPropertyChangedSignal'AbsoluteContentSize',m)m()local GlassFrame=ae:New('Frame',{Name='SelectionGlass',BackgroundTransparency=1,Visible=false,ZIndex=50,Size=UDim2.new(0,0,0,0),Parent=h})local GlassFill=ae:DynamicShape(aj.Radius-aj.Padding,'Squircle',{Name='Fill',Size=UDim2.new(1,0,1,0),ImageColor3=Color3.fromHex'#ffffff',ImageTransparency=0.9,Parent=GlassFrame})local GlassRim=ae:DynamicShape(aj.Radius-aj.Padding,'SquircleOutline',{Name='Rim',Size=UDim2.new(1,0,1,0),ImageColor3=Color3.fromHex'#ffffff',ImageTransparency=0.4,Parent=GlassFrame},{ae:New('UIGradient',{Rotation=90,Transparency=NumberSequence.new{NumberSequenceKeypoint.new(0,0.05),NumberSequenceKeypoint.new(1,0.55)}})})local GlassDrag,GlassPress,GlassOption=false,nil,nil local function GlassMove(Row,Hold,Instant)if not Row or not Row.Parent or not c then GlassFrame.Visible=false return end local Half=Row.AbsoluteSize.Y*0.5 if Row.AbsolutePosition.Y+Row.AbsoluteSize.Y<e.AbsolutePosition.Y+Half or Row.AbsolutePosition.Y>e.AbsolutePosition.Y+e.AbsoluteSize.Y-Half then GlassFrame.Visible=false return end local Scale,Pad=ae.UIScale,Hold and 3 or 0 local Pos=UDim2.fromOffset(math.round((Row.AbsolutePosition.X-h.AbsolutePosition.X)/Scale)-Pad,math.round((Row.AbsolutePosition.Y-h.AbsolutePosition.Y)/Scale)-Pad)local Size=UDim2.fromOffset(math.round(Row.AbsoluteSize.X/Scale)+(Pad*2),math.round(Row.AbsoluteSize.Y/Scale)+(Pad*2))local Was=GlassFrame.Visible GlassFrame.Visible=true if Instant or not Was then GlassFrame.Position=Pos GlassFrame.Size=Size else ae.TweenModule:CustomTween(GlassFrame,0.4,{Position=Pos,Size=Size},'Spring')end ae.TweenModule:Tween(GlassFill,0.18,{ImageTransparency=Hold and 0.8 or 0.9}):Play()ae.TweenModule:Tween(GlassRim,0.18,{ImageTransparency=Hold and 0.22 or 0.4}):Play()end local function GlassSelectedRow()local Row for _,Opt in next,al do if Opt.Selected and Opt.Frame and Opt.Frame.Parent then Row=Opt.Frame end end return Row end local function GlassRefresh(Instant)local Row=GlassSelectedRow()if Row then GlassMove(Row,false,Instant)else GlassFrame.Visible=false end end ae:AddSignal(e:GetPropertyChangedSignal'CanvasPosition',function()if GlassDrag and GlassOption and GlassOption.Frame then GlassMove(GlassOption.Frame,true,true)elseif GlassFrame.Visible then GlassRefresh(true)end end)ae:AddSignal(ae.Services.UserInputService.InputChanged,function(Input)if not GlassDrag or not ae:IsInputMove(Input)then return end local Cur=ae:GetCursor(Input)for _,Opt in next,al do if Opt.Frame and Opt.Frame.Parent and ae:IsPointInFrame(Cur,Opt.Frame)then if GlassOption~=Opt then GlassOption=Opt GlassMove(Opt.Frame,true)end break end end end)ae:AddSignal(ae.Services.UserInputService.InputEnded,function(Input)if not GlassDrag or not ae:IsInputClick(Input)then return end GlassDrag=false local Opt,Pressed=GlassOption,GlassPress GlassPress=nil if Opt and Opt~=Pressed then if aj.IsMulti then if b[Opt.Index]then local Count=0 for _ in next,b do Count+=1 end if aj.AllowNone or Count>1 then b[Opt.Index]=nil end else b[Opt.Index]=Opt.Title end aj:Select(b)else aj:Select(aj.AllowNone and(aj.Selected~=Opt.Title and Opt.Title or'')or Opt.Title)end if Opt.OnClick then pcall(function()Opt.OnClick(aj)end)end end GlassRefresh(false)end)function aj.Open(n)c=true d=nil j.Visible=true e.Parent=h:FindFirstChild'Transparency'e.Visible=true k()m()ai.Window.ActiveDialogs[aj.Index]=aj ai.Window:ShowSomething()task.spawn(function()task.wait(0.55)if c and not d and not GlassDrag then GlassRefresh(true)end end)local o
+UIListLayout:GetPropertyChangedSignal'AbsoluteContentSize',m)m()local GlassFrame=ae:New('Frame',{Name='SelectionGlass',BackgroundTransparency=1,Visible=false,ZIndex=50,Size=UDim2.new(0,0,0,0),Parent=h})
+local GlassFill=ae:DynamicShape(aj.Radius-aj.Padding,'Squircle',{Name='Fill',Size=UDim2.new(1,0,1,0),ImageColor3=Color3.fromHex'#ffffff',ImageTransparency=0.86,Parent=GlassFrame})
+local GlassRim=ae:DynamicShape(aj.Radius-aj.Padding,'SquircleOutline',{Name='Rim',Size=UDim2.new(1,0,1,0),ImageColor3=Color3.fromHex'#ffffff',ImageTransparency=0.35,Parent=GlassFrame},{ae:New('UIGradient',{Rotation=90,Transparency=NumberSequence.new{NumberSequenceKeypoint.new(0,0.05),NumberSequenceKeypoint.new(1,0.6)}})})
+local GlassDrag,GlassOn,GlassScrolled,GlassOption,GlassPress=false,false,false,nil,nil
+local function GlassRect(Row,Hold)
+	local Scale=ae.UIScale
+	local Pad=Hold and 4 or 0
+	local Origin=h.AbsolutePosition
+	local P,S=Row.AbsolutePosition,Row.AbsoluteSize
+	return UDim2.fromOffset(math.round((P.X-Origin.X)/Scale)-Pad,math.round((P.Y-Origin.Y)/Scale)-Pad),UDim2.fromOffset(math.round(S.X/Scale)+Pad*2,math.round(S.Y/Scale)+Pad*2)
+end
+local function GlassTo(Row,Hold,Instant)
+	if not Row or not Row.Parent or not c or d then GlassFrame.Visible=false return end
+	local Top=e.AbsolutePosition.Y
+	local RowY=Row.AbsolutePosition.Y
+	if RowY+Row.AbsoluteSize.Y<Top or RowY>Top+e.AbsoluteSize.Y then GlassFrame.Visible=false return end
+	local Pos,Size=GlassRect(Row,Hold)
+	local Was=GlassFrame.Visible
+	GlassFrame.Visible=true
+	if Instant or not Was then
+		GlassFrame.Position=Pos
+		GlassFrame.Size=Size
+	else
+		ae.TweenModule:CustomTween(GlassFrame,0.5,{Position=Pos,Size=Size},'Spring')
+	end
+	ae.TweenModule:Tween(GlassFill,0.2,{ImageTransparency=Hold and 0.78 or 0.86}):Play()
+	ae.TweenModule:Tween(GlassRim,0.2,{ImageTransparency=Hold and 0.2 or 0.35}):Play()
+end
+local function GlassRefresh(Instant)
+	if not GlassOn then GlassFrame.Visible=false return end
+	local Row
+	for _,Opt in next,al do
+		if Opt.Selected and Opt.Frame and Opt.Frame.Parent then Row=Opt.Frame end
+	end
+	if Row then GlassTo(Row,false,Instant) else GlassFrame.Visible=false end
+end
+local function GlassRowAt(Point)
+	if not ae:IsPointInFrame(Point,e) then return nil end
+	for _,Opt in next,al do
+		if Opt.Frame and Opt.Frame.Parent and ae:IsPointInFrame(Point,Opt.Frame) then return Opt end
+	end
+	return nil
+end
+ae:AddSignal(e:GetPropertyChangedSignal'CanvasPosition',function()
+	if GlassDrag then
+		GlassScrolled=true
+		if GlassOption then GlassTo(GlassOption.Frame,true,true) end
+	elseif GlassOn then
+		GlassRefresh(true)
+	end
+end)
+ae:AddSignal(ae.Services.UserInputService.InputChanged,function(Input)
+	if not GlassDrag or not c or d then return end
+	if Input.UserInputType~=Enum.UserInputType.Touch and Input.UserInputType~=Enum.UserInputType.MouseMovement then return end
+	local Opt=GlassRowAt(Vector2.new(Input.Position.X,Input.Position.Y))
+	if Opt and Opt~=GlassOption then
+		GlassOption=Opt
+		GlassTo(Opt.Frame,true)
+	end
+end)
+ae:AddSignal(ae.Services.UserInputService.InputEnded,function(Input)
+	if not GlassDrag then return end
+	if Input.UserInputType~=Enum.UserInputType.Touch and Input.UserInputType~=Enum.UserInputType.MouseButton1 then return end
+	GlassDrag=false
+	local Opt,Pressed=GlassOption,GlassPress
+	GlassOption=nil
+	GlassPress=nil
+	if Opt and Opt~=Pressed and not GlassScrolled and c and not d then
+		if aj.IsMulti then
+			if b[Opt.Index] then
+				local Count=0
+				for _ in next,b do Count+=1 end
+				if aj.AllowNone or Count>1 then b[Opt.Index]=nil end
+			else
+				b[Opt.Index]=Opt.Title
+			end
+			aj:Select(b)
+		else
+			aj:Select(aj.AllowNone and(aj.Selected~=Opt.Title and Opt.Title or'')or Opt.Title)
+		end
+		if Opt.OnClick then pcall(function()Opt.OnClick(aj)end)end
+	end
+	GlassRefresh(false)
+end)
+function aj.Open(n)c=true d=nil j.Visible=true e.Parent=h:FindFirstChild'Transparency'e.Visible=true k()m()ai.Window.ActiveDialogs[aj.Index]=aj ai.Window:ShowSomething()GlassOn=true GlassRefresh(true)for _,Opt in next,al do Opt:Set(Opt.Selected and'Selected'or'')end task.spawn(function()task.wait(0.55)if c and not d and not GlassDrag then GlassRefresh(true)end end)local o
 =ae.ThemeModule:SetThemeTag(h.Background,'GroupColor3',aj.MenuColor)ae.TweenModule:Tween(h.Background,0.11,{GroupColor3=
 o.Color,GroupTransparency=o.Transparency}):Play()task.spawn(function()task.wait(5E-2)end)local p=ae.ThemeModule:
 SetThemeTag(h.Shadow.UIShadow,'Color','Shadow')ae.TweenModule:Tween(h.Shadow.UIShadow,0.11,{Color=p.Color,Transparency=p
@@ -870,7 +954,7 @@ TweenModule:Tween(h.Shadow.UICorner,0.45,{CornerRadius=UDim.new(0,aj.Radius)},En
 EasingDirection.Out):Play()h.Background.Fallback.UICorner.CornerRadius=UDim.new(0,h.Size.Y.Offset/2)ae.TweenModule:
 Tween(h.Background.Fallback.UICorner,0.45,{CornerRadius=UDim.new(0,aj.Radius)},Enum.EasingStyle.Quint,Enum.
 EasingDirection.Out):Play()end end)task.spawn(function()task.wait(0.43)if not d then e.Parent=h.Static end end)end end)
-if ai.OnOpen then ai.OnOpen()end return n end function aj.Close(n)GlassDrag=false GlassPress=nil GlassOption=nil GlassFrame.Visible=false local o=ae:GenerateGUID()d=o e.Parent=h:FindFirstChild'Transparency'ai.Window.ActiveDialogs[aj.Index]=nil if next(ai.Window.ActiveDialogs)==nil then ai.Window:HideSomething()
+if ai.OnOpen then ai.OnOpen()end return n end function aj.Close(n)GlassDrag=false GlassOn=false GlassOption=nil GlassPress=nil GlassFrame.Visible=false for _,Opt in next,al do Opt:Set(Opt.Selected and'Selected'or'')end local o=ae:GenerateGUID()d=o e.Parent=h:FindFirstChild'Transparency'ai.Window.ActiveDialogs[aj.Index]=nil if next(ai.Window.ActiveDialogs)==nil then ai.Window:HideSomething()
 end ae.TweenModule:Tween(h,0.3,{Size=UDim2.new(0,math.round(ai.HoldFrame.AbsoluteSize.X/ae.UIScale),0,math.round(ai.
 HoldFrame.AbsoluteSize.Y/ae.UIScale))},Enum.EasingStyle.Quint,Enum.EasingDirection.Out):Play()ae.TweenModule:Tween(h:
 FindFirstChild'Transparency',0.3,{GroupTransparency=1}):Play()local p=ae.ThemeModule:SetThemeTag(h.Shadow.UIShadow,
@@ -920,15 +1004,14 @@ UDim.new(0,A),PaddingRight=UDim.new(0,A),PaddingBottom=UDim.new(0,aj.Padding)})}
 .new(1,0,0,0),AutomaticSize='Y',BackgroundTransparency=1,Parent=e},{C,ae:DynamicShape(aj.Radius-aj.Padding,'Squircle',{
 Name='Highlight',Size=UDim2.new(1,0,1,0),ImageTransparency=1})})function t.Set(E,F)local G,H=ae.ThemeModule:SetThemeTag(
 C,'ImageColor3',F=='Selected'and t.SelectedOptionColor or t.OptionColor),ae.ThemeModule:SetThemeTag(y,'TextColor3',F==
-'Selected'and t.SelectedTitleColor or t.TitleColor)if aj.IsTween then ae.TweenModule:Tween(C,0.08,{ImageColor3=G.Color,
-ImageTransparency=G.Transparency}):Play()ae.TweenModule:Tween(y,0.08,{TextColor3=H.Color,TextTransparency=H.Transparency
+'Selected'and t.SelectedTitleColor or t.TitleColor)if aj.IsTween then ae.TweenModule:Tween(C,0.08,{ImageColor3=G.Color,ImageTransparency=F=='Selected'and GlassOn and 1 or G.Transparency}):Play()ae.TweenModule:Tween(y,0.08,{TextColor3=H.Color,TextTransparency=H.Transparency
 }):Play()end if z then local I=ae.ThemeModule:SetThemeTag(z,'TextColor3',F=='Selected'and t.SelectedContentColor or t.
 ContentColor)if aj.IsTween then ae.TweenModule:Tween(z,0.08,{TextColor3=I.Color,TextTransparency=I.Transparency}):Play()
 end end if v and not t.Color then local I=ae.ThemeModule:SetThemeTag(v,'ImageColor3',F=='Selected'and t.
 SelectedIconColor or t.IconColor)if aj.IsTween then ae.TweenModule:Tween(v,0.08,{ImageColor3=I.Color,ImageTransparency=I
 .Transparency}):Play()end end local I=ae.ThemeModule:SetThemeTag(w,'ImageColor3',F=='Selected'and t.
 SelectedCheckmarkIconColor or t.CheckmarkIconColor)if aj.IsTween then ae.TweenModule:Tween(w,0.08,{ImageColor3=I.Color,
-ImageTransparency=I.Transparency}):Play()end end t.Frame=D table.insert(al,t)ae:AddSignal(C.InputBegan,function(E:InputObject)if ae:IsInputClick(E)then GlassDrag=true GlassPress=t GlassOption=t GlassMove(D,true)end end)ae:AddSignal(C.MouseButton1Click,function()if aj.IsMulti then if b[t.Index]then local E=0 for F in next,b do E+=1 end if aj.AllowNone or E>1 then b[t.Index]=nil end else
+ImageTransparency=I.Transparency}):Play()end end t.Frame=D table.insert(al,t)ae:AddSignal(C.InputBegan,function(E:InputObject)if ae:IsInputClick(E)and c and not d then GlassDrag=true GlassScrolled=false GlassPress=t GlassOption=t GlassTo(D,true)end end)ae:AddSignal(C.MouseButton1Click,function()if aj.IsMulti then if b[t.Index]then local E=0 for F in next,b do E+=1 end if aj.AllowNone or E>1 then b[t.Index]=nil end else
 b[t.Index]=t.Title end aj:Select(b)else aj:Select(o.AllowNone and(o.Selected~=t.Title and t.Title or'')or t.Title)end if
 t.OnClick then pcall(function(...)t.OnClick(aj)end)end end)ae.ThemeModule.OnThemeChange:Connect(function()D.Highlight.
 ImageColor3=ae.ThemeModule:GetProperty(t.OptionColor).Transparency<0.5 and(ae.ColorModule:GetPerceivedBrightness(ae.
