@@ -1,5 +1,5 @@
 local WindUI = loadstring(game:HttpGet(
-    "https://raw.githubusercontent.com/IsnowDev7/Wind2/8623a5afecf4e6d5f531ea922ef37887fae867da/windUI2"
+    "https://raw.githubusercontent.com/IsnowDev7/Wind2/07980d194a2a34f2ac7510f6ac238dc73197dd9f/windUI2"
 ))()
 
 local AccentColor = "Yellow"
@@ -24,6 +24,13 @@ local Window = WindUI:Window({
         Enabled = true,
         Anonymous = false,
     },
+})
+
+-- Items shown when the profile avatar is pressed (Title, Content, Key, Value/Max for the progress bar)
+Window:SetProfileItems({
+    { Title = "Auto Farm", Content = "Farm while you are away", Key = "F", Value = 60, Max = 100, Selected = true },
+    { Title = "Walk Speed", Content = "Player walk speed", Key = "W", Value = 50, Max = 100 },
+    { Title = "Jump Power", Content = "Player jump power", Key = "J", Value = 30, Max = 100 },
 })
 
 local Main = Window:Tab({
