@@ -268,6 +268,44 @@ InfoSection:Button({
     end,
 })
 
+-- Locked feature: covered until the right key is entered
+local Premium = Window:Tab({
+    Title = "Premium",
+    Icon = "solar:star-bold",
+    IconColor = AccentColor,
+    SelectedIconColor = AccentColor,
+})
+
+local PremiumSection = Premium:Group({
+    Box = true,
+    BoxBorder = true,
+})
+
+PremiumSection:Paragraph({
+    Title = "Premium tools",
+    Content = "Auto farm boost and extra player tools.",
+    Icon = "solar:star-bold",
+    IconColor = AccentColor,
+})
+
+Premium:Lock({
+    Title = "Locked",
+    Content = "This feature is for premium users.",
+    Icon = "solar:lock-bold",
+    Prompt = "Have a premium? Type the key here",
+    Key = "premium",
+
+    OnUnlock = function()
+        WindUI:Notification({
+            Title = "Premium",
+            Content = "Premium unlocked.",
+            Icon = "solar:check-circle-bold",
+            IconColor = AccentColor,
+            Duration = 4,
+        })
+    end,
+})
+
 Window.OnValueChange:Connect(function(key, value)
     print("Changed:", key, value)
 end)

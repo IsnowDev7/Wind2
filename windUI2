@@ -1328,8 +1328,7 @@ ae:New('UIPadding',{PaddingTop=UDim.new(0,g),PaddingLeft=UDim.new(0,g),PaddingRi
 new(0,g)}),ae:New('UIListLayout',{FillDirection='Horizontal',HorizontalAlignment='Right',VerticalAlignment='Center',
 Padding=UDim.new(0,math.round(3.6*ae.GlobalScale)+5)})})})}),aj:New{Size=Vector2.new(e.Size.X,e.Size.Y),Window=e,Parent=
 k}s.HolderFrame.AnchorPoint=Vector2.new(0.5,0.5)s.HolderFrame.Position=UDim2.new(0.5,0,0.5,0)local function t(u)if e.
-OnKey and e.OnKey(u)then s:Close(true)return true end return false end local u=ai:New{Placeholder='Enter a key...',Icon=
-'solar:key-minimalistic-linear',FullWidth=true,StrokeColor=e.ButtonAccentColor,AccentColor='KeySystemInput',AutoTitleSize=true,OnChange=
+OnKey and e.OnKey(u)then s:Close(true)return true end return false end local u=ai:New{Placeholder='Enter a key...',InputIcon='solar:key-minimalistic-linear',FullWidth=true,StrokeColor=e.ButtonAccentColor,AccentColor='KeySystemInput',AutoTitleSize=true,OnChange=
 function(u,v)if v then t(u)end end,Window=e,Library=d,Parent=r.InputHolder} ac(ab.Parent.Border):Glass{Radius=e.Radius-math.round(5*ae.GlobalScale),Name='GlassRim',Strength=0.8,ZIndex=5,Parent=u.HolderFrame} do if h then local v=ae:New('Frame',{Size=
 UDim2.new(0,h and e.Thumbnail and i+(e.Padding*2)or e.Size.X+(e.Padding*2),1,0),BackgroundTransparency=1,Name='Left',
 AnchorPoint=j and Vector2.new(1,0)or Vector2.new(0,0),Position=j and UDim2.new(1,0,0,0)or UDim2.new(0,0,0,0),Parent=s.
@@ -1813,8 +1812,7 @@ ae.IconsModule:GetIcon{Icon=i.Icon}if k then i.IconFrame.Image=k end else i.Icon
 Icon,IconSize=b.IconSize,IconTheme=b.IconColor}i.IconFrame.Parent=d.Left end d.Left.Visible=true else i.Icon=nil if i.
 IconFrame then i.IconFrame:Destroy()end d.Left.Visible=false end return i end function b.SetTitle(i,j)if c then c.Text=j
 end if f and f:FindFirstChild'Title'then f.Title.Text=j end return i end b:SetIcon(b.Icon)if not b.Icon and al.Window.
-SidebarOnlyIcon then d.Left.Visible=true c.Parent=d.Left end b.HolderFrame=e b.TabFrame=d b.TitleFrame=c b.ContentFrame=
-h ak.Tabs[b.Index]=b if b.Selected and ak.CurrentTab==nil then ak:SelectTab(b.Index)end local i,j=false ae:AddSignal(d.
+SidebarOnlyIcon then d.Left.Visible=true c.Parent=d.Left end b.HolderFrame=e b.TabFrame=d b.TitleFrame=c b.ContentFrame=h function b.Lock(i,j)j=j or{}j.Window=al.Window j.Library=al.Library j.Parent=h j.Radius=al.Window.Radius-al.Window.Padding return ac(ab.Parent.Lock):New(j)end ak.Tabs[b.Index]=b if b.Selected and ak.CurrentTab==nil then ak:SelectTab(b.Index)end local i,j=false ae:AddSignal(d.
 InputBegan,function(k:InputObject)if ae:IsInputClick(k)and not ae:IsInputExist(k)and not j then j=ae:AddInput(k)i=true
 end end)ae:AddSignal(d.MouseButton1Click,function()if i then ak:SelectTab(b.Index)i=false end end)local function k()ae.
 TweenModule:Tween(e.Highlight,0.12,{ImageTransparency=0.95}):Play()end local function l()ae.TweenModule:Tween(e.
@@ -22464,7 +22462,101 @@ for _,T in next,{
 		SwitchEnabled='Accent',SliderAccent='Accent',BottomButtonIcon=af:SetColor('Foreground',0.3),
 	}
 end
-return ag end end)()end,[104]=function()local aa,ab,ac=a(104)local ad
+return ag end end)()end,[124]=function()local aa,ab,ac=a(124)local ad return(function(...)local ae,af,ag,ah,ai=ac(ab.Parent.Parent.Parent.modules.creator),ac(ab.Parent.Parent.Parent.types),ac(ab.Parent.StretchButton),ac(ab.Parent.Button),ac(ab.Parent.Input)
+-- Lock: covers a feature with a dark layer. Entering the key (or pressing Unlock) removes it.
+local ak={}
+function ak.New(al,am)
+	local an={Locked=true,Prompting=false,Frame=nil,Toggle=nil,Button=nil,Input=nil,Unlock=nil,Lock=nil,Try=nil,Prompt=nil}
+	local Window,Library=am.Window,am.Library
+	local Radius=am.Radius or(Window.Radius-Window.Padding)
+	local Pad=math.round(10*ae.GlobalScale)
+	local Frame=ae:New('Frame',{Name='Lock',Size=UDim2.new(1,0,1,0),BackgroundTransparency=1,ZIndex=1000,Active=true,Parent=am.Parent})
+	an.Frame=Frame
+	local Dim=ae:DynamicShape(Radius,'Squircle',{Name='Dim',Size=UDim2.new(1,0,1,0),ImageColor3=Color3.fromHex'#000000',ImageTransparency=0.22,ZIndex=1000,Parent=Frame})
+	ac(ab.Parent.Border):Glass{Radius=Radius,Name='GlassRim',ZIndex=1001,Parent=Frame}
+
+	local Center=ae:New('CanvasGroup',{Name='Center',Size=UDim2.new(1,0,1,0),BackgroundTransparency=1,ZIndex=1002,Parent=Frame},{
+		ae:New('UIListLayout',{FillDirection='Vertical',HorizontalAlignment='Center',VerticalAlignment='Center',Padding=UDim.new(0,math.round(4*ae.GlobalScale))}),
+	})
+	local Icon=ae.IconsModule:GetImage{Icon=am.Icon or'solar:lock-bold',IconSize=math.round(20*ae.GlobalScale),IconTheme='Foreground',LayoutOrder=1}
+	Icon.Parent=Center
+	ae:New('TextLabel',{Name='Title',Text=am.Title or'Locked',TextSize=math.round(12*ae.GlobalScale),FontFace=ae:SetFont'SemiBold',TextXAlignment='Center',Size=UDim2.new(1,0,0,0),AutomaticSize='Y',BackgroundTransparency=1,TextWrapped=true,ThemeTag={TextColor3='Foreground'},LayoutOrder=2,Parent=Center})
+	if am.Content then
+		ae:New('TextLabel',{Name='Content',Text=am.Content,TextSize=math.round(10*ae.GlobalScale),FontFace=ae:SetFont'Regular',TextXAlignment='Center',Size=UDim2.new(1,0,0,0),AutomaticSize='Y',BackgroundTransparency=1,TextWrapped=true,ThemeTag={TextColor3='SecondaryForeground'},LayoutOrder=3,Parent=Center})
+	end
+
+	local Prompt=ae:New('CanvasGroup',{Name='Prompt',Size=UDim2.new(1,0,1,0),BackgroundTransparency=1,GroupTransparency=1,Visible=false,ZIndex=1002,Parent=Frame},{
+		ae:New('UIListLayout',{FillDirection='Vertical',HorizontalAlignment='Center',VerticalAlignment='Center',Padding=UDim.new(0,math.round(6*ae.GlobalScale))}),
+		ae:New('UIPadding',{PaddingLeft=UDim.new(0,Pad*2),PaddingRight=UDim.new(0,Pad*2),PaddingBottom=UDim.new(0,math.round(30*ae.GlobalScale))}),
+	})
+	local Desc=ae:New('TextLabel',{Name='Description',Text=am.Prompt or'Have a premium? Type the key here',TextSize=math.round(11*ae.GlobalScale),FontFace=ae:SetFont'Regular',TextXAlignment='Center',Size=UDim2.new(1,0,0,0),AutomaticSize='Y',BackgroundTransparency=1,TextWrapped=true,ThemeTag={TextColor3='SecondaryForeground'},LayoutOrder=1,Parent=Prompt})
+	local Row=math.round(30*ae.GlobalScale)
+	local InputRow=ae:New('Frame',{Name='InputRow',Size=UDim2.new(1,0,0,Row),BackgroundTransparency=1,LayoutOrder=2,Parent=Prompt})
+	local Input=ai:New{Placeholder='Enter the key...',InputIcon='solar:password-bold',FullWidth=true,IsBlur=true,StrokeColor=Window.AccentColor,Window=Window,Library=Library,Parent=InputRow,OnChange=function(Value,Enter)if Enter then an:Try(Value)end end}
+	local ButtonRow=ae:New('Frame',{Name='ButtonRow',Size=UDim2.new(1,0,0,Row),BackgroundTransparency=1,LayoutOrder=3,Parent=Prompt})
+	local Button=ah:New{Title='Unlock',AccentColor=Window.AccentColor,TitleColor=Window.AccentForegroundColor,FullWidth=true,IsBlur=true,Window=Window,Library=Library,Parent=ButtonRow,OnClick=function()an:Try(Input.InputFrame.Highlight.TextBox.Text)end}
+
+	-- Bottom left: the lock-unlocked button switches between the message and the key input
+	local Toggle=ag:New{Icon='solar:lock-unlocked-bold',Size=math.round(26*ae.GlobalScale),IconSize=math.round(12*ae.GlobalScale),Window=Window,Parent=Frame,OnClick=function()an:Prompt(not an.Prompting)end}
+	Toggle.HolderFrame.AnchorPoint=Vector2.new(0,1)
+	Toggle.HolderFrame.Position=UDim2.new(0,Pad,1,-Pad)
+	Toggle.HolderFrame.ZIndex=1003
+	an.Toggle=Toggle an.Button=Button an.Input=Input
+
+	function an.Prompt(_,Show)
+		if not an.Locked then return an end
+		an.Prompting=Show==true
+		local T=ae.TweenModule
+		if an.Prompting then
+			T:Tween(Center,0.25,{GroupTransparency=1}):Play()
+			Prompt.Visible=true
+			T:Tween(Prompt,0.25,{GroupTransparency=0}):Play()
+			task.delay(0.25,function()if an.Prompting then Center.Visible=false end end)
+		else
+			Center.Visible=true
+			T:Tween(Center,0.25,{GroupTransparency=0}):Play()
+			T:Tween(Prompt,0.25,{GroupTransparency=1}):Play()
+			task.delay(0.25,function()if not an.Prompting then Prompt.Visible=false end end)
+		end
+		return an
+	end
+	function an.Try(_,Value)
+		local Ok
+		if am.OnKey then Ok=am.OnKey(Value)==true else Ok=am.Key~=nil and Value==am.Key end
+		if Ok then an:Unlock()return true end
+		Desc.Text='Wrong key, try again'
+		task.delay(1.6,function()if an.Locked and an.Prompting then Desc.Text=am.Prompt or'Have a premium? Type the key here'end end)
+		return false
+	end
+	function an.Unlock(_)
+		if not an.Locked then return an end
+		an.Locked=false
+		an.Prompting=false
+		local T=ae.TweenModule
+		T:Tween(Dim,0.35,{ImageTransparency=1}):Play()
+		T:Tween(Center,0.3,{GroupTransparency=1}):Play()
+		T:Tween(Prompt,0.3,{GroupTransparency=1}):Play()
+		task.delay(0.36,function()if not an.Locked then Frame.Visible=false end end)
+		if am.OnUnlock then task.spawn(am.OnUnlock,an)end
+		return an
+	end
+	function an.Lock(_)
+		if an.Locked then return an end
+		an.Locked=true
+		an.Prompting=false
+		Frame.Visible=true
+		Center.Visible=true
+		Prompt.Visible=false
+		Center.GroupTransparency=1
+		local T=ae.TweenModule
+		T:Tween(Dim,0.35,{ImageTransparency=0.22}):Play()
+		T:Tween(Center,0.3,{GroupTransparency=0}):Play()
+		return an
+	end
+	return an
+end
+return ak end)()end,
+[104]=function()local aa,ab,ac=a(104)local ad
 return(function(...)local ae=ac(ab.Parent.Parent.types)return function(af:ae.CreatorType)return{Background=af:SetColor(
 Color3.fromHex'#0E0E0E',0),Foreground=af:SetColor(Color3.fromHex'#f7f7ff',0),Accent=af:SetColor(Color3.fromHex'#0E0E0E',
 0),Primary='Blue',PrimaryForeground='Foreground',PrimaryTransparent='BlueTransparent',SecondaryForeground=af:SetColor(
@@ -22962,7 +23054,7 @@ SearchBarType,Close:(self:SearchBarType)->SearchBarType}export type BottomButton
 {26,2,{'Label'}},{18,2,{'Colorpicker'}},{32,2,{'VStack'}},{14,2,{'Button'}},{29,2,{'Slider'}},{33,2,{'Viewport'}},{25,2,
 {'Keybind'}},{31,2,{'Switch'}},{30,2,{'Space'}},{13,2,{'Accordion'}},{28,2,{'Progress'}},{27,2,{'Paragraph'}},{24,2,{
 'Input'}},{23,2,{'Image'}},{17,2,{'Code'}},{22,2,{'HStack'}}}},{34,1,{'ui'},{{50,2,{'Radial'}},{54,2,{'Switch'}},{44,2,{
-'Element'}},{46,2,{'Input'}},{53,2,{'StretchButton'}},{39,2,{'Button'}},{38,2,{'BottomButton'}},{55,2,{'Tab'}},{51,2,{
+'Element'}},{46,2,{'Input'}},{53,2,{'StretchButton'}},{124,2,{'Lock'}},{39,2,{'Button'}},{38,2,{'BottomButton'}},{55,2,{'Tab'}},{51,2,{
 'Select'}},{41,2,{'Code'}},{36,2,{'AdvancedDialog'}},{45,2,{'Image'}},{48,2,{'Modal'}},{59,2,{'Window'}},{47,2,{
 'KeySystem'}},{37,2,{'Border'}},{58,2,{'Viewport'}},{57,2,{'Tooltip'}},{52,2,{'Slider'}},{56,2,{'Tag'}},{43,2,{
 'Dropdown'}},{49,2,{'Notification'}},{35,2,{'Accordion'}},{40,2,{'Checkbox'}},{42,2,{'Colorpicker'}}}},{3,1,{'core'},{{
