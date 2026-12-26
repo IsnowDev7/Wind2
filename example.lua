@@ -1,5 +1,5 @@
 local WindUI = loadstring(game:HttpGet(
-    "https://raw.githubusercontent.com/IsnowDev7/Wind2/8e39746b9a7e84c8c6eea4d7d9fb06bffe00475a/windUI2"
+    "https://raw.githubusercontent.com/IsnowDev7/Wind2/899a2e5718b469d6de89d048581afbbfc1deb67d/windUI2"
 ))()
 
 -- Themes: Dark, Light, Emerald, Midnight, Ocean, Crimson, Sakura, Amethyst,
@@ -10,14 +10,56 @@ WindUI.Creator.ThemeModule:SetTheme("Gold")
 local AccentColor = "Primary"
 local AccentForegroundColor = "PrimaryForeground"
 
+-- Your script picture: a png or jpg link (imgur, GitHub, ...)
+local ScriptImage = "https://i.imgur.com/kd65fBV.jpeg"
+
+-- Key system. Set to false to skip it.
+local UseKeySystem = true
+
+if UseKeySystem then
+    local KeyAccepted = false
+
+    local KeySystem = WindUI:KeySystem({
+        Title = "Isnow Hub",
+        Author = "Key system",
+        Body = "Enter the key to open the hub. The key for this example is: isnow",
+        Image = ScriptImage,
+        Icon = "solar:bolt-bold", -- used if the picture cannot load
+        IconColor = AccentColor,
+        ButtonAccentColor = AccentColor,
+        ButtonTitleColor = AccentForegroundColor,
+        GetKey = "https://example.com",
+
+        Thumbnail = {
+            Enabled = true,
+            Image = ScriptImage,
+        },
+
+        OnKey = function(key)
+            KeyAccepted = key == "isnow"
+            return KeyAccepted
+        end,
+    })
+
+    repeat task.wait() until KeyAccepted or KeySystem.Closed
+
+    if not KeyAccepted then
+        return
+    end
+end
+
 local Window = WindUI:Window({
     Title = "Isnow Hub",
-    Icon = "solar:bolt-bold",
+    Image = ScriptImage,
+    Icon = "solar:bolt-bold", -- used if the picture cannot load
     IconColor = AccentColor,
     AccentColor = AccentColor,
     AccentForegroundColor = AccentForegroundColor,
 
     IsRefraction = true,
+
+    -- true: narrow sidebar with icons only, your picture replaces the title
+    SidebarOnlyIcon = false,
 
     Config = {
         Path = "IsnowHub",
