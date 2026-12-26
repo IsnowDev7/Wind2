@@ -2163,8 +2163,7 @@ local p,q,r=j.Island:Activity{ID='Window'..k.Index,SmallLeftIcon=k.Icon,SmallLef
 .Title,SmallIcon=k.Icon,SmallIconColor=k.IconColor,SmallTitle=k.Title,OpenBigOnHold=true,BigSize=Vector2.new(360,66),
 BigLeft={j.Island.Templates:Title{Icon=k.Icon,Title=k.Title,Content=k.Author,IconColor=k.IconColor}},BigRight={j.Island.
 Templates:Buttons{Actions={{Title='Unload',AccentColor='RedHalf2Transparent',TitleColor='Red',OnClick=function()k:
-Destroy()end},{Title='Show',AccentColor=k.AccentColor,TitleColor=k.AccentForegroundColor,OnClick=function()if k.Opened
-then k:Close()else k:Open()end end}}}},OnClick=function(p)if k.Opened then k:Close()else k:Open()end end},af:New('Frame'
+Destroy()end},{Title='Show',AccentColor=k.AccentColor,TitleColor=k.AccentForegroundColor,OnClick=function()if k.Opened or k.DockShown then k:Close()else k:Open()end end}}}},OnClick=function(p)if k.Opened or k.DockShown then k:Close()else k:Open()end end},af:New('Frame'
 ,{Size=UDim2.new(1,0,1,0),Name='Shadow',BackgroundTransparency=1},{af:New('UICorner',{Name='Corner',CornerRadius=UDim.
 new(0,k.Radius)}),af:New('UIShadow',{Name='Shadow',BlurRadius=UDim.new(0,48),ThemeTag={Color='Shadow'}})}),af:
 DynamicShape(k.Radius,'Squircle',{Size=UDim2.new(1,0,1,0),ImageTransparency=1,ImageColor3=Color3.fromRGB(0,0,0),Name=
@@ -2337,7 +2336,8 @@ local function PPlace()
 	local X=math.max(-(PWidth+PGap),(Origin.X-Pos.X)/Scale+PEdge)
 	local Y=math.max(Top,math.min(Size.Y/Scale-Height*0.45,Bottom))
 	PRoot.Size=UDim2.fromOffset(PWidth,Height)
-	PRoot.Position=UDim2.fromOffset(X,Y)
+
+if k.Docked then X,Y=Size.X/Scale-PWidth-6,Size.Y/Scale-Height-6 end PRoot.Position=UDim2.fromOffset(X,Y)
 end
 af:AddSignal(Profile.ContentFrame.Content.UIListLayout:GetPropertyChangedSignal'AbsoluteContentSize',function()if PShown then PPlace()end end)
 af:AddSignal(s:GetPropertyChangedSignal'AbsolutePosition',function()if PShown then PPlace()end end)
@@ -2389,7 +2389,8 @@ function k.ShowProfile(am)
 	local Need=PWidth+PGap+PEdge-(s.AbsolutePosition.X-Origin.X)/Scale
 	local Room=(Origin.X+View.X-s.AbsolutePosition.X-s.AbsoluteSize.X)/Scale-PEdge
 	local Shift=math.min(Need,Room)
-	if Shift>1 and not PShift then
+
+if Shift>1 and not PShift and not k.Docked then
 		PHome=s.Position
 		PShift=PHome+UDim2.fromOffset(math.round(Shift),0)
 		af.TweenModule:Tween(s,0.4,{Position=PShift},Enum.EasingStyle.Quint,Enum.EasingDirection.Out):Play()
@@ -2430,7 +2431,8 @@ end)
 af:AddSignal(af.Services.UserInputService.InputBegan,function(Input)
 	if not PShown or not af:IsInputClick(Input)then return end
 	local Point=Input.Position
-	if af:IsPointInFrame(Point,PRoot)or af:IsPointInFrame(Point,s)or af:IsPointInFrame(Point,E)then return end
+	if af:IsPointInFrame(Point,PRoot)or af:IsPointInFrame(Point,s)
+or af:IsPointInFrame(Point,E)or k.Docked and af:IsPointInFrame(Point,k.DockFrame)then return end
 	k:HideProfile()
 end)
 
@@ -2523,7 +2525,9 @@ af.ThemeModule.OnThemeChange:Connect(function(Name)
 if Menu.Selected~=Name and string.sub(Name,1,3)~='\u{200b}'then Menu:Select(Name,true)end
 end)
 end
-local function F()x.Content.Left.UIPadding.PaddingRight=UDim.new(0,(x.Content.Right.AbsoluteSize.X/af.UIScale))end local function G()af.TweenModule:
+local function F()x.Content.Left.UIPadding.PaddingRight=UDim.new(0,(x.Content.Right.AbsoluteSize.X/af.UIScale))end local function G()
+if k.Docked then return end
+af.TweenModule:
 Tween(s,o,{Size=UDim2.new(0,k.Size.X,0,k.Size.Y)},Enum.EasingStyle.Quint,Enum.EasingDirection.Out):Play()end af:
 AddSignal(x.Content.Right:GetPropertyChangedSignal'AbsoluteSize',F)af:AddSignal(x.Content:GetPropertyChangedSignal
 'AbsoluteSize',F)F()af:AddSignal(C:GetPropertyChangedSignal'AbsoluteSize',G)G()local H,I,J,K=false,false,false,false
@@ -2607,8 +2611,9 @@ Indicator.Background2,'ImageColor3','BackgroundTransparent')af.TweenModule:Tween
 ImageColor3=N.Color,ImageTransparency=N.Transparency}):Play()local O=af.ThemeModule:SetThemeTag(E.Resize.Indicator,
 'ImageColor3','IndicatorHidden')af.TweenModule:Tween(E.Resize.Indicator,0.37,{ImageColor3=O.Color,ImageTransparency=O.
 Transparency},Enum.EasingStyle.Quint,Enum.EasingDirection.Out):Play()local P=af.ThemeModule:SetThemeTag(q.Shadow,'Color'
-,'ShadowHidden')af.TweenModule:Tween(q.Shadow,0.18,{Color=P.Color,Transparency=P.Transparency}):Play()task.delay(0.18,
-function()if not k.Opened then s.Visible=false if an then s:Destroy()end end end)end function k.Destroy(am)
+,'ShadowHidden')af.TweenModule:Tween(q.Shadow,0.18,{Color=P.Color,Transparency=P.Transparency}):Play()
+task.delay(k.Docked and 0.27 or 0.18,function()if not k.Opened then s.Visible=false
+ if an then s:Destroy()end end end)end function k.Destroy(am)
 	for _,Dialog in next,table.clone(k.ActiveDialogs)do pcall(function()Dialog:Close()end)end
 	am.ShowingSomething=false
 	af.TweenModule:Tween(r,0.18,{ImageTransparency=1}):Play()
@@ -2651,10 +2656,12 @@ ActiveDialogs[V.Index]=nil if next(k.ActiveDialogs)==nil then k:HideSomething()e
 function k.AdvancedDialog(an,ao)ao.Window=k ao.Config=k.Config ao.Library=j return f:New(ao)end function k.BottomButton(
 an,ao)ao.Self=M return M:New(ao)end function k.SetTitle(an,ao:string)an.Title=ao if w then w.Text=ao end end
 ac(ab.Parent.Hub):Attach(k,i,j,C,n)
-local an=
+ ac(ab.Parent.Dock):Attach(k,{Holder=s,Card=C,Library=j,Props=i,Bottom=E,Handle=A,User=z})local an=
 setmetatable({},{__index=function(an,ao:string)return k[ao]end,__newindex=function(an,ao:string,N:any)if ao=='Title'and
 typeof(N)=='string'then k:SetTitle(N)else k[ao]=N end for O,P in next,k.OnValueChangeFuncs or{}do task.spawn(function()
 local Q,R=pcall(function(...)return P(ao,N)end)end)end end,__iter=function()return next,k end})local ao=e:Init({},an,j)
+
+k.Settings=ao
 an:BottomButton{Title='Destroy',Icon='lucide:x',OnClick=function()an:Destroy()end}an:BottomButton{Title='Minimize',Icon=
 'lucide:minus',OnClick=function()L:Enable()an:HideSomething()an:Close()end}local ap an:BottomButton{Title='Settings',Icon='lucide:cog',OnClick=function()if ap then pcall(function()ap:Close()end)ap=nil m=false end if not(ao.IsOpen and ao:IsOpen())then ao:Open()end end}an:BottomButton{Title='Search',Icon='lucide:search',OnClick=function()
 if ao.IsOpen and ao:IsOpen()then pcall(function()ao:Close()end)end k:Search()
@@ -23173,10 +23180,10 @@ function f.New(g,h)
 	for _,Object in next,S.HolderFrame:GetDescendants()do if Object:IsA'TextLabel'then Object.TextSize=Px(10)end end
 	local Held=false
 	C:AddSignal(S.HolderFrame.InputBegan,function(Input)
-		if C:IsInputClick(Input)then Held=true K.Scroll(Box,false)end
+		if C:IsInputClick(Input)then Held,i.Held=true,true K.Scroll(Box,false)end
 	end)
 	C:AddSignal(C.Services.UserInputService.InputEnded,function(Input)
-		if Held and C:IsInputClick(Input)then Held=false K.Scroll(Box,true)end
+		if Held and C:IsInputClick(Input)then Held,i.Held=false,false K.Scroll(Box,true)end
 	end)
 	function i.Set(j,Value,Silent)
 		if not table.find(Options,Value)then return i end
@@ -24791,6 +24798,19 @@ function f.Attach(g,Dialog,Window,Library)
 	end
 
 	Dialog:Space()
+	Dialog:Label{Text='Dock',IsPadding=true,TextColor='SecondaryForeground',Weight='Medium'}
+	local Version
+	local Waiting=false
+	Version=Dialog:Segmented{Title='Dock System',Options={'2','3'},Value=tostring(Window.Dock or 2),OnChange=function()
+		if Waiting or not Window.SetDock then return end
+		Waiting=true
+		task.wait(0.2)
+		while Version.Held do task.wait()end
+		Waiting=false
+		Window:SetDock(Version.Value)
+	end}
+	Window.OnDock=function(Value)if Version.Value~=tostring(Value)then Version:Set(tostring(Value),true)end end
+	Dialog:Space()
 	Dialog:Label{Text='Configs',IsPadding=true,TextColor='SecondaryForeground',Weight='Medium'}
 	local Field=Dialog:Input{Title='New config',Placeholder='Name',Value='',OnChange=function(Text)Name=Text end}
 	Dialog:ButtonGroup{Title='Create',Actions={{Title='Create',Icon='lucide:plus',AccentColor=Window.AccentColor,TitleColor=Window.AccentForegroundColor,IconColor=Window.AccentForegroundColor,OnClick=function()
@@ -24881,6 +24901,7 @@ function f.Attach(g,k,Props,Library,Card,HeaderHeight)
 	Data.Presets=type(Data.Presets)=='table'and Data.Presets or{}
 	Data.Configs=type(Data.Configs)=='table'and Data.Configs or{}
 	local function Keep()return Store:Write(File,Data)end
+	k.Saved={Get=function(Key)return Data[Key]end,Set=function(Key,Value)Data[Key]=Value return Keep()end}
 	local function Tell(Title,Content,Bad)Library:Notification{Title=Title,Content=Content,Icon=Bad and'solar:danger-triangle-bold'or'solar:check-circle-bold',Duration=3}end
 	local function TabOf(Object)
 		for _,T in next,Tabs do if K.Inside(Object,T.ContentFrame)then return T end end
@@ -25403,8 +25424,8 @@ function f.Attach(g,k,Props,Library,Card,HeaderHeight)
 			Steps={}
 			for _,Tab in next,Tabs do table.insert(Steps,{Title=Tab.Title,Content=Tab.Description or'Open the '..Tab.Title..' tab here.',Target=Tab})end
 		end
-		if#Steps==0 or not k.Opened then return k end
-		if not k.SidebarOnlyIcon and k.SidebarCollapsed then k:SetSidebar(false)end
+		if#Steps==0 or not(k.Opened or k.DockShown)then return k end
+		if not k.Docked and not k.SidebarOnlyIcon and k.SidebarCollapsed then k:SetSidebar(false)end
 		local T={Index=0}
 		Touring=T
 		local Layer=New('TextButton',{Name='Tour',Text='',AutoButtonColor=false,Size=UDim2.new(1,0,1,0),BackgroundTransparency=1,Active=true,ZIndex=999999997,Parent=Library.ScreenGui.Overlay})
@@ -25447,7 +25468,7 @@ function f.Attach(g,k,Props,Library,Card,HeaderHeight)
 			Target=nil
 			if typeof(Goal)=='Instance'then Target=Goal
 			elseif type(Goal)=='table'then
-				if Goal.TabFrame then Goal:Select()Target=Goal.HolderFrame
+				if Goal.TabFrame then Goal:Select()Target=k.Docked and Goal.DockFrame or Goal.HolderFrame
 				else Target=RootOf(Goal)if Target then k:Reveal(Goal)end end
 			end
 			Title.Text=tostring(Step.Title or'')
@@ -25461,7 +25482,7 @@ function f.Attach(g,k,Props,Library,Card,HeaderHeight)
 		end
 		T:Go(1)
 		Beat=C.Services.RunService.Heartbeat:Connect(function(Delta)
-			if not k.Opened or not k.Holder.Parent then return T:End()end
+			if not(k.Opened or k.DockShown)or not k.Holder.Parent then return T:End()end
 			local Scale,Origin,View=C.UIScale,Layer.AbsolutePosition,Layer.AbsoluteSize/C.UIScale
 			local Frame=Target and Target.Parent and Target or k.Holder
 			local P,S=(Frame.AbsolutePosition-Origin)/Scale,Frame.AbsoluteSize/Scale
@@ -25481,6 +25502,7 @@ function f.Attach(g,k,Props,Library,Card,HeaderHeight)
 			local CX,CY=X+W+12,Y
 			if CX+CardWide>View.X-8 then CX,CY=X,Y+H+12 end
 			if CY+Tall>View.Y-8 and CX==X then CY=Y-Tall-12 end
+			if k.Docked and Y>View.Y-80 then CX,CY=X,Y-Tall-12 end
 			Tip.Size=UDim2.fromOffset(CardWide,Tall)
 			Tip.Position=UDim2.fromOffset(math.clamp(CX,8,math.max(View.X-CardWide-8,8)),math.clamp(CY,8,math.max(View.Y-Tall-8,8)))
 		end)
@@ -25544,11 +25566,12 @@ function f.Attach(g,k,Props,Library,Card,HeaderHeight)
 		for Flag in next,k.AllElementsWithFlag do Waiting.Flags[Flag]=nil end
 	end
 	for _,Wait in next,{0.1,0.6,2,5}do task.delay(Wait,function()if k.Holder.Parent then Restore()AutoLoad()end end)end
+	function k.WantsTour(_)return Props.Tour~=nil and Props.Tour~=false and not Data.TourDone and not Touring end
 	local Open,Close=k.Open,k.Close
 	function k.Open(Self,...)
 		local Result=Open(Self,...)
 		Restore()
-		if Props.Tour and not Data.TourDone and not Touring then
+		if Props.Tour and not k.Docked and not Data.TourDone and not Touring then
 			task.delay(0.7,function()if k.Opened and not Touring and not Data.TourDone then k:Tour(type(Props.Tour)=='table'and Props.Tour or nil)end end)
 		end
 		return Result
@@ -25557,6 +25580,543 @@ function f.Attach(g,k,Props,Library,Card,HeaderHeight)
 		EndSearch()
 		return Close(Self,...)
 	end
+end
+return f
+end)()end,
+[148]=function()local b,c,d=a(148)local e return(function(...)
+local K=d(c.Parent.Kit)
+local Border,Stretch,Dropdown=d(c.Parent.Border),d(c.Parent.StretchButton),d(c.Parent.Dropdown)
+local C=K.C
+local New=function(...)return C:New(...)end
+local White=Color3.new(1,1,1)
+local High,Edge,Gap=52,12,8
+local Pill,Wide,Space=36,56,6
+local Back=Enum.EasingStyle.Back
+local f={}
+
+function f.Attach(g,k,o)
+	local Holder,Card,Library,Props=o.Holder,o.Card,o.Library,o.Props
+	local Side,PanelHolder=Card.Content.Sidebar,Card.Content.PanelHolder
+	local Panel=PanelHolder.Panel
+	local Pills,Slots,Saved={},{},{}
+	local Shown,Ready,Greeted,WasOpen,Auto,Leaving=false,false,false,false,false,false
+	local Before,Active,Origin,Searching
+	local Cur,Vel={X=0,Y=0,W=0,H=0},{X=0,Y=0,W=0,H=0}
+	local Goal={X=0,Y=0,W=0,H=0}
+	local ShowToken,LeaveToken,Clock=0,0,0
+	k.Dock,k.Docked=2,false
+
+	local Dock=New('Frame',{Name='Dock',AnchorPoint=Vector2.new(0.5,1),Position=UDim2.new(0.5,0,1,High+40),Size=UDim2.fromOffset(480,High),BackgroundTransparency=1,Active=true,Visible=false,ZIndex=10000,Parent=Holder.Parent},{
+		New('UICorner',{CornerRadius=UDim.new(1,0)}),
+		New('UIShadow',{BlurRadius=UDim.new(0,36),ThemeTag={Color='Shadow'}}),
+		New('UIBlur',{Strength='Heavy'}),
+	})
+	C:DynamicShape(High/2,'Squircle',{Name='Back',Size=UDim2.new(1,0,1,0),ThemeTag={ImageColor3='Background'},Parent=Dock})
+	Border:Glass{Radius=High/2,Name='GlassRim',Strength=1,ZIndex=2,Parent=Dock}
+	k.DockFrame=Dock
+
+	local function Label(Name,Text,Size)
+		return K.Text{Name=Name,Text=Text,TextSize=16,Weight='SemiBold',Color='Foreground',TextTransparency=1,Position=UDim2.fromOffset(20,0),Size=Size,ZIndex=5,Parent=Dock}
+	end
+	local Hello=Label('Greeting','',UDim2.new(1,-40,1,0))
+	local Time=Label('Clock',os.date'%H:%M',UDim2.new(0,46,1,0))
+	Hello.Visible,Time.Visible=false,false
+	local Row=New('ScrollingFrame',{Name='Tabs',Position=UDim2.fromOffset(74,0),Size=UDim2.new(1,-220,1,0),BackgroundTransparency=1,BorderSizePixel=0,ScrollBarThickness=0,ScrollingDirection='X',CanvasSize=UDim2.new(0,0,0,0),AutomaticCanvasSize='X',ZIndex=5,Parent=Dock},{
+		New('UIListLayout',{FillDirection='Horizontal',VerticalAlignment='Center',SortOrder='LayoutOrder',Padding=UDim.new(0,Space)}),
+	})
+	local Right=New('Frame',{Name='Right',AnchorPoint=Vector2.new(1,0),Position=UDim2.new(1,-8,0,0),Size=UDim2.new(0,0,1,0),AutomaticSize='X',BackgroundTransparency=1,ZIndex=5,Parent=Dock},{
+		New('UIListLayout',{FillDirection='Horizontal',HorizontalAlignment='Right',VerticalAlignment='Center',SortOrder='LayoutOrder',Padding=UDim.new(0,Space)}),
+	})
+
+	local function Slot(Name,Size,Order,Parent)
+		local Outer=New('Frame',{Name=Name,Size=UDim2.fromOffset(Size,Size),BackgroundTransparency=1,LayoutOrder=Order,Parent=Parent})
+		local Body=New('Frame',{Name='Body',AnchorPoint=Vector2.new(0.5,0.5),Position=UDim2.new(0.5,0,0.5,0),Size=UDim2.new(1,0,1,0),BackgroundTransparency=1,Visible=Ready,Parent=Outer})
+		local Pop=New('UIScale',{Scale=Ready and 1 or 0,Parent=Body})
+		return{Outer=Outer,Body=Body,Pop=Pop}
+	end
+	local function Reveal(S,Instant)
+		S.Body.Visible=true
+		if Instant then S.Pop.Scale=1 return end
+		S.Pop.Scale=0
+		K.Tween(S.Pop,0.42,{Scale=1},Back)
+	end
+
+	local function View()return Library.ScreenGui.AbsoluteSize/C.UIScale end
+	local function Measure()
+		local V=View()
+		local Need=74+#Pills*(Pill+Space)+Wide-Pill+Slots.Width
+		return math.floor(math.max(math.min(math.max(Need,500),620,V.X-Edge*2),240)),math.floor(math.max(math.min(V.Y-Edge-High-Gap-50,440),150))
+	end
+	local function Current()
+		for _,P in next,Pills do if P.Tab.Selected then return P end end
+		return nil
+	end
+	local function Center(P)
+		if not P then return 0 end
+		local Frame=P.Slot.Outer
+		return(Frame.AbsolutePosition.X+Frame.AbsoluteSize.X/2-Dock.AbsolutePosition.X-Dock.AbsoluteSize.X/2)/C.UIScale
+	end
+
+	local function Fit(Tab)
+		local Page=Tab.ContentFrame
+		local Pad=Page.Content.UIPadding
+		if Saved[Tab]==nil then Saved[Tab]=Pad.PaddingTop end
+		local Bar=Page:FindFirstChild'Topbar'
+		if Bar then Bar.Visible=false end
+		Pad.PaddingTop=UDim.new(0,Searching and 44 or Pad.PaddingBottom.Offset)
+		Page.AnchorPoint=Vector2.new(0.5,1)
+		Page.Position=UDim2.new(0.5,0,1,0)
+	end
+	local function Unfit(Tab)
+		local Page=Tab.ContentFrame
+		local Bar=Page:FindFirstChild'Topbar'
+		if Bar then Bar.Visible=true end
+		if Saved[Tab]then Page.Content.UIPadding.PaddingTop=Saved[Tab]end
+		Page.AnchorPoint,Page.Position,Page.Size=Vector2.new(0,0),UDim2.new(0,0,0,0),UDim2.new(1,0,1,0)
+		Saved[Tab]=nil
+	end
+
+	local Cover=New('Frame',{Name='Sweep',Size=UDim2.new(1,0,1,0),BorderSizePixel=0,Visible=false,ZIndex=100001,Parent=Panel})
+	local Wipe=New('UIGradient',{Rotation=90,Transparency=NumberSequence.new{NumberSequenceKeypoint.new(0,1),NumberSequenceKeypoint.new(0.5,0),NumberSequenceKeypoint.new(1,0)},Parent=Cover})
+	local Sweeps=0
+	local function Sweep()
+		Sweeps+=1
+		local Mine=Sweeps
+		Cover.BackgroundColor3=K.ColorOf'Panel'
+		Cover.Visible=true
+		Wipe.Offset=Vector2.new(0,-0.5)
+		K.Tween(Wipe,0.6,{Offset=Vector2.new(0,1)},Enum.EasingStyle.Sine)
+		task.delay(0.62,function()if Mine==Sweeps then Cover.Visible=false end end)
+	end
+
+	local function Paint(P,On)
+		K.Tween(P.Slot.Outer,0.45,{Size=UDim2.fromOffset(On and Wide or Pill,Pill)},Back)
+		K.Tween(P.Fill,0.3,{ImageTransparency=On and 0.84 or 0.94})
+		P.Halo.Visible=On
+		P.Glow.Transparency=1
+		K.Tween(P.Glow,0.35,{Transparency=0.6})
+		K.Paint(P.Icon,P.Icon:IsA'TextLabel'and'TextColor3'or'ImageColor3',On and'Foreground'or'SecondaryForeground',0.25)
+	end
+	local function Highlight()
+		local P=k.Opened and Current()or nil
+		if P==Active then return end
+		local Old=Active
+		Active=P
+		if Old then Paint(Old,false)end
+		if P then
+			Paint(P,true)
+			if Old then Sweep()end
+			local From=Row.CanvasPosition.X
+			local Left=(P.Slot.Outer.AbsolutePosition.X-Row.AbsolutePosition.X)/C.UIScale+From
+			local Room=Row.AbsoluteSize.X/C.UIScale
+			if Left<From or Left+Wide>From+Room then K.Tween(Row,0.4,{CanvasPosition=Vector2.new(math.max(Left-Room/2+Wide/2,0),0)})end
+		end
+	end
+
+	local HubOpen,HubClose=k.Open,k.Close
+	local ShowDialog,HideDialog=k.ShowSomething,k.HideSomething
+	local ShowProfile,SetSidebar,Search,ShowElement,MakeTab=k.ShowProfile,k.SetSidebar,k.Search,k.Reveal,k.Tab
+
+	local function Clear()
+		for _,Dialog in next,table.clone(k.ActiveDialogs)do pcall(function()Dialog:Close()end)end
+	end
+	local function Aim()
+		local W,H=Measure()
+		k.Size=Vector2.new(W,H)
+		Dock.Size=UDim2.fromOffset(W,High)
+		Row.Size=UDim2.new(1,-74-Slots.Width,1,0)
+		local Base=-(Edge+High+Gap)
+		if not k.Opened then
+			Goal.X,Goal.Y,Goal.W,Goal.H=Center(Origin),Base+Gap+14,84,46
+			return
+		end
+		local P=Current()
+		local Page=P and P.Tab.ContentFrame.Content
+		local Tall=H
+		if Page then
+			local Pad=Page.UIPadding
+			Tall=Page.UIListLayout.AbsoluteContentSize.Y/C.UIScale+Pad.PaddingTop.Offset+Pad.PaddingBottom.Offset+k.Padding*2
+			if P.Tab.ContentFrame:FindFirstChild'Lock'then Tall=math.max(Tall,240)end
+		end
+		Tall=math.max(Tall,k.ShowingSomething and 374 or 150)
+		Goal.X,Goal.Y,Goal.W,Goal.H=0,Base,W,math.min(math.ceil(Tall),H)
+		if Page then
+			local Size=UDim2.fromOffset(W-k.Padding*2,Goal.H-k.Padding*2)
+			if P.Tab.ContentFrame.Size~=Size then P.Tab.ContentFrame.Size=Size end
+		end
+	end
+	local function Step(Delta)
+		local Stiff,Damp=k.Opened and 300 or 460,k.Opened and 28 or 42
+		local Count=math.clamp(math.ceil(Delta*120),1,12)
+		local T=math.min(Delta/Count,1/60)
+		local Moving=false
+		for Key,To in next,Goal do
+			for _=1,Count do
+				Vel[Key]+=((To-Cur[Key])*Stiff-Vel[Key]*Damp)*T
+				Cur[Key]+=Vel[Key]*T
+			end
+			if math.abs(To-Cur[Key])<0.3 and math.abs(Vel[Key])<4 then Cur[Key],Vel[Key]=To,0 else Moving=true end
+		end
+		local Size=UDim2.fromOffset(math.max(math.round(Cur.W),8),math.max(math.round(Cur.H),8))
+		local Position=UDim2.new(0.5,math.round(Cur.X),1,math.round(Cur.Y))
+		if Card.Size~=Size then Card.Size=Size end
+		if Holder.Size~=Size then Holder.Size=Size end
+		if Holder.Position~=Position then Holder.Position=Position end
+		return Moving
+	end
+
+	local function OpenPanel(Tab)
+		local First=not Current()and Pills[1]and Pills[1].Tab
+		Tab=Tab or First
+		if Tab and not Tab.Selected then Tab:Select()end
+		if k.Opened then return end
+		Origin=Current()
+		if not Holder.Visible then
+			Cur.X,Cur.Y,Cur.W,Cur.H=Center(Origin),-(Edge+High)+14,84,46
+			for Key in next,Vel do Vel[Key]=0 end
+			Step(0)
+		end
+		HubOpen(k)
+		Aim()
+		Sweep()
+	end
+	local function ClosePanel(...)
+		if k.ShowingSomething then Clear()end
+		Origin=Active or Current()
+		local Result=HubClose(k,...)
+		C.TweenModule:Tween(Holder:FindFirstChild'Transparency',0.26,{GroupTransparency=1},Enum.EasingStyle.Sine,Enum.EasingDirection.In)
+		return Result
+	end
+
+	local function Hide()
+		Shown,k.DockShown=false,false
+		ShowToken+=1
+		local Mine=ShowToken
+		K.Tween(Dock,0.4,{Position=UDim2.new(0.5,0,1,High+40)},Enum.EasingStyle.Quint,Enum.EasingDirection.In)
+		task.delay(0.42,function()if Mine==ShowToken then Dock.Visible=false end end)
+	end
+	local function Show()
+		if Shown then return end
+		Shown,k.DockShown=true,true
+		ShowToken+=1
+		local Mine=ShowToken
+		local function Late()return Mine~=ShowToken or not Dock.Parent end
+		Aim()
+		Dock.Visible=true
+		K.Tween(Dock,0.65,{Position=UDim2.new(0.5,0,1,-Edge)},Enum.EasingStyle.Quint)
+		if Ready then return end
+		task.spawn(function()
+			if not Greeted and Props.Greeting~=false then
+				Greeted=true
+				local Hidden=Props.User and k.User.Anonymous
+				Hello.Text=type(Props.Greeting)=='string'and Props.Greeting or Hidden and'Hey there.'or'Hey, '..C.Services.Players.LocalPlayer.DisplayName..'.'
+				task.wait(0.35)
+				Hello.TextTransparency=1
+				Hello.Visible=true
+				K.Tween(Hello,0.35,{TextTransparency=0})
+				task.wait(1.5)
+				K.Tween(Hello,0.3,{TextTransparency=1})
+				task.wait(0.35)
+				Hello.Visible=false
+			else
+				task.wait(0.2)
+			end
+			if Late()then return end
+			Ready=true
+			Time.TextTransparency=1
+			Time.Visible=true
+			K.Tween(Time,0.35,{TextTransparency=0})
+			task.wait(0.12)
+			for _,P in next,table.clone(Pills)do
+				Reveal(P.Slot)
+				task.wait(0.06)
+			end
+			for _,S in next,Slots.List do
+				Reveal(S)
+				task.wait(0.06)
+			end
+			if Late()or not k.WantsTour or not k:WantsTour()then return end
+			task.wait(0.5)
+			if not Late()and k.Docked and k:WantsTour()then k:Tour()end
+		end)
+	end
+
+	local function Tap(Tab)
+		Auto=false
+		if k.ShowingSomething then Clear()end
+		if k.Opened and Tab.Selected then ClosePanel()elseif k.Opened then Tab:Select()else OpenPanel(Tab)end
+	end
+	local function AddPill(Tab)
+		local S=Slot('Pill',Pill,#Pills+1,Row)
+		local P={Tab=Tab,Slot=S}
+		P.Glow=New('UIShadow',{BlurRadius=UDim.new(0,16),Transparency=1,ThemeTag={Color=k.AccentColor}})
+		P.Halo=New('Frame',{Name='Glow',Size=UDim2.new(1,0,1,0),BackgroundTransparency=1,Visible=false,Parent=S.Body},{New('UICorner',{CornerRadius=UDim.new(1,0)}),P.Glow})
+		P.Glow.Transparency=1
+		P.Fill=C:DynamicShape(Pill/2,'Squircle',{Name='Fill',Size=UDim2.new(1,0,1,0),ImageColor3=White,ImageTransparency=0.94,ZIndex=2,Parent=S.Body})
+		Border:Glass{Radius=Pill/2,Name='GlassRim',Light=true,ZIndex=3,Parent=S.Body}
+		if Tab.Icon then
+			P.Icon=K.Icon(Tab.Icon,18,'SecondaryForeground')
+			P.Icon.Parent=S.Body
+		else
+			P.Icon=K.Text{Name='Icon',Text=string.sub(Tab.Title,1,1),TextSize=16,Weight='SemiBold',Color='SecondaryForeground',TextXAlignment='Center',Size=UDim2.new(1,0,1,0),Parent=S.Body}
+		end
+		P.Icon.ZIndex=4
+		P.Dot=New('Frame',{Name='Dot',AnchorPoint=Vector2.new(1,0),Position=UDim2.new(1,-3,0,3),Size=UDim2.fromOffset(7,7),BackgroundColor3=K.ColorOf'Red',Visible=false,ZIndex=5,Parent=S.Body},{New('UICorner',{CornerRadius=UDim.new(1,0)})})
+		local Hit=New('TextButton',{Name='Hit',Text='',AutoButtonColor=false,BackgroundTransparency=1,Size=UDim2.new(1,0,1,0),ZIndex=6,Parent=S.Outer})
+		local function Press(Scale,Time)if Ready then K.Tween(S.Pop,Time,{Scale=Scale},Back)end end
+		C:AddSignal(Hit.MouseButton1Down,function()Press(0.86,0.15)end)
+		C:AddSignal(Hit.MouseButton1Up,function()Press(1,0.4)end)
+		C:AddSignal(Hit.MouseEnter,function()Press(1.08,0.25)end)
+		C:AddSignal(Hit.MouseLeave,function()Press(1,0.3)end)
+		C:AddSignal(Hit.MouseButton1Click,function()if k.Docked and not Leaving then Tap(Tab)end end)
+		local Badge,SetIcon=Tab.Badge,Tab.SetIcon
+		local function Mark(Text)P.Dot.Visible=Text~=nil and Text~=false and Text~=''and Text~=0 end
+		function Tab.Badge(Self,Text,...)
+			Mark(Text)
+			return Badge(Self,Text,...)
+		end
+		function Tab.SetIcon(Self,Icon,...)
+			if Icon and P.Icon:IsA'ImageLabel'then P.Icon.Image=C.IconsModule:GetIcon{Icon=Icon}end
+			return SetIcon(Self,Icon,...)
+		end
+		Mark(Tab.BadgeValue)
+		Tab.DockFrame=S.Outer
+		table.insert(Pills,P)
+	end
+
+	Slots.List={}
+	local function Tool(Name,Icon,Order,Click)
+		local S=Slot(Name,Pill,Order,Right)
+		local B=Stretch:New{Icon=Icon,Size=Pill-4,IconSize=17,Window=k,Parent=S.Body,OnClick=Click}
+		B.HolderFrame.AnchorPoint=Vector2.new(0.5,0.5)
+		B.HolderFrame.Position=UDim2.new(0.5,0,0.5,0)
+		table.insert(Slots.List,S)
+		return S,B
+	end
+	local Menu
+	local MenuClosed=-1
+	local More=Tool('More','lucide:ellipsis',1,function()if os.clock()-MenuClosed>0.5 then Menu:Open()end end)
+	Tool('Settings','lucide:cog',2,function()k:OpenSettings()end)
+	local Face=Slot('Avatar',Pill,3,Right)
+	table.insert(Slots.List,Face)
+	C:DynamicShape(Pill/2,'Squircle',{Name='Back',Size=UDim2.new(1,0,1,0),ThemeTag={ImageColor3='UserIcon'},Parent=Face.Body})
+	local Photo=New('ImageLabel',{Name='Photo',Size=UDim2.new(1,0,1,0),BackgroundTransparency=1,Image='',ZIndex=2,Parent=Face.Body},{New('UICorner',{CornerRadius=UDim.new(1,0)})})
+	local FaceHit=New('TextButton',{Name='Hit',Text='',AutoButtonColor=false,BackgroundTransparency=1,Size=UDim2.new(1,0,1,0),ZIndex=3,Parent=Face.Outer})
+	local ProfileOpen=false
+	C:AddSignal(FaceHit.MouseButton1Click,function()
+		if not k.Docked then return end
+		ProfileOpen=not ProfileOpen
+		if ProfileOpen then k:ShowProfile()else k:HideProfile()end
+		if Props.User and k.User.OnClick then task.spawn(k.User.OnClick)end
+	end)
+	local HideProfile=k.HideProfile
+	function k.HideProfile(...)
+		ProfileOpen=false
+		return HideProfile(...)
+	end
+	local function SyncUser()
+		Face.Outer.Visible=Props.User~=nil and k.User.Enabled==true
+		local Source=o.User.Background.User.Icon.Image
+		if Photo.Image~=Source then Photo.Image=Source end
+		Slots.Width=(Face.Outer.Visible and 3 or 2)*(Pill+Space)+14
+	end
+	SyncUser()
+
+	local Quiet=setmetatable({ActiveDialogs={},ShowSomething=function()end,HideSomething=function()end},{__index=k})
+	local function Item(Title,Icon,Run)return{Title=Title,Icon=Icon,OnClick=function()Menu:Close()task.delay(0.12,Run)end}end
+	Menu=Dropdown:New{Options={
+		Item('Search','lucide:search',function()k:Search()end),
+		Item('Favorites','solar:star-bold',function()k:OpenFavorites()end),
+		Item('Presets','lucide:save',function()k:OpenPresets()end),
+		Item('Keybinds','lucide:keyboard',function()k:OpenKeybinds()end),
+		Item('Theme editor','solar:palette-2-bold',function()k:EditTheme()end),
+		Item('Hide dock','lucide:minus',function()k:Close()end),
+	},Advanced=true,Selected='',AllowNone=true,Width=200,MenuColor='Dropdown2',Window=Quiet,Library=Library,HoldFrame=More.Body,OnFullClose=function()MenuClosed=os.clock()end}
+
+	local function EndSearch()
+		if not Searching then return end
+		Searching=nil
+		k.Tools.Visible=false
+		for _,P in next,Pills do Fit(P.Tab)end
+	end
+
+	local function Finish()
+		if not Leaving then return end
+		Leaving=false
+		k.Docked=false
+		Holder.AnchorPoint=Vector2.new(0,0)
+		Holder.Position=Before.Position
+		Holder.Size=UDim2.fromOffset(k.Size.X,k.Size.Y)
+		Card.Size=Holder.Size
+	end
+	local function Enter()
+		Finish()
+		k:HideProfile()
+		Before={Position=Holder.Position,Size=k.Size,Panel=PanelHolder.Size,Actions=Card.SidebarActions.Position}
+		local V=View()
+		local Root=Library.ScreenGui.AbsolutePosition
+		if k.Opened then
+			local At,Size=(Holder.AbsolutePosition-Root)/C.UIScale,Holder.AbsoluteSize/C.UIScale
+			Cur.X,Cur.Y,Cur.W,Cur.H=At.X+Size.X/2-V.X/2,At.Y+Size.Y-V.Y,Size.X,Size.Y
+		end
+		for Key in next,Vel do Vel[Key]=0 end
+		k.Docked=true
+		for _,Key in next,{'Position','Size'}do C.TweenModule:StopTween(Holder,Key)end
+		Holder.AnchorPoint=Vector2.new(0.5,1)
+		Side.Visible=false
+		C.TweenModule:StopTween(PanelHolder,'Size')
+		PanelHolder.Size=UDim2.new(1,0,1,0)
+		Panel.ClipsDescendants=true
+		Card.SidebarActions.Visible=false
+		k.Tools.Visible=false
+		o.Bottom.Visible=false
+		if o.Handle then o.Handle.Visible=false end
+		for _,P in next,Pills do Fit(P.Tab)end
+		Aim()
+		if k.Opened then
+			Step(0)
+			Show()
+		end
+	end
+	local function Leave()
+		EndSearch()
+		k:HideProfile()
+		local WasShown,WasOpened=Shown,k.Opened
+		if Shown then Hide()end
+		if Active then Paint(Active,false)Active=nil end
+		k.Size=Before.Size
+		Side.Visible=true
+		PanelHolder.Size=Before.Panel
+		Panel.ClipsDescendants=false
+		Card.SidebarActions.Visible=true
+		k.Tools.Visible=true
+		o.Bottom.Visible=true
+		if o.Handle then o.Handle.Visible=not k.SidebarCollapsed end
+		for _,P in next,Pills do Unfit(P.Tab)end
+		local V,P,W,H=View(),Before.Position,k.Size.X,k.Size.Y
+		Goal.X,Goal.Y,Goal.W,Goal.H=(P.X.Scale-0.5)*V.X+P.X.Offset+W/2,(P.Y.Scale-1)*V.Y+P.Y.Offset+H,W,H
+		Leaving=true
+		LeaveToken+=1
+		local Mine=LeaveToken
+		if WasOpened then
+			task.delay(0.8,function()if Mine==LeaveToken then Finish()end end)
+		else
+			Finish()
+			if WasShown then HubOpen(k)end
+		end
+	end
+
+	function k.SetDock(_,Version,Silent)
+		Version=tonumber(Version)==3 and 3 or 2
+		if not Silent then k.Saved.Set('Dock',Version)end
+		if Version==k.Dock then return k end
+		k.Dock=Version
+		if Version==3 then Enter()else Leave()end
+		if k.OnDock then k.OnDock(Version)end
+		return k
+	end
+	function k.OpenSettings(_)
+		if k.Settings and not k.Settings:IsOpen()then k.Settings:Open()end
+		return k
+	end
+	local function Docked()return k.Docked and not Leaving end
+	function k.Open(Self,...)
+		if not Docked()then return HubOpen(Self,...)end
+		if Shown then OpenPanel()return Self end
+		Show()
+		if WasOpen then OpenPanel()end
+		return Self
+	end
+	function k.Close(Self,Forever)
+		if not Docked()then return HubClose(Self,Forever)end
+		WasOpen=k.Opened
+		Auto=false
+		ClosePanel(Forever)
+		if Shown then Hide()end
+		return Self
+	end
+	function k.ShowSomething(...)
+		if not Docked()or k.Opened then return ShowDialog(...)end
+		if not Shown then Show()end
+		OpenPanel()
+		Auto=true
+		task.delay(0.2,function()if k.ShowingSomething then ShowDialog(k)end end)
+		return ShowDialog(...)
+	end
+	function k.HideSomething(...)
+		local Result=HideDialog(...)
+		if Auto and Docked()then
+			task.delay(0.12,function()
+				if Auto and k.Opened and not k.ShowingSomething then
+					Auto=false
+					ClosePanel()
+				end
+			end)
+		end
+		return Result
+	end
+	function k.ShowProfile(...)
+		if not Docked()or k.Opened then return ShowProfile(...)end
+		OpenPanel()
+		task.delay(0.3,function()if ProfileOpen and k.Opened then ShowProfile(k)end end)
+		return k
+	end
+	function k.SetSidebar(Self,...)
+		if k.Docked then return Self end
+		return SetSidebar(Self,...)
+	end
+	function k.Search(...)
+		if Docked()then
+			Auto=false
+			OpenPanel()
+			Searching=os.clock()
+			for _,P in next,Pills do Fit(P.Tab)end
+			k.Tools.Position=UDim2.new(1,-k.Padding-8,0,k.Padding+22)
+			if k.ToolsButton then k.ToolsButton.HolderFrame.Visible=false end
+			k.Tools.Visible=true
+		end
+		return Search(...)
+	end
+	function k.Reveal(...)
+		if Docked()then
+			Auto=false
+			OpenPanel()
+		end
+		return ShowElement(...)
+	end
+	function k.Tab(Self,TabProps)
+		local Tab=MakeTab(Self,TabProps)
+		Tab.BadgeValue=TabProps.Badge
+		AddPill(Tab)
+		if k.Docked and not Leaving then Fit(Tab)end
+		return Tab
+	end
+
+	local Beat
+	Beat=C.Services.RunService.Heartbeat:Connect(function(Delta)
+		if not Holder.Parent then
+			Beat:Disconnect()
+			if Shown then Hide()end
+			task.delay(0.5,function()Dock:Destroy()end)
+			return
+		end
+		if not k.Docked then return end
+		if not Leaving then
+			if os.clock()-Clock>1 then
+				Clock=os.clock()
+				local Now=os.date'%H:%M'
+				if Time.Text~=Now then Time.Text=Now end
+				SyncUser()
+			end
+			if Searching and os.clock()-Searching>0.6 and not k.Tools.Search.Box:IsFocused()and not Card.SearchList.Visible then EndSearch()end
+			Aim()
+			Highlight()
+			Dock.ZIndex=k.ShowingSomething and-1 or 10000
+		end
+		if Holder.Visible then Step(Delta)end
+	end)
+
+	k:SetDock(k.Saved.Get'Dock'or Props.Dock or 2,true)
 end
 return f
 end)()end,
@@ -26154,7 +26714,7 @@ SearchBarType,Close:(self:SearchBarType)->SearchBarType}export type BottomButton
 {'Keybind'}},{31,2,{'Switch'}},{30,2,{'Space'}},{13,2,{'Accordion'}},{28,2,{'Progress'}},{27,2,{'Paragraph'}},{24,2,{
 'Input'}},{23,2,{'Image'}},{17,2,{'Code'}},{22,2,{'HStack'}}}},{34,1,{'ui'},{{50,2,{'Radial'}},{54,2,{'Switch'}},{44,2,{
 'Element'}},{46,2,{'Input'}},{53,2,{'StretchButton'}},{124,2,{'Lock'}},
-{125,2,{'Kit'}},{142,2,{'Badge'}},{143,2,{'Store'}},{144,2,{'Panel'}},{145,2,{'Themes'}},{146,2,{'Configs'}},{147,2,{'Hub'}},
+{125,2,{'Kit'}},{142,2,{'Badge'}},{143,2,{'Store'}},{144,2,{'Panel'}},{145,2,{'Themes'}},{146,2,{'Configs'}},{147,2,{'Hub'}},{148,2,{'Dock'}},
 {39,2,{'Button'}},{38,2,{'BottomButton'}},{55,2,{'Tab'}},{51,2,{
 'Select'}},{41,2,{'Code'}},{36,2,{'AdvancedDialog'}},{45,2,{'Image'}},{48,2,{'Modal'}},{59,2,{'Window'}},{47,2,{
 'KeySystem'}},{37,2,{'Border'}},{58,2,{'Viewport'}},{57,2,{'Tooltip'}},{52,2,{'Slider'}},{56,2,{'Tag'}},{43,2,{
