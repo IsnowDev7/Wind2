@@ -1,5 +1,5 @@
 local WindUI = loadstring(game:HttpGet(
-    "https://raw.githubusercontent.com/IsnowDev7/Wind2/023edfdba87d334942d89a5a61c0fc844093f9e5/windUI2"
+    "https://raw.githubusercontent.com/IsnowDev7/Wind2/a751a85af8d7cedefb4f9ef4cff8f20817cbe29f/windUI2"
 ))()
 
 -- Themes: Dark, Light, Emerald, Midnight, Ocean, Crimson, Sakura, Amethyst,
@@ -284,7 +284,14 @@ local Components = Window:Tab({
 --   { object, "Name" }             child, attribute or property of an object
 --   function() return 123 end      anything you calculate
 --   leave it out                   and call Cash:Set(500) or Cash:Add(50) yourself
-local Cash = Components:Stat({
+local Cash = -- Warning: red alert, always on top of this tab (Pinned = true)
+Components:Warning({
+    Title = "Do not close this window",
+    Content = "Auto Farm is running. Closing the hub stops it.",
+    Pinned = true,
+})
+
+Components:Stat({
     Title = "Cash (demo)",
     Value = 40000,
     Prefix = "$",
