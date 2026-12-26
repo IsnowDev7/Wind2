@@ -1,5 +1,5 @@
 local WindUI = loadstring(game:HttpGet(
-    "https://raw.githubusercontent.com/IsnowDev7/Wind2/c13272043741fe39b43f991dc52e13f4f14bba8b/windUI2"
+    "https://raw.githubusercontent.com/IsnowDev7/Wind2/25a57a3490b3eb252f5e1e04c76bd116c787b682/windUI2"
 ))()
 
 WindUI.Creator.ThemeModule:SetTheme("Gold")
@@ -54,6 +54,8 @@ local Window = WindUI:Window({
     IsRefraction = true,
 
     SidebarOnlyIcon = false,
+
+    Dock = 2,
 
     Tour = true,
 
