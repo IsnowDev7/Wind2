@@ -1,5 +1,5 @@
 local WindUI = loadstring(game:HttpGet(
-    "https://raw.githubusercontent.com/IsnowDev7/Wind2/55a80c4522cd36338a01b53f743c81b13f49a49e/windUI2"
+    "https://raw.githubusercontent.com/IsnowDev7/Wind2/023edfdba87d334942d89a5a61c0fc844093f9e5/windUI2"
 ))()
 
 -- Themes: Dark, Light, Emerald, Midnight, Ocean, Crimson, Sakura, Amethyst,
@@ -267,6 +267,207 @@ InfoSection:Button({
         })
     end,
 })
+
+-- New components
+local Components = Window:Tab({
+    Title = "Components",
+    Icon = "solar:chart-bold-duotone",
+    IconColor = AccentColor,
+    SelectedIconColor = AccentColor,
+})
+
+-- Stat: green glow when the number grows, red glow when it drops.
+-- Source is where the number comes from:
+--   "leaderstats.Coins"            a path that starts at your player
+--   "Character.Humanoid.Health"    works for properties too
+--   workspace.Something.Value      any IntValue / NumberValue / StringValue object
+--   { object, "Name" }             child, attribute or property of an object
+--   function() return 123 end      anything you calculate
+--   leave it out                   and call Cash:Set(500) or Cash:Add(50) yourself
+local Cash = Components:Stat({
+    Title = "Cash (demo)",
+    Value = 40000,
+    Prefix = "$",
+    -- Compare = "Trend",      -- "Trend": since it last turned, "Last": since the last change, "Start": since opened
+    -- ShowChange = "Percent", -- "Percent", "Amount" or "Both"
+    -- Compact = true,         -- 1.24M instead of 1,240,000
+})
+
+-- Two stats side by side
+local StatRow = Components:Group({
+    Box = true,
+    BoxBorder = true,
+    Direction = "Horizontal",
+})
+
+StatRow:Stat({
+    Title = "Health",
+    Icon = "solar:heart-bold",
+    Source = "Character.Humanoid.Health",
+    Decimals = 0,
+})
+
+StatRow:Stat({
+    Title = "Ping",
+    Icon = "solar:chart-bold-duotone",
+    Suffix = " ms",
+    LowerIsBetter = true, -- going up is red, going down is green
+    Interval = 1,
+    Source = function()
+        return math.round(game:GetService("Players").LocalPlayer:GetNetworkPing() * 1000)
+    end,
+})
+
+-- Banner: a status line inside the page
+local Status = Components:Banner({
+    Type = "Info", -- Info, Success, Warning, Error, Loading
+    Title = "Ready",
+    Content = "Use the stepper and the buttons below to change the cash.",
+})
+
+local Controls = Components:Group({
+    Box = true,
+    BoxBorder = true,
+})
+
+local Amount = Controls:Stepper({
+    Title = "Amount",
+    Content = "Hold a button to keep going.",
+    Value = 5000,
+    Min = 500,
+    Max = 50000,
+    Step = 500,
+    Flag = "DemoAmount",
+})
+
+Controls:Button({
+    Title = "Gain",
+    Icon = "lucide:arrow-up",
+
+    OnClick = function()
+        Cash:Add(Amount.Value)
+    end,
+})
+
+Controls:Button({
+    Title = "Lose",
+    Icon = "lucide:arrow-down",
+
+    OnClick = function()
+        Cash:Add(-Amount.Value)
+    end,
+})
+
+Controls:HoldButton({
+    Title = "Reset cash",
+    Content = "Hold until the ring is full.",
+    ButtonTitle = "Hold",
+    Duration = 1.2,
+
+    OnClick = function()
+        Cash:Set(40000)
+        Cash:Reset()
+        Status:Set("Success", "Cash reset", "Back to $40,000.")
+    end,
+})
+
+local Choices = Components:Group({
+    Box = true,
+    BoxBorder = true,
+})
+
+Choices:Segmented({
+    Title = "Farm Mode",
+    Options = { "Safe", "Normal", "Fast" },
+    Value = "Normal",
+    Flag = "FarmMode",
+
+    OnChange = function(value)
+        print("Mode:", value)
+    end,
+})
+
+Choices:RangeSlider({
+    Title = "Enemy Level",
+    Min = 1,
+    Max = 100,
+    Value = { 10, 60 },
+    Flag = "EnemyLevel",
+
+    OnChange = function(low, high)
+        print("Level:", low, high)
+    end,
+})
+
+Choices:Radio({
+    Title = "Target",
+    Options = {
+        { Title = "Nearest", Content = "Closest enemy first" },
+        { Title = "Lowest HP", Content = "Finish weak enemies first" },
+        { Title = "Boss only" },
+    },
+    Value = "Nearest",
+    Flag = "TargetMode",
+
+    OnChange = function(value)
+        print("Target:", value)
+    end,
+})
+
+Choices:Chips({
+    Title = "Collect",
+    Options = { "Coins", "Gems", "Chests", "Fruits", "Weapons", "Keys" },
+    Value = { "Coins", "Gems" },
+    -- Max = 3, -- at most 3 at the same time
+    Flag = "Collect",
+
+    OnChange = function(list)
+        print("Collect:", table.concat(list, ", "))
+    end,
+})
+
+local Tools = Components:Group({
+    Box = true,
+    BoxBorder = true,
+})
+
+local Cooldown
+Cooldown = Tools:Ring({
+    Title = "Skill Cooldown",
+    Content = "Round progress or countdown.",
+    Value = 75,
+})
+
+Tools:Button({
+    Title = "Start Cooldown",
+
+    OnClick = function()
+        Status:Set("Loading", "Cooldown running", "10 seconds.")
+        Cooldown:Countdown(10, function()
+            Status:Set("Success", "Skill ready", "")
+        end)
+    end,
+})
+
+local Log
+
+Tools:HoldMenu({
+    Title = "Player Menu",
+    Content = "Hold here, or tap the dots.",
+    Options = {
+        { Title = "Write to log", Icon = "solar:info-circle-bold", OnClick = function() Log:Log("Hello from the menu") end },
+        { Title = "Log a warning", Icon = "solar:danger-triangle-bold", OnClick = function() Log:Warn("This is a warning") end },
+        { Title = "Log an error", Icon = "solar:close-circle-bold", Color = "Red", OnClick = function() Log:Error("This is an error") end },
+    },
+})
+
+Log = Components:Console({
+    Title = "Console",
+    Height = 150,
+})
+
+Log:Log("Hub loaded")
+Log:Success("All components are ready")
 
 -- Locked feature: covered until the right key is entered
 local Premium = Window:Tab({
