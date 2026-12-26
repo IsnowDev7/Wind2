@@ -577,7 +577,7 @@ function g.Glass(h,i)
 not i.Light and f:New('UIShadow',{BlurRadius=UDim.new(0,i.Blur or 12),ShowBehindParent=false,Color=Color3.fromHex'#000000',Transparency=0.4})or nil,
 	})
 	for _,Layer in next,
-i.Light and{{1.4,0.3}}or{{1.4,0.28},{5,0.05}}
+i.Light and{{1.4,0.18}}or{{1.4,0.22},{5,0.04}}
 do
 		f:DynamicShape(i.Radius,'SquircleStroke_Inner_'..Layer[1],{Name='Glow',Size=UDim2.new(1,0,1,0),ImageColor3=Color3.fromHex'#ffffff',ImageTransparency=1-math.min(Layer[2]*Power,1),Parent=j},{
 			f:New('UIGradient',{Rotation=90,Transparency=NumberSequence.new{NumberSequenceKeypoint.new(0,0),NumberSequenceKeypoint.new(0.5,0.5),NumberSequenceKeypoint.new(1,0.15)}}),
@@ -1567,7 +1567,7 @@ local o=n.OnClick
 		if al.Answered then al:Hide()end
 	end
 	local Made=ah:New(n)
-	ac(ab.Parent.Border):Glass{Radius=Made.Radius,Name='GlassRim',Strength=1.2,Light=true,ZIndex=5,Parent=Made.HolderFrame}
+	ac(ab.Parent.Border):Glass{Radius=Made.Radius,Name='GlassRim',Strength=0.8,Light=true,ZIndex=5,Parent=Made.HolderFrame}
 end end
  l() do
 	local Box=j.Content.VStack
@@ -2239,7 +2239,7 @@ AnchorPoint=Vector2.new(0.5,0.5),Position=UDim2.new(0.5,0,0.5,0),Name='Indicator
 'IndicatorHidden'}})})end local function GlassEdge(Props)return ac(ab.Parent.Border):Glass(Props)end
 local C,D=af:DynamicShape(k.Radius,'Squircle',{Size=UDim2.fromOffset(k.Size.X,k.Size.Y),
 ThemeTag={ImageColor3='Background'},Parent=v,Name='Background',Active=true},{
-GlassEdge{Radius=k.Radius,Name='GlassRim',Strength=1.5,ZIndex=2000000000},
+GlassEdge{Radius=k.Radius,Name='GlassRim',Strength=1.0,ZIndex=2000000000},
 af:New('Frame',{Size=UDim2.new(1,0,1,0),
 ZIndex=999,BackgroundTransparency=1,Name='Content'},{af:New('UIListLayout',{FillDirection='Horizontal',Padding=UDim.new(
 0,-k.Padding),VerticalAlignment='Center',HorizontalAlignment='Center'}),af:New('Frame',{Name='Sidebar',Size=UDim2.new(0,
@@ -2296,7 +2296,7 @@ local PPanel=af:DynamicShape(k.Radius-k.Padding,'Squircle',{Size=UDim2.new(1,-k.
 	af:DynamicShape(k.Radius-k.Padding,'SquircleSubtract',{Size=UDim2.new(1,0,1,0),ThemeTag={ImageColor3='Background'},ZIndex=999999999}),
 })
 local PBody=af:DynamicShape(k.Radius,'Squircle',{Name='Background',Size=UDim2.new(1,0,1,0),ThemeTag={ImageColor3='Background'},Active=true},{
-	GlassEdge{Radius=k.Radius,Name='GlassRim',Strength=1.5,ZIndex=2000000000},
+	GlassEdge{Radius=k.Radius,Name='GlassRim',Strength=1.0,ZIndex=2000000000},
 	af:New('Frame',{Name='PanelHolder',Size=UDim2.new(1,0,1,0),BackgroundTransparency=1},{
 		PPanel,
 		GlassEdge{Radius=k.Radius-k.Padding,Name='GlassRim',Size=UDim2.new(1,-k.Padding*2,1,-k.Padding*2),Position=UDim2.new(0.5,0,0.5,0),AnchorPoint=Vector2.new(0.5,0.5),ZIndex=1000},
@@ -22775,7 +22775,7 @@ function K.Fit(Box,Content,Extra,Least)
 	Fit()
 end
 function K.Edge(Parent,Radius,ZIndex)
-	return C:DynamicShape(Radius,'SquircleStroke_Inner_2',{Name='Edge',Size=UDim2.new(1,0,1,0),ImageColor3=Color3.new(1,1,1),ImageTransparency=0,ZIndex=ZIndex,Parent=Parent},{
+	return C:DynamicShape(Radius,'SquircleStroke_Inner_2',{Name='Edge',Size=UDim2.new(1,0,1,0),ImageColor3=Color3.new(1,1,1),ImageTransparency=0.2,ZIndex=ZIndex,Parent=Parent},{
 		New('UIGradient',{Rotation=60,Transparency=NumberSequence.new{NumberSequenceKeypoint.new(0,0),NumberSequenceKeypoint.new(0.5,0.5),NumberSequenceKeypoint.new(1,0.1)}}),
 	})
 end
