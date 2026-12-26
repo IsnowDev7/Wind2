@@ -1,5 +1,5 @@
 local WindUI = loadstring(game:HttpGet(
-    "https://raw.githubusercontent.com/IsnowDev7/Wind2/07980d194a2a34f2ac7510f6ac238dc73197dd9f/windUI2"
+    "https://raw.githubusercontent.com/IsnowDev7/Wind2/a2ebec05c9e20b49447cbaa643fc3b4d6d4c4bb7/windUI2"
 ))()
 
 local AccentColor = "Yellow"
