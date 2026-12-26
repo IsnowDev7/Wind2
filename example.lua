@@ -1,5 +1,5 @@
 local WindUI = loadstring(game:HttpGet(
-    "https://raw.githubusercontent.com/IsnowDev7/Wind2/a751a85af8d7cedefb4f9ef4cff8f20817cbe29f/windUI2"
+    "https://raw.githubusercontent.com/IsnowDev7/Wind2/1ccf29c1051e4f7df7ace93f2584be5bee92e31e/windUI2"
 ))()
 
 -- Themes: Dark, Light, Emerald, Midnight, Ocean, Crimson, Sakura, Amethyst,
@@ -61,6 +61,12 @@ local Window = WindUI:Window({
     -- true: narrow sidebar with icons only, your picture replaces the title
     SidebarOnlyIcon = false,
 
+    -- Shows every tab once, the first time the hub is opened
+    Tour = true,
+
+    -- Search = false, -- hides the search bar
+    -- Tools = false, -- hides the "..." menu (Favorites, Presets, Keybinds, Theme editor, Tour)
+
     Config = {
         Path = "IsnowHub",
         AutoSave = true,
@@ -88,6 +94,7 @@ Window:SetProfile({
 
 local Main = Window:Tab({
     Title = "Main",
+    Description = "Auto farm and player features.", -- text in the tour
     Icon = "solar:home-2-bold",
     IconColor = AccentColor,
     SelectedIconColor = AccentColor,
@@ -95,6 +102,7 @@ local Main = Window:Tab({
 
 local Settings = Window:Tab({
     Title = "Settings",
+    Description = "Change how the hub works.", -- text in the tour
     Icon = "solar:settings-bold",
     IconColor = AccentColor,
     SelectedIconColor = AccentColor,
@@ -102,6 +110,7 @@ local Settings = Window:Tab({
 
 local Info = Window:Tab({
     Title = "Info",
+    Description = "Credits and links.", -- text in the tour
     Icon = "solar:info-circle-bold",
     IconColor = AccentColor,
     SelectedIconColor = AccentColor,
@@ -476,12 +485,177 @@ Log = Components:Console({
 Log:Log("Hub loaded")
 Log:Success("All components are ready")
 
+-- Graphs, steps and table
+local Data = Window:Tab({
+    Title = "Data",
+    Description = "Graphs, task steps and a player table.",
+    Icon = "solar:chart-bold-duotone",
+    IconColor = AccentColor,
+    SelectedIconColor = AccentColor,
+    Badge = "New", -- change later: Data:Badge(3), Data:Badge(nil)
+})
+
+-- Live graph: reads Source every Interval seconds
+Data:Graph({
+    Type = "Line",
+    Title = "FPS",
+    Content = "Live. Touch the graph to read a value.",
+    Suffix = " fps",
+    FromZero = true,
+    MaxPoints = 30,
+    Interval = 1,
+
+    Source = function()
+        return math.floor(1 / task.wait())
+    end,
+})
+
+local Kills = Data:Graph({
+    Type = "Bar",
+    Title = "Kills this week",
+    Labels = { "Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun" },
+    Data = { 12, 25, 18, 30, 22, 41, 36 },
+})
+
+Data:Button({
+    Title = "New random week",
+
+    OnClick = function()
+        local week = {}
+        for day = 1, 7 do
+            week[day] = math.random(5, 50)
+        end
+        Kills:Set(week)
+    end,
+})
+
+-- Two lines in one graph
+Data:Graph({
+    Type = "Line",
+    Title = "Coins per hour",
+    Labels = { "1h", "2h", "3h", "4h", "5h" },
+    Series = {
+        { Title = "Earned", Data = { 1200, 1900, 1700, 2600, 3100 } },
+        { Title = "Spent", Data = { 400, 900, 1500, 1100, 1300 } },
+    },
+})
+
+Data:Graph({
+    Type = "Pie",
+    Title = "Loot",
+    TotalText = "Items",
+    Data = {
+        { Title = "Common", Value = 120 },
+        { Title = "Rare", Value = 54 },
+        { Title = "Epic", Value = 21 },
+        { Title = "Legendary", Value = 5 },
+    },
+})
+
+local Teleport = Data:Steps({
+    Title = "Teleport",
+    Content = "Shows how far a task is.",
+    Steps = { "Loading", "Teleporting", "Done" },
+})
+
+local TeleportButtons = Data:Group({
+    Box = true,
+    BoxBorder = true,
+})
+
+TeleportButtons:Button({
+    Title = "Run task",
+
+    OnClick = function()
+        Teleport:Set(1)
+        task.wait(1.5)
+        Teleport:Next()
+        task.wait(1.5)
+        Teleport:Finish()
+    end,
+})
+
+TeleportButtons:Button({
+    Title = "Run task that fails",
+
+    OnClick = function()
+        Teleport:Set(1)
+        task.wait(1.5)
+        Teleport:Next()
+        task.wait(1)
+        Teleport:Fail()
+    end,
+})
+
+local Players = Data:Table({
+    Title = "Players",
+    Content = "Tap a column name to sort.",
+    Height = 170,
+    Columns = {
+        { Title = "Name", Width = 1.6 },
+        { Title = "Level", Align = "Right" },
+        { Title = "Coins", Align = "Right" },
+    },
+    Rows = {
+        { "Ana", 42, 15300 },
+        { "Ben", 17, 2100 },
+        { "Cleo", 88, 90450 },
+        { "Dan", 5, 320 },
+    },
+    SortBy = "Level",
+    Descending = true,
+
+    OnRowClick = function(row)
+        print("Player:", row[1])
+    end,
+})
+
+Data:Button({
+    Title = "Add player",
+
+    OnClick = function()
+        Players:Add({ "Guest" .. math.random(100, 999), math.random(1, 99), math.random(100, 99999) })
+    end,
+})
+
+-- At most 4 notifications show at once, the rest wait their turn
+Data:Button({
+    Title = "Send 7 notifications",
+    Badge = "Queue",
+
+    OnClick = function()
+        for number = 1, 7 do
+            WindUI:Notification({
+                Title = "Notification " .. number,
+                Content = "Shown in order.",
+                Icon = "solar:bell-bold",
+                IconColor = AccentColor,
+                Duration = 3,
+            })
+        end
+    end,
+})
+
+-- Window tools, also in the "..." menu
+local Manage = Settings:Group({
+    Box = true,
+    BoxBorder = true,
+})
+
+Manage:Button({ Title = "Favorites", Content = "Pin features to the top of their tab.", OnClick = function() Window:EditFavorites(true) end })
+Manage:Button({ Title = "Presets", Content = "Save, load and share your settings.", OnClick = function() Window:OpenPresets() end })
+Manage:Button({ Title = "Keybinds", Content = "See and change every key.", OnClick = function() Window:OpenKeybinds() end })
+Manage:Button({ Title = "Theme editor", Content = "Build your own theme.", OnClick = function() Window:EditTheme() end })
+Manage:Button({ Title = "Show tour", Content = "See the tabs again.", OnClick = function() Window:Tour() end })
+
 -- Locked feature: covered until the right key is entered
 local Premium = Window:Tab({
     Title = "Premium",
+    Description = "Extra features. Needs a premium key.", -- text in the tour
     Icon = "solar:star-bold",
     IconColor = AccentColor,
     SelectedIconColor = AccentColor,
+    Badge = "Pro",
 })
 
 local PremiumSection = Premium:Group({
