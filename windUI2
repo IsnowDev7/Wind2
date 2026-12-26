@@ -321,7 +321,16 @@ Selected or(j.IsMulti and{}or''))i.OnChange2=function(n)if k then j.Value=k.Valu
 )end i.HoldFrame=l.HolderFrame i.OnOpen=function()l.HolderFrame.Visible=false end i.OnFullClose=function()l.HolderFrame.
 Visible=true end k=d(c.Parent.Parent.ui.Dropdown):New(i)function j.Set(n,...)return k:Set(...)end function j.Select(n,
 ...)return k:Select(...)end function j.Refresh(n,...)return k:Refresh(...)end end return j end return f end)()end,[21]=
-function()local b,c,d=a(21)local e return(function(...)local f={}function f.New(g,h)local i={Elements={},Radius=h.Window.ElementRadius,Direction=h.Direction or'Vertical',Holder=nil,Box=h.Box==true,BoxBorder=h.BoxBorder==true}local j=h.Creator:DynamicShape(i.Radius,'Squircle',{Size=UDim2.new(1,0,0,0),Parent=h.Parent,BackgroundTransparency=1,AutomaticSize='Y',Name='Group',ImageTransparency=1,ThemeTag={ImageColor3='Element'}},{h.Creator:New('UIListLayout',{FillDirection=i.Direction or'Vertical',Padding=UDim.new(0,0),HorizontalAlignment='Center',VerticalAlignment='Center'})})j:SetAttribute('WindUIBoxGroup',i.Box or i.BoxBorder)local body=j if i.BoxBorder then local layout=j:FindFirstChildOfClass'UIListLayout'body=h.Creator:New('Frame',{Name='Content',Size=UDim2.new(1,0,0,0),AutomaticSize='Y',BackgroundTransparency=1,Parent=j})layout.Parent=body  d(c.Parent.Parent.ui.Border):Glass{Radius=i.Radius,Name='BoxBorder',ZIndex=999999,Parent=j}end i.Holder=j local function k()for l,m in next,i.Elements do
+function()local b,c,d=a(21)local e return(function(...)local f={}function f.New(g,h)local i={Elements={},Radius=h.Window.ElementRadius,Direction=h.Direction or'Vertical',Holder=nil,Box=h.Box==true,BoxBorder=h.BoxBorder==true}local j=h.Creator:DynamicShape(i.Radius,'Squircle',{Size=UDim2.new(1,0,0,0),Parent=h.Parent,BackgroundTransparency=1,AutomaticSize='Y',Name='Group',ImageTransparency=1,ThemeTag={ImageColor3='Element'}},{h.Creator:New('UIListLayout',{FillDirection=i.Direction or'Vertical',Padding=UDim.new(0,0),HorizontalAlignment='Center',VerticalAlignment='Center'})})j:SetAttribute('WindUIBoxGroup',i.Box or i.BoxBorder)local body=j if i.BoxBorder then local layout=j:FindFirstChildOfClass'UIListLayout'body=h.Creator:New('Frame',{Name='Content',Size=UDim2.new(1,0,0,0),AutomaticSize='Y',BackgroundTransparency=1,Parent=j})layout.Parent=body  d(c.Parent.Parent.ui.Border):Glass{Radius=i.Radius,Name='BoxBorder',ZIndex=999999,Parent=j}
+j.AutomaticSize='None'
+local function Fit()
+	local Height=math.ceil(body.AbsoluteSize.Y/h.Creator.UIScale)
+	if j.Size.Y.Offset~=Height or j.Size.Y.Scale~=0 then j.Size=UDim2.new(j.Size.X.Scale,j.Size.X.Offset,0,Height)end
+end
+h.Creator:AddSignal(body:GetPropertyChangedSignal'AbsoluteSize',Fit)
+h.Creator:AddSignal(j:GetPropertyChangedSignal'Size',Fit)
+Fit()
+end i.Holder=j local function k()for l,m in next,i.Elements do
 local n=l==1 and(i.Direction=='Horizontal'and'Squircle-TL-BL'or'Squircle-TL-TR')or l==#i.Elements and(i.Direction==
 'Horizontal'and'Squircle-TR-BR'or'Squircle-BL-BR')or'Square'if m.SetShape then m:SetShape(n)end end end local function l
 ()for m,n in next,i.Elements do n.Holder.Size=UDim2.new(1/#i.Elements,0,0,0)n.Frame.Size=UDim2.new(1,0,0,0)end end for m
@@ -1391,7 +1400,13 @@ al,OnClick=function()al:Hide()end}l.HolderFrame.Position=UDim2.new(0,4,0,4)l.Hol
 AbsoluteSize.Y)end)local function l()if next(al.Actions)==nil then return end for m,n in next,j.Content.VStack.Buttons:
 GetChildren()do if not table.find({'UIListLayout','UIPadding'},n.ClassName)then n:Destroy()end end for m,n in next,al.
 Actions do n.Parent=j.Content.VStack.Buttons n.FullWidth=true n.Window=al n.AccentColor=n.AccentColor or'StretchButton'
-local o=n.OnClick n.OnClick=function()return o and o(al)or nil end ah:New(n)end end l() ac(ab.Parent.Border):Glass{Radius=al.Radius,Name='GlassRim',ZIndex=9998,Parent=j.Content}
+local o=n.OnClick n.OnClick=function()return o and o(al)or nil end ah:New(n)end end l() do
+	local Box=j.Content.VStack
+	local Rim=ac(ab.Parent.Border):Glass{Radius=al.Radius,Name='GlassRim',ZIndex=9998,Parent=j.Content}
+	local function Fit()Rim.Size=UDim2.new(1,0,0,math.floor(Box.AbsoluteSize.Y/ae.UIScale))end
+	ae:AddSignal(Box:GetPropertyChangedSignal'AbsoluteSize',Fit)
+	Fit()
+end
 function al.Show(m)if b then ae.
 TweenModule:Tween(j,0.55,{Position=UDim2.new(0,0,0,0)},Enum.EasingStyle.Quint,Enum.EasingDirection.Out):Play()ae.
 TweenModule:Tween(k,0.62,{Size=UDim2.new(1,0,0,j.AbsoluteSize.Y)},Enum.EasingStyle.Quint,Enum.EasingDirection.Out):Play(
@@ -2007,7 +2022,7 @@ GlobalScale),0,math.round(7*af.GlobalScale)),BackgroundTransparency=1,Active=tru
 'Indicator',Image='rbxassetid://127698418912943',Size=UDim2.new(0,27*af.GlobalScale,0,27*af.GlobalScale),AnchorPoint=
 Vector2.new(1,1),Position=UDim2.new(1,0,1,0),ThemeTag={ImageColor3='Indicator'}})})})
 do
-local PWidth,PHeight,PGap,PEdge=240,330,26,8
+local PWidth,PHeight,PGap,PEdge=196,120,26,8
 local PShown,PToken,PShift,PHome=false,0,nil,nil
 local PHandle=af:New('Frame',{Name='ProfileHandle',Size=UDim2.new(0,18,0,18),AnchorPoint=Vector2.new(0,1),Position=UDim2.new(0,-math.round(7*af.GlobalScale),0,math.round(7*af.GlobalScale)),BackgroundTransparency=1,Parent=E},{
 	af:New('ImageLabel',{Name='Indicator',Image='rbxassetid://127698418912943',Size=UDim2.new(0,27*af.GlobalScale,0,27*af.GlobalScale),AnchorPoint=Vector2.new(0,1),Position=UDim2.new(0,0,1,0),Rotation=90,BackgroundTransparency=1,ThemeTag={ImageColor3='IndicatorHidden'}}),
@@ -2033,7 +2048,18 @@ local PCanvas=af:New('CanvasGroup',{Name='Transparency',Size=UDim2.new(1,0,1,0),
 local PRoot=af:New('Frame',{Name='Profile',Size=UDim2.fromOffset(PWidth,PHeight),BackgroundTransparency=1,Visible=false,ZIndex=900,Parent=s},{PShadow,PStatic,PCanvas})
 local Profile=ah:Init():New{Title='Profile',Selected=true,Window=k,Library=j,ContentParent=PPanel,Parent=af:New('Frame',{Name='ProfileTab',Visible=false,BackgroundTransparency=1,Parent=PRoot})}
 k.Profile=Profile
-
+do
+	local Page=Profile.ContentFrame
+	Page.Topbar.Size=UDim2.new(1,0,0,30)
+	Page.Topbar.Background.Title.TextSize=16
+	Page.Content.UIPadding.PaddingTop=UDim.new(0,32)
+	Page.Content.UIListLayout.Padding=UDim.new(0,k.Padding)
+end
+local function PCompact(Element)
+	Element.TitleFrame.TextSize=14
+	if Element.ContentFrame then Element.ContentFrame.TextSize=12 end
+	return Element
+end
 local function PPlace()
 	local Scale=af.UIScale
 	local Origin,View=j.ScreenGui.AbsolutePosition,j.ScreenGui.AbsoluteSize
@@ -2072,7 +2098,7 @@ function k.SetProfile(am,Data)
 		if PDescription then
 			PDescription:SetContent(Data.Description)
 		else
-			PDescription=Profile:Group{Box=true,BoxBorder=true}:Paragraph{Title=Data.Title or'Description',Content=Data.Description}
+			PDescription=PCompact(Profile:Group{Box=true,BoxBorder=true}:Paragraph{Title=Data.Title or'Description',Content=Data.Description})
 		end
 	end
 	local Key=Data.Key
@@ -2082,7 +2108,7 @@ function k.SetProfile(am,Data)
 			if Key.Content then PKey:SetContent(Key.Content)end
 			if Key.Value then PKey:Set(Key.Value)end
 		else
-			PKey=Profile:Group{Box=true,BoxBorder=true}:Progress{Title=Key.Title or'Key',Content=Key.Content or' ',Value=Key.Value or 0,Min=Key.Min or 0,Max=Key.Max or 100,Width=UDim.new(0,80),IsLabel=false,AccentColor=k.AccentColor}
+			PKey=PCompact(Profile:Group{Box=true,BoxBorder=true}:Progress{Title=Key.Title or'Key',Content=Key.Content or' ',Value=Key.Value or 0,Min=Key.Min or 0,Max=Key.Max or 100,Width=UDim.new(0,64),Thickness=4,IsLabel=false,AccentColor=k.AccentColor})
 		end
 	end
 	return am
