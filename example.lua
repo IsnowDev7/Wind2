@@ -1,5 +1,5 @@
 local WindUI = loadstring(game:HttpGet(
-    "https://raw.githubusercontent.com/IsnowDev7/Wind2/2076cc4651faa346aebbe5864e6e4c018d9eb12f/windUI2"
+    "https://raw.githubusercontent.com/IsnowDev7/Wind2/7f86e6dc9a62fb0666517dfbd0677949c10cb4a6/windUI2"
 ))()
 
 -- Themes: Dark, Light, Emerald, Midnight, Ocean, Crimson, Sakura, Amethyst,
