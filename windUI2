@@ -295,7 +295,9 @@ ui.Button):New(k)end end return i end return f end)()end,[16]=function()local b,
 local f={}function f.New(g,h)local i=d(c.Parent).Element:New(h)if i and i.Frame then i.Frame.Right.Visible=true h.
 ScrollFrame=h.ScrollFrame or h.Parent h.Parent=i.Frame.Right h.Parent.UIPadding.PaddingRight=UDim.new(0,8)h.Parent.
 UIPadding.PaddingLeft=UDim.new(0,8)local j=h.OnCheckbox h.OnCheckbox=function(...)i.Value=...if j then j(...)end end
-local k=d(c.Parent.Parent.ui.Checkbox):New(h)i.EnabledAccentColor=k.EnabledAccentColor i.EnabledIconColor=k.
+
+local Toggled=h.OnToggle h.OnToggle=function(On)h.OnCheckbox(On)if Toggled then Toggled(On)end if h.Flag and h.Config then h.Config:SaveChanges(i)end end local k=d(c.Parent.Parent.ui.Checkbox):New(h)i.EnabledAccentColor
+=k.EnabledAccentColor i.EnabledIconColor=k.
 EnabledIconColor i.DisabledAccentColor=k.DisabledAccentColor i.DisabledIconColor=k.DisabledIconColor i.Value=k.Value
 function i.Set(l,...)k:Set(...)i.Value=...return l end end return i end return f end)()end,[17]=function()local b,c,d=a(
 17)local e return(function(...)local f={}function f.New(g,h)local i=d(c.Parent.Parent.ui.Code):New(h)return i end return
@@ -354,10 +356,13 @@ end
 h.Creator:AddSignal(body:GetPropertyChangedSignal'AbsoluteSize',Fit)
 h.Creator:AddSignal(j:GetPropertyChangedSignal'Size',Fit)
 Fit()
-end i.Holder=j local function k()for l,m in next,i.Elements do
-local n=l==1 and(i.Direction=='Horizontal'and'Squircle-TL-BL'or'Squircle-TL-TR')or l==#i.Elements and(i.Direction==
-'Horizontal'and'Squircle-TR-BR'or'Squircle-BL-BR')or'Square'if m.SetShape then m:SetShape(n)end end end local function l
-()for m,n in next,i.Elements do n.Holder.Size=UDim2.new(1/#i.Elements,0,0,0)n.Frame.Size=UDim2.new(1,0,0,0)end end for m
+end i.Holder=j local function k()
+local Left={}for _,m in next,i.Elements do if not m.IsPinned then table.insert(Left,m)end end for l,m in next,Left do local n=l==1 and
+(i.Direction=='Horizontal'and'Squircle-TL-BL'or'Squircle-TL-TR')
+or l==#Left and(i.Direction=='Horizontal'and'Squircle-TR-BR'
+or'Squircle-BL-BR')or'Square'if m.SetShape then m:SetShape(n)end end end 
+i.Refit=k local function l()for m,n in next,i.Elements do
+ n.Holder.Size=UDim2.new(1/#i.Elements,0,0,0)n.Frame.Size=UDim2.new(1,0,0,0)end end for m
 ,n in next,c.Parent:GetChildren()do i[n.Name]=function(o,p)p=p or{}p.Parent=body p.Window=h.Window p.Library=h.Library p.
 Creator=h.Creator p.ScrollFrame=h.ScrollFrame or h.Parent p.ListPadding=h.ListPadding p.BackgroundColor=h.
 BackgroundColor or'Transparent'if#i.Elements>=1 then local q=h.Creator:DynamicShape(h.Window.Radius,'Squircle',{Size=i.
@@ -479,7 +484,7 @@ EasingStyle.Quint,Enum.EasingDirection.Out):Play()return q end if k.Opened then 
 next,c.Parent.Parent.elements:GetChildren()do k[r.Name]=function(s,t)t=t or{}t.Parent=n t.Window=j.Window t.Library=j.
 Library t.Creator=j.Creator t.ScrollFrame=j.ScrollFrame or j.Parent t.ListPadding=n.UIListLayout.Padding.Offset local u=
 d(r)
-t.Config=t.Config or j.Window.Config local v=d(c.Parent.Parent.Parent.ui.Badge):Attach(u:New(t),t)if t.Flag then j.Window.AllElementsWithFlag[t.Flag]=v end table.insert(j.Window.AllElements,v)k.Elements
+t.Config=t.Config or j.Window.Config local v=d(c.Parent.Badge):Attach(u:New(t),t)if t.Flag then j.Window.AllElementsWithFlag[t.Flag]=v end table.insert(j.Window.AllElements,v)k.Elements
 [#k.Elements+1]=v return v end
 end return k end return h end)()end,[36]=function()local b,c,d=a(36)local e return(function(...)local f,g,h,i,j=d(c.
 Parent.Parent.Parent.types),d(c.Parent.Parent.Parent.modules.creator),d(c.Parent.Modal),d(c.Parent.Button),d(c.Parent.
@@ -1817,24 +1822,45 @@ function aj.SelectTab(ak,al)
 			Icon.Parent=Slot
 			Pop=ae:New('UIScale',{Name='Pop',Parent=Icon})
 		end
-		Pop.Scale=0.6
-		Icon.Rotation=-20
+		Pop.Scale=0.75
+		Icon.Rotation=-12
 		ae.TweenModule:Tween(Pop,0.45,{Scale=1},Enum.EasingStyle.Back,Enum.EasingDirection.Out)
 		ae.TweenModule:Tween(Icon,0.5,{Rotation=0},Enum.EasingStyle.Back,Enum.EasingDirection.Out)
+	end
+	local Page=Icon~=false and Icon~=nil or ak.CurrentTab~=al
+	Page=Page and ak.CurrentTab~=nil and ak.Tabs[al]and ak.Tabs[al].ContentFrame
+	if Page then
+		-- New page: rises a little and fades in. The page is moved inside its own frame, so nothing sticks out of the panel.
+		local Scroll,Bar=Page:FindFirstChild'Content',Page:FindFirstChild'Topbar'
+		local Style,Out=Enum.EasingStyle.Quint,Enum.EasingDirection.Out
+		Scroll.Position,Scroll.Size=UDim2.fromOffset(0,28),UDim2.new(1,0,1,-28)
+		ae.TweenModule:Tween(Scroll,0.45,{Position=UDim2.fromOffset(0,0),Size=UDim2.new(1,0,1,0)},Style,Out)
+		if Bar then
+			Bar.Background.Position=UDim2.fromOffset(16,0)
+			ae.TweenModule:Tween(Bar.Background,0.45,{Position=UDim2.fromOffset(0,0)},Style,Out)
+		end
+		local Cover=Page.Parent:FindFirstChild'PageFade'or ae:New('Frame',{Name='PageFade',Size=UDim2.new(1,0,1,0),BorderSizePixel=0,ZIndex=100000,Parent=Page.Parent})
+		Cover.BackgroundColor3=ac(ab.Parent.Kit).ColorOf'Panel'
+		Cover.BackgroundTransparency=0
+		Cover.Visible=true
+		ae.TweenModule:Tween(Cover,0.3,{BackgroundTransparency=1},Enum.EasingStyle.Sine,Out)
+		ak.Fades=(ak.Fades or 0)+1
+		local This=ak.Fades
+		task.delay(0.35,function()if ak.Fades==This then Cover.Visible=false end end)
 	end
 	ak.CurrentTab=al 
  for b,c in next,ak.OnSelectFuncs do
 c(al==b)end for b,c in next,ak.Tabs do if b~=al then c.Selected=false c.ContentFrame.Visible=false local d,e=ae.
 ThemeModule:SetThemeTag(c.TabFrame,'ImageColor3',c.AccentColor),ae.ThemeModule:SetThemeTag(c.TitleFrame,'TextColor3',c.
-TitleColor)ae.TweenModule:Tween(c.TabFrame,0.11,{ImageColor3=d.Color,ImageTransparency=d.Transparency}):Play()ae.
-TweenModule:Tween(c.TitleFrame,0.11,{TextColor3=e.Color,TextTransparency=e.Transparency}):Play()if c.IconFrame then
-local f=ae.ThemeModule:SetThemeTag(c.IconFrame,'ImageColor3',c.IconColor)ae.TweenModule:Tween(c.IconFrame,0.11,{
+TitleColor)ae.TweenModule:Tween(c.TabFrame,0.28,{ImageColor3=d.Color,ImageTransparency=d.Transparency}):Play()ae.
+TweenModule:Tween(c.TitleFrame,0.28,{TextColor3=e.Color,TextTransparency=e.Transparency}):Play()if c.IconFrame then
+local f=ae.ThemeModule:SetThemeTag(c.IconFrame,'ImageColor3',c.IconColor)ae.TweenModule:Tween(c.IconFrame,0.28,{
 ImageColor3=f.Color,ImageTransparency=f.Transparency}):Play()end else c.Selected=true c.ContentFrame.Visible=true local
 d,e=ae.ThemeModule:SetThemeTag(c.TabFrame,'ImageColor3',c.SelectedAccentColor),ae.ThemeModule:SetThemeTag(c.TitleFrame,
-'TextColor3',c.SelectedTitleColor)ae.TweenModule:Tween(c.TabFrame,0.07,{ImageColor3=d.Color,ImageTransparency=d.
-Transparency}):Play()ae.TweenModule:Tween(c.TitleFrame,0.07,{TextColor3=e.Color,TextTransparency=e.Transparency}):Play()
+'TextColor3',c.SelectedTitleColor)ae.TweenModule:Tween(c.TabFrame,0.22,{ImageColor3=d.Color,ImageTransparency=d.
+Transparency}):Play()ae.TweenModule:Tween(c.TitleFrame,0.22,{TextColor3=e.Color,TextTransparency=e.Transparency}):Play()
 if c.IconFrame then local f=ae.ThemeModule:SetThemeTag(c.IconFrame,'ImageColor3',c.SelectedIconColor)ae.TweenModule:
-Tween(c.IconFrame,0.07,{ImageColor3=f.Color,ImageTransparency=f.Transparency}):Play()end end end end function aj.New(ak,
+Tween(c.IconFrame,0.22,{ImageColor3=f.Color,ImageTransparency=f.Transparency}):Play()end end end end function aj.New(ak,
 al)local b:af.TabType={Index=ae:GenerateGUID(),Title=al.Title or'Tab',Icon=al.Icon,IconSize=al.IconSize or 12*ae.
 GlobalScale,Selected=al.Selected or false,IsTopbar=al.IsTopbar~=false,SelectedAccentColor=al.SelectedAccentColor or'Tab'
 ,SelectedTitleColor=al.SelectedTitleColor or'TabTitle',SelectedIconColor=al.SelectedIconColor or'TabIcon',AccentColor=al
@@ -24399,7 +24425,7 @@ function f.New(g,o)
 		p[Module.Name]=function(_,Props)
 			Props=Props or{}
 			Props.Parent,Props.Window,Props.Library,Props.Creator,Props.ScrollFrame,Props.ListPadding=Scroll,Window,o.Library,C,Scroll,Px(5)
-			return d(Module):New(Props)
+			return d(c.Parent.Badge):Attach(d(Module):New(Props),Props)
 		end
 	end
 	function p.Clear(_)
@@ -24538,6 +24564,19 @@ local function NameOf(Element)
 	if type(Name)~='string'or Name==''or Name=='Title'then return nil end
 	return Name
 end
+-- Thin glass outline with a soft glow in the accent color. Returns it and a function that fades it out.
+local function Outline(Parent,Radius,Tag)
+	local Holder=New('Frame',{Name='Outline',Size=UDim2.new(1,0,1,0),BackgroundTransparency=1,ZIndex=100,Parent=Parent})
+	Border:Glass{Radius=Radius,Name='GlassRim',Strength=0.9,Parent=Holder}
+	local Glow=K.Glow(Holder,Radius,{Fill=0.05})
+	Glow:To(K.ColorOf(Tag),0.7,0.3)
+	local Line=C:DynamicShape(Radius,'SquircleStroke_Inner_1.2',{Name='Line',Size=UDim2.new(1,0,1,0),ImageColor3=K.ColorOf(Tag),ImageTransparency=0.25,ZIndex=2,Parent=Holder})
+	return Holder,function(Time)
+		Holder.GlassRim:Destroy()
+		Glow:To(K.ColorOf(Tag),0,Time)
+		K.Tween(Line,Time,{ImageTransparency=1})
+	end
+end
 function f.Attach(g,k,Props,Library,Card,HeaderHeight)
 	local UIS=C.Services.UserInputService
 	local Tabs={}
@@ -24620,12 +24659,9 @@ function f.Attach(g,k,Props,Library,Card,HeaderHeight)
 			local Y=Scroll.CanvasPosition.Y+Root.AbsolutePosition.Y-Scroll.AbsolutePosition.Y-60*C.UIScale
 			K.Tween(Scroll,0.4,{CanvasPosition=Vector2.new(0,math.max(Y,0))})
 			if Root:FindFirstChildOfClass'UIListLayout'or not Root:IsA'Frame'then return end
-			local Shine=New('Frame',{Name='Shine',Size=UDim2.new(1,0,1,0),BackgroundTransparency=1,ZIndex=100,Parent=Root})
-			local Tint=K.ColorOf(k.AccentColor)
-			for _,L in next,{{2,0.1},{6,0.7},{12,0.85}}do
-				local Edge=C:DynamicShape(k.ElementRadius,'SquircleStroke_Inner_'..L[1],{Size=UDim2.new(1,0,1,0),ImageColor3=Tint,ImageTransparency=L[2],Parent=Shine})
-				task.delay(0.9,function()if Edge.Parent then K.Tween(Edge,0.7,{ImageTransparency=1})end end)
-			end
+			local Shine,Fade=Outline(Root,k.ElementRadius,k.AccentColor)
+			Shine.Name='Shine'
+			task.delay(1,function()if Shine.Parent then Fade(0.6)end end)
 			task.delay(1.7,function()Shine:Destroy()end)
 		end)
 		return k
@@ -24697,7 +24733,7 @@ function f.Attach(g,k,Props,Library,Card,HeaderHeight)
 	end
 
 	------------------------------------------------ Favorites
-	local Pinned,Boxes,Ready,Editing={},{},{},nil
+	local Pinned,Boxes,Ready,FavoritePage={},{},{},nil
 	local function IdOf(Element)
 		if type(Element.Flag)=='string'then return'flag:'..Element.Flag end
 		local Name,Root=NameOf(Element),RootOf(Element)
@@ -24744,7 +24780,11 @@ function f.Attach(g,k,Props,Library,Card,HeaderHeight)
 		end
 		if Line then Line.Visible=false end
 		for _,Group in next,k.AllElements do
-			if type(Group.Elements)=='table'and Group.Holder and(Group.Holder==Parent or Group.Holder==Parent.Parent)then Group.Holder.Visible=Any end
+			if type(Group.Elements)=='table'and Group.Holder and(Group.Holder==Parent or Group.Holder==Parent.Parent)then
+				Group.Holder.Visible=Any
+				-- The first and last element left over get the round corners
+				if Group.Refit then Group.Refit()end
+			end
 		end
 	end
 	local function CanPin(Element)
@@ -24754,47 +24794,57 @@ function f.Attach(g,k,Props,Library,Card,HeaderHeight)
 		return Pinned[Element]~=nil or(Layout~=nil and string.find(tostring(Layout.FillDirection),'Horizontal')==nil and TabOf(Root)~=nil)
 	end
 	local function BoxOf(Tab)
-		if Boxes[Tab]then return Boxes[Tab]end
-		local Holder=New('Frame',{Name='Favorites',Size=UDim2.new(1,0,0,0),AutomaticSize='Y',BackgroundTransparency=1,LayoutOrder=-500,Parent=Scroller(Tab)},{New('UIListLayout',{FillDirection='Vertical',Padding=UDim.new(0,Px(4))})})
-		local Star=K.Icon('solar:star-bold',Px(9),k.AccentColor)
-		Star.Position=UDim2.new(0,Px(10),0.5,0)
-		New('Frame',{Name='Title',Size=UDim2.new(1,0,0,Px(14)),BackgroundTransparency=1,LayoutOrder=0,Parent=Holder},{Star,K.Text{Text='Favorites',TextSize=Px(10),Color='SecondaryForeground',Position=UDim2.fromOffset(Px(18),0),Size=UDim2.new(1,-Px(20),1,0)}})
-		Boxes[Tab]={Holder=Holder,Count=0,Next=1}
+		if not Boxes[Tab]then
+			Boxes[Tab]=New('Frame',{Name='Favorites',Size=UDim2.new(1,0,0,0),AutomaticSize='Y',BackgroundTransparency=1,LayoutOrder=-500,Parent=Scroller(Tab)},{New('UIListLayout',{FillDirection='Vertical',Padding=UDim.new(0,Px(4))})})
+		end
 		return Boxes[Tab]
+	end
+	-- #1 is the favorite that was checked first
+	local function Rank(Tab)
+		local All={}
+		for Element,P in next,Pinned do if P.Tab==Tab then table.insert(All,{P,table.find(Data.Favorites,P.Id)or 1e6})end end
+		table.sort(All,function(A,B)return A[2]<B[2]end)
+		for N,Item in next,All do
+			local P=Item[1]
+			P.Rank=N
+			P.Slot.LayoutOrder=N
+			P.Number.Text='#'..N
+		end
+		if Boxes[Tab]then Boxes[Tab].Visible=#All>0 end
 	end
 	local function Pin(Element)
 		if Pinned[Element]or not CanPin(Element)then return false end
-		local Root=RootOf(Element)
+		local Root,Id=RootOf(Element),IdOf(Element)
 		local Tab,Home=TabOf(Root),Root.Parent
 		Number(Home)
 		Number(Scroller(Tab))
-		local Place=BoxOf(Tab)
-		local Slot=New('Frame',{Name='Slot',Size=UDim2.new(1,0,0,0),AutomaticSize='Y',BackgroundTransparency=1,LayoutOrder=Place.Next,Parent=Place.Holder})
-		if K.InBox(Home)then
+		local Slot=New('Frame',{Name='Slot',Size=UDim2.new(1,0,0,0),AutomaticSize='Y',BackgroundTransparency=1,Parent=BoxOf(Tab)})
+		local Text=K.Text{Name='Rank',TextSize=Px(10),Weight='SemiBold',Color=k.AccentColor,TextXAlignment='Center',Size=UDim2.new(0,Px(18),1,0),Parent=Slot}
+		local Body=New('Frame',{Name='Body',Position=UDim2.fromOffset(Px(18),0),Size=UDim2.new(1,-Px(18),0,0),AutomaticSize='Y',BackgroundTransparency=1,Parent=Slot})
+		local InGroup=K.InBox(Home)
+		if InGroup then
 			-- Elements from a group have no background of their own
-			C:DynamicShape(k.ElementRadius,'Squircle',{Name='Back',Size=UDim2.new(1,0,1,0),ThemeTag={ImageColor3='Element'},ImageTransparency=0.35,ZIndex=-1,Parent=Slot})
-			Border:Glass{Radius=k.ElementRadius,Name='GlassRim',ZIndex=50,Parent=Slot}
+			C:DynamicShape(k.ElementRadius,'Squircle',{Name='Back',Size=UDim2.new(1,0,1,0),ThemeTag={ImageColor3='Element'},ZIndex=-1,Parent=Body})
+			Border:Glass{Radius=k.ElementRadius,Name='GlassRim',ZIndex=50,Parent=Body}
 		end
-		Pinned[Element]={Home=Home,Order=Root.LayoutOrder,Slot=Slot,Tab=Tab}
-		Root.Parent=Slot
-		Place.Next+=1
-		Place.Count+=1
-		Place.Holder.Visible=true
+		Pinned[Element]={Home=Home,Order=Root.LayoutOrder,Slot=Slot,Number=Text,Tab=Tab,Id=Id}
+		Element.IsPinned=true
+		Root.Parent=Body
+		if InGroup and Element.SetShape then Element:SetShape'Squircle'end
 		Tidy(Home)
+		Rank(Tab)
 		return true
 	end
 	local function Unpin(Element)
 		local P=Pinned[Element]
 		if not P then return end
-		Pinned[Element]=nil
+		Pinned[Element],Element.IsPinned=nil,nil
 		local Root=RootOf(Element)
 		Root.LayoutOrder=P.Order
 		Root.Parent=P.Home
 		P.Slot:Destroy()
-		local Place=Boxes[P.Tab]
-		Place.Count-=1
-		Place.Holder.Visible=Place.Count>0
 		Tidy(P.Home)
+		Rank(P.Tab)
 	end
 	-- Window:Favorite(Element) pins it to the top of its tab, Window:Favorite(Element,false) puts it back
 	function k.Favorite(_,Element,On)
@@ -24802,49 +24852,57 @@ function f.Attach(g,k,Props,Library,Card,HeaderHeight)
 		if not Id then return k end
 		local At=table.find(Data.Favorites,Id)
 		if On==false then
-			Unpin(Element)
+			local Tab=Pinned[Element]and Pinned[Element].Tab
 			if At then table.remove(Data.Favorites,At)end
-		elseif Pin(Element)and not At then table.insert(Data.Favorites,Id)end
+			Unpin(Element)
+			if Tab then Rank(Tab)end
+		else
+			if not At then table.insert(Data.Favorites,Id)end
+			-- Refused, for example inside a horizontal row
+			if not Pinned[Element]and not Pin(Element)and not At then table.remove(Data.Favorites)end
+		end
 		Keep()
 		return k
 	end
-	function k.IsFavorite(_,Element)return Pinned[Element]~=nil end
-	function k.EditFavorites(_,On)
-		if On==nil then On=Editing==nil end
-		if Editing then
-			for _,Cover in next,Editing.Covers do Cover:Destroy()end
-			Editing.Bar:Destroy()
-			Editing=nil
-		end
-		if not On then return k end
-		Editing={Covers={}}
+	-- Returns the number of a favorite (1 is the first), or nil
+	function k.IsFavorite(_,Element)return Pinned[Element]and Pinned[Element].Rank or nil end
+	-- A plain list of the tab's components with a checkbox each
+	function k.OpenFavorites(_,Tab)
+		if FavoritePage then FavoritePage:Close()end
+		for _,T in next,Tabs do if not Tab and T.ContentFrame.Visible then Tab=T end end
+		if not Tab then return k end
+		local p
+		p=Panel:New{Window=k,Library=Library,Title='Favorites',Icon='solar:star-bold',OnClose=function()if FavoritePage==p then FavoritePage=nil end end}
+		FavoritePage=p
+		local All={}
 		for _,Element in next,k.AllElements do
-			if CanPin(Element)then
-				local Star=K.Icon('solar:star-bold',Px(13),'SecondaryForeground')
-				Star.Position=UDim2.new(1,-Px(16),0.5,0)
-				local Cover=New('TextButton',{Name='FavoriteCover',Text='',AutoButtonColor=false,Size=UDim2.new(1,0,1,0),BackgroundTransparency=0.25,ThemeTag={BackgroundColor3='Panel'},ZIndex=1000,Parent=RootOf(Element)},{
-					New('UICorner',{CornerRadius=UDim.new(0,k.ElementRadius)}),Star,
-					K.Text{Name='Name',Text=NameOf(Element),Color='Foreground',Position=UDim2.fromOffset(Px(10),0),Size=UDim2.new(1,-Px(40),1,0),TextTruncate='AtEnd'},
-				})
-				Cover.BackgroundTransparency=0.25
-				table.insert(Editing.Covers,Cover)
-				local function Draw(Time)K.Paint(Star,'ImageColor3',Pinned[Element]and k.AccentColor or'IndicatorHidden',Time)if not Pinned[Element]then K.Tween(Star,Time,{ImageTransparency=0.6,ImageColor3=K.ColorOf'Foreground'})end end
-				Draw(0)
-				C:AddSignal(Cover.MouseButton1Click,function()
-					k:Favorite(Element,Pinned[Element]==nil)
-					Draw(0.25)
-				end)
+			local Root=RootOf(Element)
+			if CanPin(Element)and TabOf(Root)==Tab then table.insert(All,Element)end
+		end
+		p.Rows={}
+		if#All==0 then p:Paragraph{Title='Nothing to pick here',Content='Open another tab and try again.'}return p end
+		p:Label{Text=Tab.Title..': checked ones move to the top',IsPadding=true,TextColor='SecondaryForeground',TextSize=Px(10)}
+		local G=p:Group{Box=true,BoxBorder=true}
+		local function Numbers()
+			for _,R in next,p.Rows do
+				local N=k:IsFavorite(R.Element)
+				R.Row:Badge(N and'#'..N or nil)
 			end
 		end
-		local Done=New('Frame',{Name='FavoriteBar',AnchorPoint=Vector2.new(0.5,1),Position=UDim2.new(0.5,0,1,-Px(10)),Size=UDim2.fromOffset(Px(190),Px(27)),BackgroundTransparency=1,ZIndex=1000000,Parent=Card.Content.PanelHolder})
-		C:DynamicShape(999,'Squircle',{Size=UDim2.new(1,0,1,0),ThemeTag={ImageColor3='Background'},Parent=Done})
-		Border:Glass{Radius=999,Name='GlassRim',ZIndex=2,Parent=Done}
-		K.Text{Text='Tap a feature to pin it',TextSize=Px(10),Color='Foreground',Position=UDim2.fromOffset(Px(12),0),Size=UDim2.new(1,-Px(60),1,0),ZIndex=3,Parent=Done}
-		local B=K.Button{Name='Done',Text='Done',Color=k.AccentColor,ZIndex=3,Parent=Done,OnClick=function()k:EditFavorites(false)end}
-		B.AnchorPoint=Vector2.new(1,0.5)
-		B.Position=UDim2.new(1,-Px(5),0.5,0)
-		Editing.Bar=Done
-		return k
+		for _,Element in next,All do
+			local Row=G:Checkbox{Title=NameOf(Element),Value=Pinned[Element]~=nil,EnabledAccentColor=k.AccentColor,EnabledIconColor=k.AccentForegroundColor,OnCheckbox=function(On)
+				if On==(Pinned[Element]~=nil)then return end
+				k:Favorite(Element,On)
+				Numbers()
+			end}
+			table.insert(p.Rows,{Element=Element,Row=Row})
+		end
+		Numbers()
+		return p
+	end
+	k.EditFavorites=function(_,On)
+		if On==false then if FavoritePage then FavoritePage:Close()end return k end
+		return k:OpenFavorites()
 	end
 
 	------------------------------------------------ Keybinds
@@ -25036,11 +25094,14 @@ function f.Attach(g,k,Props,Library,Card,HeaderHeight)
 		local Shades={}
 		for N=1,4 do Shades[N]=New('Frame',{Name='Shade',BorderSizePixel=0,BackgroundColor3=Color3.new(0,0,0),BackgroundTransparency=1,Parent=Layer})K.Tween(Shades[N],0.3,{BackgroundTransparency=0.4})end
 		local Hole=New('Frame',{Name='Hole',BackgroundTransparency=1,ZIndex=2,Parent=Layer})
-		for _,L in next,{{2,0},{5,0.7},{10,0.86}}do C:DynamicShape(14,'SquircleStroke_Inner_'..L[1],{Size=UDim2.new(1,0,1,0),ThemeTag={ImageColor3=k.AccentColor},Parent=Hole}).ImageTransparency=L[2]end
+		local Round=math.round(12*C.GlobalScale)+3
+		-- Dims the corners outside the squircle too
+		C:DynamicShape(Round,'SquircleSubtract',{Name='Corners',Size=UDim2.new(1,0,1,0),ImageColor3=Color3.new(0,0,0),ImageTransparency=0.4,Parent=Hole})
+		Outline(Hole,Round,k.AccentColor)
 		local CardWide=250
 		local Tip=New('Frame',{Name='Card',Size=UDim2.fromOffset(CardWide,120),BackgroundTransparency=1,ZIndex=3,Parent=Layer})
 		C:DynamicShape(20,'Squircle',{Name='Back',Size=UDim2.new(1,0,1,0),ThemeTag={ImageColor3='Background'},Parent=Tip})
-		Border:Glass{Radius=20,Name='GlassRim',ZIndex=2,Parent=Tip}
+		Border:Glass{Radius=20,Name='GlassRim',Strength=0.35,ZIndex=2,Parent=Tip}
 		local Body=New('Frame',{Name='Body',Position=UDim2.fromOffset(14,12),Size=UDim2.new(1,-28,1,-24),BackgroundTransparency=1,ZIndex=3,Parent=Tip},{New('UIListLayout',{FillDirection='Vertical',Padding=UDim.new(0,5)})})
 		local Title=K.Text{Name='Title',TextSize=17,Weight='SemiBold',Color='Foreground',TextWrapped=true,Size=UDim2.new(1,0,0,0),AutomaticSize='Y',LayoutOrder=1,Parent=Body}
 		local Text=K.Text{Name='Text',TextSize=14,Weight='Regular',Color='SecondaryForeground',TextWrapped=true,Size=UDim2.new(1,0,0,0),AutomaticSize='Y',LayoutOrder=2,Parent=Body}
@@ -25089,7 +25150,7 @@ function f.Attach(g,k,Props,Library,Card,HeaderHeight)
 			local Scale,Origin,View=C.UIScale,Layer.AbsolutePosition,Layer.AbsoluteSize/C.UIScale
 			local Frame=Target and Target.Parent and Target or k.Holder
 			local P,S=(Frame.AbsolutePosition-Origin)/Scale,Frame.AbsoluteSize/Scale
-			local Goal={P.X-5,P.Y-5,S.X+10,S.Y+10}
+			local Goal={P.X-3,P.Y-3,S.X+6,S.Y+6}
 			if not Now then Now=Goal end
 			local Ease=1-math.exp(-Delta*14)
 			for N=1,4 do Now[N]+=(Goal[N]-Now[N])*Ease end
@@ -25119,7 +25180,7 @@ function f.Attach(g,k,Props,Library,Card,HeaderHeight)
 		More.HolderFrame.LayoutOrder=2
 		local function Item(Title,Icon,Run)return{Title=Title,Icon=Icon,OnClick=function()Menu:Close()task.delay(0.12,Run)end}end
 		Menu=Dropdown:New{Options={
-			Item('Favorites','solar:star-bold',function()k:EditFavorites(true)end),
+			Item('Favorites','solar:star-bold',function()k:OpenFavorites()end),
 			Item('Presets','lucide:save',function()k:OpenPresets()end),
 			Item('Keybinds','lucide:keyboard',function()k:OpenKeybinds()end),
 			Item('Theme editor','solar:palette-2-bold',function()k:EditTheme()end),
@@ -25170,7 +25231,6 @@ function f.Attach(g,k,Props,Library,Card,HeaderHeight)
 	end
 	function k.Close(Self,...)
 		EndSearch()
-		if Editing then k:EditFavorites(false)end
 		return Close(Self,...)
 	end
 end
