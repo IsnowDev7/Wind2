@@ -1247,16 +1247,20 @@ if ai.Window and ai.Preview~=false then
 		local StretchButton=ac(ab.Parent.Parent.ui.StretchButton)
 		local W=math.min(Win.Size.X-48,720)
 		local H=math.round(W*9/16)
-		local m=Modal:New{Size=Vector2.new(W+24,H+24),Window=Win,Parent=Win.DarkeningFrame,Radius=Win.Radius}
-		m.HolderFrame.AnchorPoint=Vector2.new(0.5,0.5)
-		m.HolderFrame.Position=UDim2.new(0.5,0,0.5,0)
-		local Preview=ae:New('ImageLabel',{Size=UDim2.new(1,-24,1,-24),Position=UDim2.new(0.5,0,0.5,0),AnchorPoint=Vector2.new(0.5,0.5),BackgroundTransparency=1,Image='',ScaleType='Fit',Parent=m.ModalFrame}) ae.IconsModule:LoadPhoto(aj.Image,function(Asset)if Preview.Parent then Preview.Image=Asset or ''end end)
-		ae:New('UICorner',{CornerRadius=UDim.new(0,math.max(Win.Radius-4,0)),Parent=Preview})
-		local Close=StretchButton:New{Icon='lucide:x',Size=34,IconSize=22,Window=Win,Parent=m.ModalFrame,OnClick=function()m:Close(true)end}
-		Close.HolderFrame.AnchorPoint=Vector2.new(1,0)
-		Close.HolderFrame.Position=UDim2.new(1,-12,0,12)
-		Close.HolderFrame.ZIndex=999999
-		m:Open()
+		local Layer=ai.Library and ai.Library.ScreenGui.Overlay or Win.DarkeningFrame
+local Backdrop=ae:New('TextButton',{Name='PreviewBackdrop',Text='',AutoButtonColor=false,Size=UDim2.new(1,0,1,0),BackgroundColor3=Color3.new(0,0,0),BackgroundTransparency=0.35,ZIndex=999999998,Active=true,Parent=Layer})
+local m=Modal:New{Size=Vector2.new(W+24,H+24),Window=Win,Parent=Layer,Radius=Win.Radius}
+m.HolderFrame.ZIndex=999999999
+local function Shut()m:Close(true)Backdrop:Destroy()end
+ae:AddSignal(Backdrop.MouseButton1Click,Shut)
+m.HolderFrame.AnchorPoint=Vector2.new(0.5,0.5)
+m.HolderFrame.Position=UDim2.new(0.5,0,0.5,0)
+local Preview=ae:New('ImageLabel',{Size=UDim2.new(1,-24,1,-24),Position=UDim2.new(0.5,0,0.5,0),AnchorPoint=Vector2.new(0.5,0.5),BackgroundTransparency=1,Image='',ScaleType='Fit',Parent=m.ModalFrame}) ae.IconsModule:LoadPhoto(aj.Image,function(Asset)if Preview.Parent then Preview.Image=Asset or ''end end)
+ae:New('UICorner',{CornerRadius=UDim.new(0,math.max(Win.Radius-4,0)),Parent=Preview})
+local Close=StretchButton:New{Icon='lucide:x',Size=34,IconSize=22,Window=Win,Parent=m.ModalFrame,OnClick=Shut}
+Close.HolderFrame.AnchorPoint=Vector2.new(1,0)
+Close.HolderFrame.Position=UDim2.new(1,-12,0,12)
+Close.HolderFrame.ZIndex=999999
 	end)
 end
 local function al()if aj.AspectRatio
@@ -1273,7 +1277,7 @@ or'Placeholder2',TitleColor=aj.TitleColor or'Foreground',IconColor=aj.IconColor 
 OnChange,IsBlur=aj.IsBlur or false,FullWidth=aj.FullWidth or false,InputFrame=nil,HolderFrame=nil,ShowStroke=nil,
 HideStroke=nil,Set=nil}local al=ah:New{IsTextBox=true,Title=ak.Value,Icon=ak.InputIcon,AccentColor=ak.AccentColor,
 StrokeColor=ak.StrokeColor,IconColor=ak.IconColor,TitleColor=ak.TitleColor,Placeholder=ak.Placeholder,PlaceholderColor=
-ak.PlaceholderColor,MaxWidth=300,AutoTitleSize=aj.AutoTitleSize,PaddingX=math.round(6*ae.GlobalScale),Radius=aj.Radius,
+ak.PlaceholderColor,MaxWidth=(not aj.FullWidth)and 300 or nil,AutoTitleSize=aj.AutoTitleSize,PaddingX=math.round(6*ae.GlobalScale),Radius=aj.Radius,
 IsBlur=ak.IsBlur,FullWidth=ak.FullWidth,Parent=aj.Parent,Window=aj.Window,Library=aj.Library}ak.InputFrame=al.
 ButtonFrame ak.HolderFrame=al.HolderFrame function ak.Set(b,c,d,e)if not d then al.ButtonFrame.Highlight.TextBox.Text=c
 end b.Value=c if b.OnChange then b.OnChange(c,e or false)end if aj.Config then aj.Config:SaveChanges(aj)end return b end
