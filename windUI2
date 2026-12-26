@@ -503,50 +503,119 @@ AnchorPoint=Vector2.new(0.5,0.5),Position=UDim2.new(0.5,0,0.5,0),ThemeTag={Image
 new(0,Color3.fromHex'#ffffff'),ColorSequenceKeypoint.new(0.5,Color3.fromHex'#ffffff'),ColorSequenceKeypoint.new(1,Color3
 .fromHex'#ffffff')},Transparency=NumberSequence.new{NumberSequenceKeypoint.new(0,0.65),NumberSequenceKeypoint.new(0.5,0)
 ,NumberSequenceKeypoint.new(1,0.65)},Rotation=90})},nil,i.IsSlice or false,nil,i.Size,i.IsChange or false)})end return g
-end)()end,[38]=function()local b,c,d=a(38)local e return(function(...)local f,g=d(c.Parent.Parent.Parent.types),d(c.
-Parent.Parent.Parent.modules.creator)type SelfBottomButtonModuleType={Holder:TextButton,Enabled:boolean,New:(self:
-SelfBottomButtonModuleType,Properties:f.BottomButtonPropertiesType)->f.BottomButtonType,AllButtons:{f.BottomButtonType},
-Hide:(self:SelfBottomButtonModuleType)->SelfBottomButtonModuleType,Show:(self:SelfBottomButtonModuleType)->
-SelfBottomButtonModuleType,CurrentIndex:number?,Index:string,Size:number,Padding:number}type BottomButtonModuleType={
-Init:(self:BottomButtonModuleType,Properties:{Holder:Frame})->SelfBottomButtonModuleType}local h:BottomButtonModuleType=
-{New=nil,Init=nil}local function i(j,k)return(j-k.AbsolutePosition.X)/k.AbsoluteSize.X end local function j(k,l)local m,
-n if not l then m=g.ThemeModule:SetThemeTag(k.IconFrame,'ImageColor3','BottomButtonIcon')n=g.ThemeModule:SetThemeTag(k.
-TitleFrame,'TextColor3','BottomButtonTitle')end g.TweenModule:Tween(k.IconFrame,0.5,{Position=UDim2.new(0.5,0,0.5,0),
-AnchorPoint=Vector2.new(0.5,0.5),ImageColor3=not l and m.Color or nil,ImageTransparency=not l and m.Transparency or nil}
-,Enum.EasingStyle.Exponential,Enum.EasingDirection.Out):Play()g.TweenModule:Tween(k.IconFrame.UIScale,0.5,{Scale=1},Enum
-.EasingStyle.Exponential,Enum.EasingDirection.Out):Play()g.TweenModule:Tween(k.TitleFrame,0.22,{Position=UDim2.new(0.5,0
-,0.5,0),TextColor3=not l and n.Color or nil,TextTransparency=not l and n.Transparency or nil},Enum.EasingStyle.
-Exponential,Enum.EasingDirection.Out)end function h.Init(k,l)local m:SelfBottomButtonModuleType={Index=g:GenerateGUID(),
-Holder=l.Holder,Enabled=false,New=nil,AllButtons={},Hide=nil,Show=nil,CurrentIndex=nil,Size=38,Padding=8}local function 
-n(o:InputObject)if m.Enabled and(g:IsInputMove(o))then local p=math.clamp(math.floor(i(g:GetCursor(o).X,m.Holder)*#m.
-AllButtons)+1,1,#m.AllButtons)if l.Window and l.Window.ActiveDialogs then l.Window:ShowSomething()l.Window.ActiveDialogs
-[m.Index]=m end if p and m.AllButtons[p]and m.AllButtons[p].IconFrame then local q=i(g:GetCursor(o).X,m.AllButtons[p].
-Frame)if q>=0 and q<=1 then if m.CurrentIndex and m.CurrentIndex==p then return end m.CurrentIndex=p if m.CurrentIndex
-then local r,s,t=g.ThemeModule:SetThemeTag(m.AllButtons[p].IconFrame,'ImageColor3','BottomButtonHoverIcon'),g.
-ThemeModule:SetThemeTag(m.AllButtons[p].TitleFrame,'TextColor3','BottomButtonHoverTitle'),m.AllButtons[p].IconFrame:
-FindFirstChild'UIScale'g.TweenModule:CustomTween(t,0.55,{Scale=1.7},'Spring')g.TweenModule:CustomTween(m.AllButtons[p].
-IconFrame,0.54,{Position=UDim2.new(0.5,0,-1.53,0),ImageColor3=r.Color,ImageTransparency=r.Transparency},'Spring')g.
-TweenModule:Tween(m.AllButtons[p].TitleFrame,0.28,{Position=UDim2.new(0.5,0,-1.53,m.Size),TextColor3=s.Color,
-TextTransparency=s.Transparency},Enum.EasingStyle.Exponential,Enum.EasingDirection.Out)end end end for q,r in next,m.
-AllButtons do if q~=p then j(r)end end end end g:AddSignal(m.Holder.InputChanged,n)g:AddSignal(m.Holder.InputBegan,n)g:
-AddSignal(m.Holder.InputEnded,function(o:InputObject)if m.Enabled and g:IsInputMove(o)then if l.Window and l.Window.
-ActiveDialogs then l.Window.ActiveDialogs[m.Index]=nil if next(l.Window.ActiveDialogs)==nil then l.Window:HideSomething(
-)end end m.CurrentIndex=nil for p,q in next,m.AllButtons do j(q)end end end)g:AddSignal(m.Holder.MouseButton1Click,
-function()if m.CurrentIndex and m.AllButtons[m.CurrentIndex].OnClick then pcall(function(...)return m.AllButtons[m.
-CurrentIndex].OnClick()end)end end)function m.Hide(o)m.CurrentIndex=nil for p,q in next,m.AllButtons do j(q)local r=g.
-ThemeModule:SetThemeTag(q.IconFrame,'ImageColor3','BottomButtonHiddenIcon')g.TweenModule:Tween(q.IconFrame,0.16,{
-ImageColor3=r.Color,ImageTransparency=r.Transparency},Enum.EasingStyle.Exponential,Enum.EasingDirection.Out):Play()end
-return m end function m.Show(o)for p,q in next,m.AllButtons do j(q,true)local r=g.ThemeModule:SetThemeTag(q.IconFrame,
-'ImageColor3','BottomButtonIcon')g.TweenModule:Tween(q.IconFrame,0.22,{ImageColor3=r.Color,ImageTransparency=r.
-Transparency},Enum.EasingStyle.Exponential,Enum.EasingDirection.Out):Play()end return m end function m.New(o,p)local q:f
-.BottomButtonType={Index=g:GenerateGUID(),Title=p.Title or'Button',Icon=p.Icon or'sfsymbols:questionmark',IconSize=p.
-IconSize or 24,Frame=nil,IconFrame=nil,TitleFrame=nil,OnClick=p.OnClick}local r=g.IconsModule:GetImage{Icon=q.Icon,
-IconSize=q.IconSize,IconTheme='BottomButtonHiddenIcon'}r.AnchorPoint=Vector2.new(0.5,0.5)r.Position=UDim2.new(0.5,0,0.5,
-0)g:New('UIScale',{Scale=1,Parent=r})local s=g:New('TextLabel',{Size=UDim2.new(1,0,0,0),AutomaticSize='Y',
-BackgroundTransparency=1,Text=q.Title,TextSize=16,FontFace=g:SetFont'Medium',ThemeTag={TextColor3='BottomButtonTitle'},
-TextXAlignment='Center',AnchorPoint=Vector2.new(0.5,0.5),Position=UDim2.new(0.5,0,0.5,0)})local t=g:New('Frame',{Size=
-UDim2.new(0,m.Size,0,m.Size),BackgroundTransparency=1,Parent=m.Holder},{r,s})q.Frame=t q.IconFrame=r q.TitleFrame=s m.
-AllButtons[#m.AllButtons+1]=q return q end return m end return h end)()end,[39]=function()local b,c,d=a(39)local e
+end)()end,[38]=function()local b,c,d=a(38)local e return(function(...)local g=d(c.Parent.Parent.Parent.modules.creator)local h={}
+function h.Init(k,l)
+local m={Index=g:GenerateGUID(),Holder=l.Holder,Enabled=false,AllButtons={},Size=38,Padding=8}
+local Bar=m.Holder.Parent
+local LensW,LensH=m.Size+12,m.Size+8
+local Lens=g:New('Frame',{Name='Lens',AnchorPoint=Vector2.new(0.5,0.5),Size=UDim2.fromOffset(LensW,LensH),BackgroundTransparency=1,Visible=false,ZIndex=20,Parent=Bar})
+g:DynamicShape(999,'Squircle',{Name='Fill',Size=UDim2.new(1,0,1,0),ImageColor3=Color3.fromHex'#ffffff',ImageTransparency=0.84,Parent=Lens})
+g:DynamicShape(999,'SquircleOutline',{Name='Rim',Size=UDim2.new(1,0,1,0),ImageColor3=Color3.fromHex'#ffffff',ImageTransparency=0.35,Parent=Lens},{g:New('UIGradient',{Rotation=90,Transparency=NumberSequence.new{NumberSequenceKeypoint.new(0,0.05),NumberSequenceKeypoint.new(1,0.6)}})})
+local LensTitle=g:New('TextLabel',{Name='Title',AnchorPoint=Vector2.new(0.5,1),Position=UDim2.new(0.5,0,0,-6),AutomaticSize='XY',Size=UDim2.new(0,0,0,0),BackgroundTransparency=1,Text='',TextSize=14,FontFace=g:SetFont'Medium',ThemeTag={TextColor3='BottomButtonTitle'},ZIndex=21,Parent=Lens})
+local Target={X=0,Y=0}
+local Cur=nil
+local Dragging=false
+local Hover=nil
+local function Paint(Btn,Hidden,Hot)
+	local Icon=g.ThemeModule:SetThemeTag(Btn.IconFrame,'ImageColor3',Hidden and'BottomButtonHiddenIcon'or Hot and'BottomButtonHoverIcon'or'BottomButtonIcon')
+	g.TweenModule:Tween(Btn.IconFrame,0.2,{ImageColor3=Icon.Color,ImageTransparency=Icon.Transparency},Enum.EasingStyle.Exponential,Enum.EasingDirection.Out):Play()
+	g.TweenModule:Tween(Btn.IconFrame.UIScale,0.4,{Scale=(Hot and not Hidden)and 1.22 or 1},Enum.EasingStyle.Exponential,Enum.EasingDirection.Out):Play()
+end
+local function SetHover(Btn)
+	if Hover==Btn then return end
+	Hover=Btn
+	for _,Other in next,m.AllButtons do Paint(Other,not m.Enabled,Other==Btn) end
+	LensTitle.Text=Btn and Btn.Title or ''
+end
+local function Nearest(X)
+	local Best,Gap=nil,math.huge
+	for _,Btn in next,m.AllButtons do
+		local F=Btn.Frame
+		if F and F.Parent then
+			local Dist=math.abs(X-(F.AbsolutePosition.X+F.AbsoluteSize.X/2))
+			if Dist<Gap then Best,Gap=Btn,Dist end
+		end
+	end
+	return Best
+end
+local function Track(Input)
+	local H=m.Holder
+	local Origin=Bar.AbsolutePosition
+	local Scale=g.UIScale
+	local Left,Width=H.AbsolutePosition.X,H.AbsoluteSize.X
+	local X=math.clamp(Input.Position.X,Left,Left+Width)
+	Target.X=math.clamp((X-Origin.X)/Scale,(Left-Origin.X)/Scale+LensW/2,(Left+Width-Origin.X)/Scale-LensW/2)
+	Target.Y=(H.AbsolutePosition.Y+H.AbsoluteSize.Y/2-Origin.Y)/Scale
+	SetHover(Nearest(X))
+end
+g:AddSignal(g.Services.RunService.Heartbeat,function(dt)
+	if not Lens.Visible then Cur=nil return end
+	if not Cur then Cur={X=Target.X,Y=Target.Y} end
+	local k=1-math.exp(-dt*22)
+	Cur.X=Cur.X+(Target.X-Cur.X)*k
+	Cur.Y=Cur.Y+(Target.Y-Cur.Y)*k
+	Lens.Position=UDim2.fromOffset(Cur.X,Cur.Y)
+end)
+g:AddSignal(m.Holder.InputBegan,function(Input)
+	if not m.Enabled then return end
+	if Input.UserInputType~=Enum.UserInputType.Touch and Input.UserInputType~=Enum.UserInputType.MouseButton1 then return end
+	Dragging=true
+	Cur=nil
+	Track(Input)
+	Lens.Visible=true
+	if l.Window and l.Window.ActiveDialogs then
+		l.Window:ShowSomething()
+		l.Window.ActiveDialogs[m.Index]=m
+	end
+end)
+g:AddSignal(g.Services.UserInputService.InputChanged,function(Input)
+	if not Dragging then return end
+	if Input.UserInputType~=Enum.UserInputType.Touch and Input.UserInputType~=Enum.UserInputType.MouseMovement then return end
+	Track(Input)
+end)
+g:AddSignal(g.Services.UserInputService.InputEnded,function(Input)
+	if not Dragging then return end
+	if Input.UserInputType~=Enum.UserInputType.Touch and Input.UserInputType~=Enum.UserInputType.MouseButton1 then return end
+	Dragging=false
+	local Btn=Hover
+	local H=m.Holder
+	local Y=Input.Position.Y
+	local Inside=Y>=H.AbsolutePosition.Y-24 and Y<=H.AbsolutePosition.Y+H.AbsoluteSize.Y+24
+	Lens.Visible=false
+	SetHover(nil)
+	if l.Window and l.Window.ActiveDialogs then
+		l.Window.ActiveDialogs[m.Index]=nil
+		if next(l.Window.ActiveDialogs)==nil then l.Window:HideSomething() end
+	end
+	if Btn and Inside and Btn.OnClick then pcall(Btn.OnClick) end
+end)
+function m.Hide(o)
+	Dragging=false
+	Lens.Visible=false
+	Hover=nil
+	LensTitle.Text=''
+	for _,Btn in next,m.AllButtons do Paint(Btn,true,false) end
+	return m
+end
+function m.Show(o)
+	for _,Btn in next,m.AllButtons do Paint(Btn,false,false) end
+	return m
+end
+function m.New(o,p)
+	local q={Index=g:GenerateGUID(),Title=p.Title or'Button',Icon=p.Icon or'sfsymbols:questionmark',IconSize=p.IconSize or 24,OnClick=p.OnClick}
+	local r=g.IconsModule:GetImage{Icon=q.Icon,IconSize=q.IconSize,IconTheme='BottomButtonHiddenIcon'}
+	r.AnchorPoint=Vector2.new(0.5,0.5)
+	r.Position=UDim2.new(0.5,0,0.5,0)
+	g:New('UIScale',{Scale=1,Parent=r})
+	local t=g:New('Frame',{Size=UDim2.new(0,m.Size,0,m.Size),BackgroundTransparency=1,Parent=m.Holder},{r})
+	q.Frame=t
+	q.IconFrame=r
+	m.AllButtons[#m.AllButtons+1]=q
+	return q
+end
+return m
+end
+return h end)()end,[39]=function()local b,c,d=a(39)local e
 return(function(...)local f,g=d(c.Parent.Parent.Parent.modules.creator),d(c.Parent.Parent.Parent.types)type
 ButtonModuleType={New:(self:ButtonModuleType,Properties:g.ActionPropertiesType)->g.ActionType,ButtonShadowColors:{[
 string]:string}}local h:ButtonModuleType,i={New=nil,ButtonShadowColors={Red='RedHalfTransparent',Orange=
@@ -857,38 +926,20 @@ AbsolutePosition.Y/ae.UIScale)-m.Y)if c and not d then h.Position=k()end if not 
 UIListLayout:GetPropertyChangedSignal'AbsoluteContentSize',m)m()local GlassFrame=ae:New('Frame',{Name='SelectionGlass',BackgroundTransparency=1,Visible=false,ZIndex=50,Size=UDim2.new(0,0,0,0),Parent=h})
 local GlassFill=ae:DynamicShape(aj.Radius-aj.Padding,'Squircle',{Name='Fill',Size=UDim2.new(1,0,1,0),ImageColor3=Color3.fromHex'#ffffff',ImageTransparency=0.86,Parent=GlassFrame})
 local GlassRim=ae:DynamicShape(aj.Radius-aj.Padding,'SquircleOutline',{Name='Rim',Size=UDim2.new(1,0,1,0),ImageColor3=Color3.fromHex'#ffffff',ImageTransparency=0.35,Parent=GlassFrame},{ae:New('UIGradient',{Rotation=90,Transparency=NumberSequence.new{NumberSequenceKeypoint.new(0,0.05),NumberSequenceKeypoint.new(1,0.6)}})})
-local GlassDrag,GlassOn,GlassScrolled,GlassOption,GlassPress=false,false,false,nil,nil
-local function GlassRect(Row,Hold)
-	local Scale=ae.UIScale
-	local Pad=Hold and 4 or 0
-	local Origin=h.AbsolutePosition
-	local P,S=Row.AbsolutePosition,Row.AbsoluteSize
-	return UDim2.fromOffset(math.round((P.X-Origin.X)/Scale)-Pad,math.round((P.Y-Origin.Y)/Scale)-Pad),UDim2.fromOffset(math.round(S.X/Scale)+Pad*2,math.round(S.Y/Scale)+Pad*2)
-end
-local function GlassTo(Row,Hold,Instant)
-	if not Row or not Row.Parent or not c or d then GlassFrame.Visible=false return end
-	local Top=e.AbsolutePosition.Y
-	local RowY=Row.AbsolutePosition.Y
-	if RowY+Row.AbsoluteSize.Y<Top or RowY>Top+e.AbsoluteSize.Y then GlassFrame.Visible=false return end
-	local Pos,Size=GlassRect(Row,Hold)
-	local Was=GlassFrame.Visible
-	GlassFrame.Visible=true
-	if Instant or not Was then
-		GlassFrame.Position=Pos
-		GlassFrame.Size=Size
-	else
-		ae.TweenModule:CustomTween(GlassFrame,0.5,{Position=Pos,Size=Size},'Spring')
-	end
-	ae.TweenModule:Tween(GlassFill,0.2,{ImageTransparency=Hold and 0.78 or 0.86}):Play()
-	ae.TweenModule:Tween(GlassRim,0.2,{ImageTransparency=Hold and 0.2 or 0.35}):Play()
-end
-local function GlassRefresh(Instant)
-	if not GlassOn then GlassFrame.Visible=false return end
+local GlassDrag,GlassOn,GlassScrolled,GlassOption,GlassPress,GlassSnap,GlassCur,GlassLastHold=false,false,false,nil,nil,true,nil,nil
+local function GlassTargetRow()
+	if GlassDrag and GlassOption and GlassOption.Frame then return GlassOption.Frame,true end
 	local Row
 	for _,Opt in next,al do
 		if Opt.Selected and Opt.Frame and Opt.Frame.Parent then Row=Opt.Frame end
 	end
-	if Row then GlassTo(Row,false,Instant) else GlassFrame.Visible=false end
+	return Row,false
+end
+local function GlassTo(Row,Hold,Instant)
+	if Instant then GlassSnap=true end
+end
+local function GlassRefresh(Instant)
+	if Instant then GlassSnap=true end
 end
 local function GlassRowAt(Point)
 	if not ae:IsPointInFrame(Point,e) then return nil end
@@ -898,21 +949,46 @@ local function GlassRowAt(Point)
 	return nil
 end
 ae:AddSignal(e:GetPropertyChangedSignal'CanvasPosition',function()
-	if GlassDrag then
-		GlassScrolled=true
-		if GlassOption then GlassTo(GlassOption.Frame,true,true) end
-	elseif GlassOn then
-		GlassRefresh(true)
+	if GlassDrag then GlassScrolled=true end
+end)
+ae:AddSignal(ae.Services.RunService.Heartbeat,function(dt)
+	if not GlassOn or d or not c then GlassFrame.Visible=false GlassCur=nil return end
+	local Row,Hold=GlassTargetRow()
+	if not Row or not Row.Parent then GlassFrame.Visible=false GlassCur=nil return end
+	local Top=e.AbsolutePosition.Y
+	local P,S=Row.AbsolutePosition,Row.AbsoluteSize
+	if P.Y+S.Y<Top or P.Y>Top+e.AbsoluteSize.Y then GlassFrame.Visible=false GlassCur=nil return end
+	local Scale=ae.UIScale
+	local Pad=Hold and 4 or 0
+	local Origin=h.AbsolutePosition
+	local X=(P.X-Origin.X)/Scale-Pad
+	local Y=(P.Y-Origin.Y)/Scale-Pad
+	local W=S.X/Scale+Pad*2
+	local Hh=S.Y/Scale+Pad*2
+	if not GlassCur or GlassSnap or not GlassFrame.Visible then
+		GlassCur={X=X,Y=Y,W=W,H=Hh}
+		GlassSnap=false
+	else
+		local k=1-math.exp(-dt*18)
+		GlassCur.X=GlassCur.X+(X-GlassCur.X)*k
+		GlassCur.Y=GlassCur.Y+(Y-GlassCur.Y)*k
+		GlassCur.W=GlassCur.W+(W-GlassCur.W)*k
+		GlassCur.H=GlassCur.H+(Hh-GlassCur.H)*k
+	end
+	GlassFrame.Visible=true
+	GlassFrame.Position=UDim2.fromOffset(GlassCur.X,GlassCur.Y)
+	GlassFrame.Size=UDim2.fromOffset(GlassCur.W,GlassCur.H)
+	if GlassLastHold~=Hold then
+		GlassLastHold=Hold
+		ae.TweenModule:Tween(GlassFill,0.2,{ImageTransparency=Hold and 0.78 or 0.86}):Play()
+		ae.TweenModule:Tween(GlassRim,0.2,{ImageTransparency=Hold and 0.2 or 0.35}):Play()
 	end
 end)
 ae:AddSignal(ae.Services.UserInputService.InputChanged,function(Input)
 	if not GlassDrag or not c or d then return end
 	if Input.UserInputType~=Enum.UserInputType.Touch and Input.UserInputType~=Enum.UserInputType.MouseMovement then return end
 	local Opt=GlassRowAt(Vector2.new(Input.Position.X,Input.Position.Y))
-	if Opt and Opt~=GlassOption then
-		GlassOption=Opt
-		GlassTo(Opt.Frame,true)
-	end
+	if Opt and Opt~=GlassOption then GlassOption=Opt end
 end)
 ae:AddSignal(ae.Services.UserInputService.InputEnded,function(Input)
 	if not GlassDrag then return end
@@ -1188,7 +1264,7 @@ Parent.Parent.types)type ModalModuleType={New:(self:ModalModuleType,Properties:a
 local ag:ModalModuleType={New=nil}function ag.New(ah,ai)local aj:af.ModalType={Index=ae:GenerateGUID(),Size=ai.Size or
 Vector2.new(220,120),DefaultScale=ai.DefaultScale or 1,Radius=ai.Radius or ai.Window.Radius,BackgroundColor=ai.
 BackgroundColor or'Background',HolderFrame=nil,ModalFrame=nil,Closed=true,Open=nil,Close=nil}local ak=ae:DynamicShape(aj
-.Radius,'Squircle',{Size=UDim2.new(1,0,1,0),ThemeTag={ImageColor3=aj.BackgroundColor},Active=true})local al=ae:New(
+.Radius,'Squircle',{Size=UDim2.new(1,0,1,0),ThemeTag={ImageColor3=aj.BackgroundColor},Active=true}) ae:DynamicShape(aj.Radius,'SquircleOutline',{Name='GlassRim',Size=UDim2.new(1,0,1,0),ImageColor3=Color3.fromHex'#ffffff',ImageTransparency=0.55,ZIndex=5,Parent=ak},{ae:New('UIGradient',{Rotation=90,Transparency=NumberSequence.new{NumberSequenceKeypoint.new(0,0.05),NumberSequenceKeypoint.new(1,0.6)}})})local al=ae:New(
 'Frame',{BackgroundTransparency=1,Size=UDim2.fromOffset(aj.Size.X,aj.Size.Y),Name='Modal',Visible=false,Parent=ai.Parent
 ,Active=true,ZIndex=9999},{ae:New('UIScale',{Scale=aj.DefaultScale}),ae:New('UICorner',{CornerRadius=UDim.new(0,aj.
 Radius)}),ae:New('UIShadow',{Name='Shadow',BlurRadius=UDim.new(0,48),ThemeTag={Color='ShadowHidden'}}),ae:New('Frame',{
@@ -1257,7 +1333,9 @@ al,OnClick=function()al:Hide()end}l.HolderFrame.Position=UDim2.new(0,4,0,4)l.Hol
 AbsoluteSize.Y)end)local function l()if next(al.Actions)==nil then return end for m,n in next,j.Content.VStack.Buttons:
 GetChildren()do if not table.find({'UIListLayout','UIPadding'},n.ClassName)then n:Destroy()end end for m,n in next,al.
 Actions do n.Parent=j.Content.VStack.Buttons n.FullWidth=true n.Window=al n.AccentColor=n.AccentColor or'StretchButton'
-local o=n.OnClick n.OnClick=function()return o and o(al)or nil end ah:New(n)end end l()function al.Show(m)if b then ae.
+local o=n.OnClick n.OnClick=function()return o and o(al)or nil end ah:New(n)end end l()local NotifRim=ae:DynamicShape(al.Radius,'SquircleOutline',{Name='GlassRim',Size=UDim2.fromOffset(0,0),ImageColor3=Color3.fromHex'#ffffff',ImageTransparency=0.55,ZIndex=5,Parent=j.Content.VStack},{ae:New('UIGradient',{Rotation=90,Transparency=NumberSequence.new{NumberSequenceKeypoint.new(0,0.05),NumberSequenceKeypoint.new(1,0.6)}})})
+ae:AddSignal(j.Content.VStack:GetPropertyChangedSignal'AbsoluteSize',function()NotifRim.Size=UDim2.fromOffset(j.Content.VStack.AbsoluteSize.X/ae.UIScale,j.Content.VStack.AbsoluteSize.Y/ae.UIScale)end)
+function al.Show(m)if b then ae.
 TweenModule:Tween(j,0.55,{Position=UDim2.new(0,0,0,0)},Enum.EasingStyle.Quint,Enum.EasingDirection.Out):Play()ae.
 TweenModule:Tween(k,0.62,{Size=UDim2.new(1,0,0,j.AbsoluteSize.Y)},Enum.EasingStyle.Quint,Enum.EasingDirection.Out):Play(
 )if al.Duration then ae.TweenModule:Tween(j.Content.Duration.Bar,al.Duration,{Size=UDim2.new(1,0,0,j.Content.Duration.
@@ -21642,15 +21720,11 @@ ResolveThemeProperty=nil,ResolveGradientValue=nil,RebuildThemeKeys=nil,OnThemeCh
 af.Init(ah,ai:ae.CreatorType,aj:ae.LibraryType):ae.ThemeModuleType ag=ai ah.CurrentTheme='Dark'ah.AllThemes=ac(ab.Parent
 .Parent.Parent.themes)(ag)ah.AllFallbacks=ac(ab.Parent.Parent.Parent.themes.Fallbacks)(ag)ah.OnThemeChange=ag.
 SignalModule:New(ah.OnThemeChangeFuncs)return ah end function af.SetTheme(ah,ai)if ai and ah.AllThemes and ah.AllThemes[
-ai]then ah.CurrentTheme=tostring(ai)elseif ai and not ah.AllThemes[ai]then warn(`[WindUI] Theme '{ai}' not found`)end ah
-:UpdateTheme()ah:RebuildThemeKeys()for aj,ak in next,ah.OnThemeChangeFuncs do task.spawn(function()local al,am=pcall(
+ai]then ah.CurrentTheme=tostring(ai)elseif ai and not ah.AllThemes[ai]then warn(`[WindUI] Theme '{ai}' not found`)end ah:UpdateTheme(nil,true)ah:RebuildThemeKeys()for aj,ak in next,ah.OnThemeChangeFuncs do task.spawn(function()local al,am=pcall(
 function()ak(ah.CurrentTheme)end)end)end return ah end function af.AddObject(ah,ai,aj)if ah.Objects[ai]then for ak,am in
 next,aj do ah.Objects[ai].Properties[ak]=am end else ah.Objects[ai]={Object=ai,Properties=aj}end end function af.
-SetThemeTag(ah,ai,aj,ak)ah:AddObject(ai,{[aj]=ak})return ah:GetProperty(ak)end function af.UpdateTheme(ah,ai)local 
-function aj(ak,am)for an,ao in next,am do local ap=ah:GetProperty(ao)if ap then if ap._Type=='Gradient'then ak[an]=ap.
-Color if an=='Color'then ak.Transparency=ap.Transparency end elseif table.find({'BackgroundColor3','ImageColor3',
-'TextColor3','Color3','Color'},an)then ak[an]=ap.Color ak[an:gsub(an=='Color'and'Color'or'Color3','Transparency')]=ap.
-Transparency else ak[an]=ap.Color end end end end if ai then local ak=ah.Objects[ai]if ak then aj(ak.Object,ak.
+SetThemeTag(ah,ai,aj,ak)ah:AddObject(ai,{[aj]=ak})return ah:GetProperty(ak)end function af.UpdateTheme(ah,ai,Animate)local function aj(ak,am)for an,ao in next,am do local ap=ah:GetProperty(ao)if ap then if ap._Type=='Gradient'then ak[an]=ap.
+Color if an=='Color'then ak.Transparency=ap.Transparency end elseif table.find({'BackgroundColor3','ImageColor3','TextColor3','Color3','Color'},an)then local tk=an=='Color'and'Transparency'or(string.gsub(an,'Color3','Transparency'))if Animate then pcall(function()ag.TweenModule:Tween(ak,0.45,{[an]=ap.Color,[tk]=ap.Transparency},Enum.EasingStyle.Quint,Enum.EasingDirection.Out):Play()end)else ak[an]=ap.Color ak[tk]=ap.Transparency end else ak[an]=ap.Color end end end end if ai then local ak=ah.Objects[ai]if ak then aj(ak.Object,ak.
 Properties)end else for ak,am in next,ah.Objects do aj(am.Object,am.Properties)end end end function af.RebuildThemeKeys(
 ah)local ai,aj=ah.AllThemes and ah.AllThemes[ah.CurrentTheme]or{},ah.AllFallbacks or{}ah.CurrentThemeAllKeys={}for ak in
 next,aj do ah.CurrentThemeAllKeys[ak]=true end for ak in next,ai do ah.CurrentThemeAllKeys[ak]=true end end function af.
