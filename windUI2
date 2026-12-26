@@ -22063,7 +22063,9 @@ new(0.38655,0.196463),Vector2.new(0.291507,0.291507)}},{{Vector2.new(1,0),Vector
 SquircleStroke32={Image='rbxassetid://85917276065240',Rect=Rect.new(116,116,116,116),Radius=80},SquircleStroke42={Image=
 'rbxassetid://89860288089529',Rect=Rect.new(116,116,116,116),Radius=80},SquircleStroke56={Image=
 'rbxassetid://95750855079222',Rect=Rect.new(116,116,116,116),Radius=80}}}local function j(k)local l,m=string.match(k,
-'Stroke_(%a+)_([%d%.]+)')m=tonumber(m)local n=string.find(k,'Subtract')and'Subtract'or string.find(k,'Outline')and
+'Stroke_(%a+)_([%d%.]+)')m=tonumber(m)
+local n=string.find(k,'Cutout')and'Cutout'or string.find(k,'Subtract')and'Subtract'or
+ string.find(k,'Outline')and
 'Outline'or string.find(k,'Glass')and'Glass'or'Fill'if m and(l=='Outer'or l=='Inner')then n=l else m=nil end if k==
 'Square'then return n,{TL=false,TR=false,BL=false,BR=false},m end local o,p=string.find(k,'-[TB][LR]')~=nil,{}for q,r in
 next,{'TL','TR','BL','BR'}do p[r]=not o or string.find(k,'-'..r,1,true)~=nil end return n,p,m end local function k(l)
@@ -22083,8 +22085,12 @@ buffer.writeu32(u,0,0xffffff)local v=4 while v<t do local w=math.min(v,t-v)buffe
 return r end local function t(u,v,w,x,y,z)local A,C,D=math.ceil(w*(1+ai*x)),math.ceil(w*(1+ai*y)),math.ceil(z)+1 if u==
 'Outer'then A=math.ceil(w*(1+ai*x)+z)C=math.ceil(w*(1+ai*y)+z)elseif u=='Inner'then A=math.max(A,D)C=math.max(C,D)end
 local E,F,G,H=(v.TL or v.BL)and A or D,(v.TR or v.BR)and A or D,(v.TL or v.TR)and C or D,(v.BL or v.BR)and C or D local
-I,J,K,L=E+F+2,G+H+2,math.max(G,H)+1,u=='Outer'or u=='Inner'local M=(u=='Subtract'or L)and al or ak local N,O=l(w,x,y,M),
-{Vector2.zero,Vector2.zero}local P,R,S,T=p(N,K),(p(O,K))if u=='Subtract'then P=p(l(w,0,0,M),K)S=p(N,K)T=R elseif u==
+I,J,K,L=E+F+2,G+H+2,math.max(G,H)+1,u=='Outer'or u=='Inner'
+local M=(u=='Subtract'or u=='Cutout'or L)and al or ak
+ local N,O=l(w,x,y,M),
+{Vector2.zero,Vector2.zero}local P,R,S,T=p(N,K),(p(O,K))
+if u=='Cutout'then P=R S=p(N,K)T=R elseif u=='Subtract'then P=p(l(w,0,0,M),K)S=p(N,K)T=R
+ elseif u==
 'Outer'then local U,V=Vector2.new(z,z),table.create(#N)for W,X in next,N do V[W]=X+U end P=p(o(V,-z),K)S=p(V,K)T=p({U,U}
 ,K)elseif u=='Inner'then local U,V=Vector2.new(z,z),z<w*0.9 and o(N,z)or{}if#V<2 then V={U,U}end S=p(V,K)T=p({U,U},K)
 elseif u~='Fill'then S=p(m(N,z),K)T=p({Vector2.new(z,z),Vector2.new(z,z)},K)end local U,V=u=='Fill',buffer.create(I*J*4)
@@ -24392,9 +24398,18 @@ function f.Attach(g,Element,Props)
 	local Title=Element.TitleFrame
 	local First,Label=Props.Badge,nil
 	local function Place()
-		-- Right after the last letter, but never outside the title's own width
-		local Room=(Title.AbsoluteSize.X-Label.AbsoluteSize.X)/C.UIScale
-		local X=math.min(Title.TextBounds.X/C.UIScale+Px(4),math.max(Room,0))
+		-- Right after the last letter
+		local Letters=Title.TextBounds.X/C.UIScale
+		local X=Letters+Px(4)
+		if string.find(tostring(Title.AutomaticSize),'X')then
+			-- This title hugs its content, so it grows to hold the badge too. Left keeps the text clear of it.
+			Title.TextXAlignment='Left'
+		else
+			-- Fixed width: follow the alignment and stay inside
+			local Wide,Side=Title.AbsoluteSize.X/C.UIScale,tostring(Title.TextXAlignment)
+			if string.find(Side,'Center')then X+=(Wide-Letters)/2 elseif string.find(Side,'Right')then X+=Wide-Letters end
+			X=math.min(X,math.max(Wide-Label.AbsoluteSize.X/C.UIScale,0))
+		end
 		Label.Position=UDim2.new(0,X,0.5,0)
 	end
 	function Element.Badge(_,Text,Color)
@@ -24660,14 +24675,16 @@ local function NameOf(Element)
 	if type(Name)~='string'or Name==''or Name=='Title'then return nil end
 	return Name
 end
--- Squircle glass outline with a soft glow around it. No strokes. Returns it and a function that fades it out.
+-- Squircle glass outline with a soft glow around it. Returns it and a function that fades it out.
 local function Outline(Parent,Radius,Tag)
 	local Holder=New('Frame',{Name='Outline',Size=UDim2.new(1,0,1,0),BackgroundTransparency=1,ZIndex=100,Parent=Parent},{New('UICorner',{CornerRadius=UDim.new(0,Radius)})})
-	local Shine=C:DynamicShape(Radius,'Squircle',{Name='Shine',Size=UDim2.new(1,0,1,0),ImageColor3=Color3.new(1,1,1),ImageTransparency=0.94,Parent=Holder})
-	local Edge=C:DynamicShape(Radius,'SquircleOutline',{Name='Edge',Size=UDim2.new(1,0,1,0),ImageColor3=Color3.new(1,1,1),ImageTransparency=0.45,ZIndex=2,Parent=Holder},{
-		New('UIGradient',{Rotation=90,Transparency=NumberSequence.new{NumberSequenceKeypoint.new(0,0),NumberSequenceKeypoint.new(1,0.6)}}),
+	local White=Color3.new(1,1,1)
+	local Shine=C:DynamicShape(Radius,'Squircle',{Name='Shine',Size=UDim2.new(1,0,1,0),ImageColor3=White,ImageTransparency=0.92,Parent=Holder})
+	-- Bright where light hits the glass, dimmer in between
+	local Edge=C:DynamicShape(Radius,'SquircleStroke_Inner_2',{Name='Edge',Size=UDim2.new(1,0,1,0),ImageColor3=White,ImageTransparency=0.08,ZIndex=2,Parent=Holder},{
+		New('UIGradient',{Rotation=60,Transparency=NumberSequence.new{NumberSequenceKeypoint.new(0,0),NumberSequenceKeypoint.new(0.5,0.5),NumberSequenceKeypoint.new(1,0.1)}}),
 	})
-	local Glow=New('UIShadow',{BlurRadius=UDim.new(0,16),ShowBehindParent=false,Color=K.ColorOf(Tag),Transparency=0.5,Parent=Holder})
+	local Glow=New('UIShadow',{BlurRadius=UDim.new(0,18),ShowBehindParent=false,Color=K.ColorOf(Tag),Transparency=0.35,Parent=Holder})
 	return Holder,function(Time)
 		K.Tween(Shine,Time,{ImageTransparency=1})
 		K.Tween(Edge,Time,{ImageTransparency=1})
@@ -25194,7 +25211,7 @@ function f.Attach(g,k,Props,Library,Card,HeaderHeight)
 		local Hole=New('Frame',{Name='Hole',BackgroundTransparency=1,ZIndex=2,Parent=Layer})
 		local Round=math.round(12*C.GlobalScale)+3
 		-- Dims the corners outside the squircle too
-		C:DynamicShape(Round,'SquircleSubtract',{Name='Corners',Size=UDim2.new(1,0,1,0),ImageColor3=Color3.new(0,0,0),ImageTransparency=0.4,Parent=Hole})
+		C:DynamicShape(Round,'SquircleCutout',{Name='Corners',Size=UDim2.new(1,0,1,0),ImageColor3=Color3.new(0,0,0),ImageTransparency=0.4,Parent=Hole})
 		Outline(Hole,Round,k.AccentColor)
 		local CardWide=250
 		local Tip=New('Frame',{Name='Card',Size=UDim2.fromOffset(CardWide,120),BackgroundTransparency=1,ZIndex=3,Parent=Layer})
@@ -25252,7 +25269,10 @@ function f.Attach(g,k,Props,Library,Card,HeaderHeight)
 			if not Now then Now=Goal end
 			local Ease=1-math.exp(-Delta*14)
 			for N=1,4 do Now[N]+=(Goal[N]-Now[N])*Ease end
-			local X,Y,W,H=Now[1],Now[2],Now[3],Now[4]
+			-- Whole pixels, so the dark parts meet without a gap
+			local function Snap(V)return math.round(V*Scale)/Scale end
+			local X,Y=Snap(Now[1]),Snap(Now[2])
+			local W,H=Snap(Now[1]+Now[3])-X,Snap(Now[2]+Now[4])-Y
 			Hole.Position,Hole.Size=UDim2.fromOffset(X,Y),UDim2.fromOffset(W,H)
 			Shades[1].Position,Shades[1].Size=UDim2.fromOffset(0,0),UDim2.new(1,0,0,math.max(Y,0))
 			Shades[2].Position,Shades[2].Size=UDim2.fromOffset(0,Y+H),UDim2.new(1,0,0,math.max(View.Y-Y-H,0))
