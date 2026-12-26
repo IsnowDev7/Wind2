@@ -23481,6 +23481,55 @@ function f.New(g,h)
 end
 return f
 end)()end,
+[137]=function()local b,c,d=a(137)local e return(function(...)
+-- Warning: a red glowing alert with a shield icon. Pinned keeps it at the top of its tab.
+local K=d(c.Parent.Parent.ui.Kit)
+local Element=d(c.Parent.Parent.ui.Element)
+local C=K.C
+local f={}
+function f.New(g,h)
+	h.FullWidth=nil
+	h.Icon=h.Icon or'solar:shield-warning-bold'
+	h.IconColor='Red'
+	h.Content=h.Content or''
+	local i=Element:New(h)
+	i.Type='Warning'
+	i.ContentFrame.Visible=h.Content~=''
+	if h.Pinned then i.Holder.LayoutOrder=-1000 end
+	local Glow=K.Glow(i.Holder,h.Window.ElementRadius,{Shadow=true,Fill=0.3,ZIndex=2})
+	local Red='Red'
+	local Pulse=0
+	local function Beat(Power)
+		Glow:To(K.ColorOf(Red),Power,0.8)
+	end
+	-- Gentle breathing glow, so the warning stays noticeable
+	local Live=true
+	task.spawn(function()
+		while Live and i.Holder.Parent do
+			Beat(0.95)
+			task.wait(1.4)
+			if not(Live and i.Holder.Parent)then break end
+			Beat(0.5)
+			task.wait(1.4)
+		end
+	end)
+	-- Set('Title','Content') changes the text
+	function i.Set(j,Title,Content)
+		if Title then i:SetTitle(Title)end
+		if Content then i:SetContent(Content)i.ContentFrame.Visible=Content~=''end
+		Pulse+=1
+		Beat(1)
+		return i
+	end
+	function i.SetVisible(j,Visible)i.Holder.Visible=Visible==true return i end
+	function i.Destroy(j)Live=false i.Holder:Destroy()return i end
+	C.ThemeModule.OnThemeChange:Connect(function()if i.Holder.Parent then Glow:To(K.ColorOf(Red),0.6,0.45)end end)
+	i.Glow=Glow
+	Beat(0.95)
+	return i
+end
+return f
+end)()end,
 [124]=function()local aa,ab,ac=a(124)local ad return(function(...)local ae,af,ag,ah,ai=ac(ab.Parent.Parent.Parent.modules.creator),ac(ab.Parent.Parent.Parent.types),ac(ab.Parent.StretchButton),ac(ab.Parent.Button),ac(ab.Parent.Input)
 -- Lock: covers a feature with a dark layer. Entering the key (or pressing Unlock) removes it.
 local ak={}
@@ -24069,7 +24118,7 @@ SearchBarType,Close:(self:SearchBarType)->SearchBarType}export type BottomButton
 {'FileSystem'}},{89,2,{'Drag'}},{94,2,{'Language'}},{95,2,{'New'}},{96,2,{'Services'}},{87,2,{'Color'}},{88,2,{
 'DefaultProperties'}},{90,2,{'DynamicShape'}},{93,2,{'Icons'}},{100,2,{'Tween'}},{92,2,{'Highlighter'}},{98,2,{'Text'}},
 {99,2,{'Theme'}},{86,2,{'CloneRef'}}}},{84,2,{'config'}},{101,2,{'refraction'}}}},{108,2,{'types'}},{2,1,{'components'},
-{{12,2,{'elements'},{{19,2,{'Divider'}},{126,2,{'Stat'}},{127,2,{'Segmented'}},{128,2,{'HoldButton'}},{129,2,{'Stepper'}},{130,2,{'Radio'}},{131,2,{'RangeSlider'}},{132,2,{'Chips'}},{133,2,{'Console'}},{134,2,{'Banner'}},{135,2,{'Ring'}},{136,2,{'HoldMenu'}},{20,2,{'Dropdown'}},{21,2,{'Group'}},{16,2,{'Checkbox'}},{15,2,{'ButtonGroup'}},
+{{12,2,{'elements'},{{19,2,{'Divider'}},{137,2,{'Warning'}},{126,2,{'Stat'}},{127,2,{'Segmented'}},{128,2,{'HoldButton'}},{129,2,{'Stepper'}},{130,2,{'Radio'}},{131,2,{'RangeSlider'}},{132,2,{'Chips'}},{133,2,{'Console'}},{134,2,{'Banner'}},{135,2,{'Ring'}},{136,2,{'HoldMenu'}},{20,2,{'Dropdown'}},{21,2,{'Group'}},{16,2,{'Checkbox'}},{15,2,{'ButtonGroup'}},
 {26,2,{'Label'}},{18,2,{'Colorpicker'}},{32,2,{'VStack'}},{14,2,{'Button'}},{29,2,{'Slider'}},{33,2,{'Viewport'}},{25,2,
 {'Keybind'}},{31,2,{'Switch'}},{30,2,{'Space'}},{13,2,{'Accordion'}},{28,2,{'Progress'}},{27,2,{'Paragraph'}},{24,2,{
 'Input'}},{23,2,{'Image'}},{17,2,{'Code'}},{22,2,{'HStack'}}}},{34,1,{'ui'},{{50,2,{'Radial'}},{54,2,{'Switch'}},{44,2,{
