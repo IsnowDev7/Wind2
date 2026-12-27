@@ -644,7 +644,7 @@ ImageTransparency=1-Layer[2]
 		})
 	end
 	for k,l in next,i do
-if k~='Radius'and k~='Strength'and k~='Blur'and k~='Light'then
+if k~='Radius'and k~='Strength'and k~='Blur'and k~='Light'and k~='Power'then
  j[k]=l end end
 	return j
 end
