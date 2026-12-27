@@ -24516,6 +24516,242 @@ end
 return f
 end)()end,
 [142]=function()local b,c,d=a(142)local e return(function(...)
+local K=d(c.Parent.Parent.ui.Kit)
+local Picture,Action=d(c.Parent.Parent.ui.Image),d(c.Parent.Parent.ui.Button)
+local C,Px=K.C,K.Px
+local New=function(...)return C:New(...)end
+local Black,White=Color3.new(0,0,0),Color3.new(1,1,1)
+local Style,Direction=Enum.EasingStyle,Enum.EasingDirection
+local f={}
+
+local function Ramp(Rotation,...)
+	local Points={}
+	for _,P in next,{...}do table.insert(Points,NumberSequenceKeypoint.new(P[1],P[2]))end
+	return New('UIGradient',{Rotation=Rotation,Transparency=NumberSequence.new(Points)})
+end
+
+local Motion={
+	pulse={1.6,function(Slot,Scale)
+		K.Tween(Scale,0.22,{Scale=1.22})
+		task.wait(0.22)
+		K.Tween(Scale,0.6,{Scale=1},Style.Back)
+	end},
+	wiggle={2.4,function(Slot)
+		for _,Angle in next,{-16,14,-10,7,0}do
+			K.Tween(Slot,0.1,{Rotation=Angle},Style.Sine)
+			task.wait(0.1)
+		end
+	end},
+	bounce={2.2,function(Slot)
+		K.Tween(Slot,0.2,{Position=UDim2.new(0.5,0,0.5,-Px(5))})
+		task.wait(0.2)
+		K.Tween(Slot,0.55,{Position=UDim2.new(0.5,0,0.5,0)},Style.Bounce)
+	end},
+	spin={2.8,function(Slot)
+		Slot.Rotation=0
+		K.Tween(Slot,1.1,{Rotation=360},Style.Quint,Direction.InOut)
+	end},
+}
+
+function f.New(g,h)
+	local i={__type='Card',Title=h.Title or'Card',Content=h.Content,Image=h.Image,Icon=h.Icon,Locked=h.Locked==true,Animation=h.IconAnimation}
+	local Inset=K.InBox(h.Parent)and Px(5)or 0
+	local Radius=math.max(h.Window.ElementRadius-Inset,4)
+	local Pad,Tile,High=Px(11),Px(36),Px(22)
+	local Accent,OnAccent=K.Accent(h)
+	local Hover,Pressed,Shown=false,false,false
+
+	local Holder=New('Frame',{Name='Card',Size=UDim2.new(1,0,0,0),AutomaticSize='Y',BackgroundTransparency=1,Parent=h.Parent})
+	local Base=New('Frame',{Name='ElementFrame',Size=UDim2.new(1,0,0,0),AutomaticSize='Y',BackgroundTransparency=1,Parent=Holder},{
+		New('UIPadding',{PaddingTop=UDim.new(0,Inset),PaddingBottom=UDim.new(0,Inset),PaddingLeft=UDim.new(0,Inset),PaddingRight=UDim.new(0,Inset)}),
+	})
+	local Space=New('Frame',{Name='Space',Size=UDim2.new(1,0,0,Px(h.Height or 132)),BackgroundTransparency=1,Parent=Base})
+	local Face=New('Frame',{Name='Face',AnchorPoint=Vector2.new(0.5,0.5),Position=UDim2.new(0.5,0,0.5,0),Size=UDim2.new(1,0,1,0),BackgroundTransparency=1,Parent=Space})
+
+	local Clip=New('CanvasGroup',{Name='Clip',Size=UDim2.new(1,0,1,0),BackgroundColor3=Black,BackgroundTransparency=0,Parent=Face},{New('UICorner',{CornerRadius=UDim.new(0,Radius)})})
+	New('Frame',{Name='Tint',Size=UDim2.new(1,0,1,0),ThemeTag={BackgroundColor3=Accent},Parent=Clip},{Ramp(60,{0,0.35},{1,0.85})})
+	local Photo=Picture:New{Image=h.Image,Preview=false,IsStroke=false,ScaleType='Crop',Radius=0,Window=h.Window,Parent=Clip}
+	local Zoom=New('UIScale',{Scale=1,Parent=Photo.ImageFrame})
+	Photo.ImageFrame.Mask:Destroy()
+	Photo.ImageFrame.Name='Photo'
+	Photo.ImageFrame.BackgroundTransparency=1
+	Photo.ImageFrame.AnchorPoint=Vector2.new(0.5,0.5)
+	Photo.ImageFrame.Position=UDim2.new(0.5,0,0.5,0)
+	Photo.ImageFrame.Size=UDim2.new(1,0,1,0)
+	New('Frame',{Name='Shade',Size=UDim2.new(1,0,1,0),BackgroundColor3=Black,BackgroundTransparency=0,ZIndex=2,Parent=Clip},{Ramp(90,{0,0.82},{0.3,0.72},{0.72,0.14},{1,0.02})})
+	local Dim=New('Frame',{Name='Dim',Size=UDim2.new(1,0,1,0),BackgroundColor3=Black,BackgroundTransparency=1,ZIndex=3,Parent=Clip})
+	local Beam=Ramp(20,{0,1},{0.4,1},{0.5,0.68},{0.6,1},{1,1})
+	local Sweep=New('Frame',{Name='Sweep',Size=UDim2.new(1,0,1,0),BackgroundColor3=White,BackgroundTransparency=0,Visible=false,ZIndex=4,Parent=Clip},{Beam})
+
+	local Glow=K.Glow(Face,Radius,{ZIndex=2,Fill=0.26})
+	local Tint=typeof(Accent)=='Color3'and Accent or nil
+	K.Edge(Face,Radius,3)
+	local Hit=New('TextButton',{Name='Hit',Text='',AutoButtonColor=false,BackgroundTransparency=1,Size=UDim2.new(1,0,1,0),ZIndex=4,Parent=Face})
+
+	local Top=New('Frame',{Name='Top',Position=UDim2.fromOffset(Pad,Pad),Size=UDim2.new(1,-Pad*2,0,Px(15)),BackgroundTransparency=1,ClipsDescendants=true,ZIndex=5,Parent=Face},{
+		New('UIListLayout',{FillDirection='Horizontal',VerticalAlignment='Center',Padding=UDim.new(0,Px(4))}),
+	})
+	local function Pill(Text,Order,Fill,Ink,Fade)
+		return New('TextLabel',{Name='Pill',Text=tostring(Text),TextSize=Px(8.5),FontFace=C:SetFont'SemiBold',Size=UDim2.new(0,0,1,0),AutomaticSize='X',BackgroundColor3=not Fill and Black or nil,TextColor3=not Fill and White or nil,BackgroundTransparency=Fade,ThemeTag=Fill and{BackgroundColor3=Fill,TextColor3=Ink}or nil,LayoutOrder=Order,Parent=Top},{
+			New('UICorner',{CornerRadius=UDim.new(1,0)}),
+			New('UIPadding',{PaddingLeft=UDim.new(0,Px(6)),PaddingRight=UDim.new(0,Px(6))}),
+		})
+	end
+
+	local Bottom=New('Frame',{Name='Bottom',AnchorPoint=Vector2.new(0,1),Position=UDim2.new(0,Pad,1,-Pad),Size=UDim2.new(1,-Pad*2,1,-Pad*2),BackgroundTransparency=1,ZIndex=5,Parent=Face})
+	local Badge=New('Frame',{Name='Icon',AnchorPoint=Vector2.new(0,1),Position=UDim2.new(0,0,1,0),Size=UDim2.fromOffset(Tile,Tile),BackgroundTransparency=1,Parent=Bottom})
+	C:DynamicShape(Px(11),'Squircle',{Name='Back',Size=UDim2.new(1,0,1,0),ThemeTag={ImageColor3=Accent},Parent=Badge})
+	K.Edge(Badge,Px(11),3)
+	local Pulse=New('UIScale',{Scale=1})
+	local Slot=New('Frame',{Name='Slot',AnchorPoint=Vector2.new(0.5,0.5),Position=UDim2.new(0.5,0,0.5,0),Size=UDim2.new(1,0,1,0),BackgroundTransparency=1,ZIndex=2,Parent=Badge},{Pulse})
+
+	local Info=New('Frame',{Name='Info',AnchorPoint=Vector2.new(0,1),Position=UDim2.new(0,0,1,0),BackgroundTransparency=1,Parent=Bottom},{
+		New('UIListLayout',{FillDirection='Vertical',VerticalAlignment='Center',Padding=UDim.new(0,Px(1))}),
+	})
+	local function Line(Name,Size,Weight,Fade,Order,Parent)
+		return New('TextLabel',{Name=Name,Text='',TextSize=Px(Size),FontFace=C:SetFont(Weight),TextColor3=White,TextTransparency=Fade,TextXAlignment='Left',TextYAlignment='Center',TextTruncate='AtEnd',BackgroundTransparency=1,Size=UDim2.new(1,0,0,Px(Size+4)),LayoutOrder=Order,Parent=Parent})
+	end
+	local Name=Line('Title',14.5,'SemiBold',0,1,Info)
+	local Text=Line('Content',10,'Medium',0.25,2,Info)
+	Text.TextYAlignment='Top'
+	local Ruler=Line('Ruler',10,'Medium',1,1,Bottom)
+	Ruler.TextTruncate='None'
+
+	local Side=New('Frame',{Name='Action',AnchorPoint=Vector2.new(1,1),Position=UDim2.new(1,0,1,-(Tile-High)/2),Size=UDim2.new(0,0,0,High),AutomaticSize='X',BackgroundTransparency=1,ZIndex=2,Parent=Bottom})
+	local Arrow
+	local function Run(Callback)
+		if i.Locked then
+			if h.OnLocked then task.spawn(h.OnLocked,i)end
+			task.spawn(function()
+				for _,X in next,{-5,5,-3,2,0}do
+					K.Tween(Face,0.06,{Position=UDim2.new(0.5,Px(X),0.5,0)},Style.Sine)
+					task.wait(0.06)
+				end
+			end)
+			return
+		end
+		i:Shine()
+		if Callback then task.spawn(Callback,i)end
+	end
+	if h.ButtonTitle then
+		i.Button=Action:New{Title=h.ButtonTitle,AccentColor=h.ButtonColor or Accent,TitleColor=h.ButtonTitleColor or(h.ButtonColor and'White'or OnAccent),IsTitleBold=true,AutoTitleSize=false,PaddingX=Px(8),Radius=Px(9),Window=h.Window,Library=h.Library,Parent=Side,OnClick=function()Run(h.OnButton or h.OnClick)end}
+	else
+		local Round=New('Frame',{Name='Go',Size=UDim2.fromOffset(High,High),BackgroundColor3=White,BackgroundTransparency=0.84,Parent=Side},{New('UICorner',{CornerRadius=UDim.new(1,0)})})
+		Arrow=K.Icon('solar:alt-arrow-right-linear',Px(12),'White')
+		Arrow.Parent=Round
+	end
+
+	local function Fit()
+		local Total=Base.AbsoluteSize.X/C.UIScale-Inset*2
+		Side.Visible=not i.Locked and(i.Button~=nil or Total>=Px(170))
+		local Lead=Badge.Visible and Tile+Px(9)or 0
+		local Wide=0
+		if Side.Visible then Wide=Side.AbsoluteSize.X/C.UIScale+Px(9)end
+		local Room=math.max(Total-Pad*2-Lead-Wide,0)
+		local Lines=Text.Visible and(Ruler.TextBounds.X/C.UIScale>Room and 2 or 1)or 0
+		local Tall=Lines*Px(12.5)
+		Text.TextWrapped=Lines==2
+		Text.Size=UDim2.new(1,0,0,Tall)
+		Info.Position=UDim2.new(0,Lead,1,0)
+		Info.Size=UDim2.new(0,Room,0,math.max(Tile,Px(18.5)+Px(1)+Tall))
+	end
+	for _,Object in next,{Base,Side}do C:AddSignal(Object:GetPropertyChangedSignal'AbsoluteSize',Fit)end
+	C:AddSignal(Ruler:GetPropertyChangedSignal'TextBounds',Fit)
+
+	local function Feel()
+		local Active=(Hover or Pressed)and not i.Locked
+		local Part=Pressed and 0.97 or 1
+		K.Tween(Face,Pressed and 0.16 or 0.5,{Size=UDim2.new(Part,0,Part,0)},Pressed and Style.Quint or Style.Back)
+		K.Tween(Zoom,0.8,{Scale=Active and 1.08 or 1})
+		Glow:To(Tint or K.ColorOf(Accent),Active and(Pressed and 1 or 0.65)or 0,0.35)
+		if Arrow then K.Tween(Arrow,0.4,{Position=UDim2.new(0.5,Active and Px(2.5)or 0,0.5,0)},Style.Back)end
+	end
+	local function Click(Input)return Input.UserInputType==Enum.UserInputType.MouseButton1 or Input.UserInputType==Enum.UserInputType.Touch end
+	C:AddSignal(Face.MouseEnter,function()Hover=true Feel()end)
+	C:AddSignal(Face.MouseLeave,function()Hover,Pressed=false,false Feel()end)
+	C:AddSignal(Hit.InputBegan,function(Input)if Click(Input)then Pressed=true Feel()end end)
+	C:AddSignal(Hit.InputEnded,function(Input)
+		if not Click(Input)then return end
+		Pressed=false
+		if Input.UserInputType==Enum.UserInputType.Touch then Hover=false end
+		Feel()
+	end)
+	C:AddSignal(Hit.MouseButton1Click,function()Run(h.OnClick)end)
+
+	local Beams=0
+	function i.Shine(j)
+		Beams+=1
+		local Mine=Beams
+		Beam.Offset=Vector2.new(-0.9,0)
+		Sweep.Visible=true
+		K.Tween(Beam,0.75,{Offset=Vector2.new(0.9,0)},Style.Sine,Direction.InOut)
+		task.delay(0.8,function()if Mine==Beams then Sweep.Visible=false end end)
+		return i
+	end
+	local function Draw()
+		for _,Old in next,Slot:GetChildren()do if Old:IsA'GuiObject'then Old:Destroy()end end
+		local Use=i.Locked and'solar:lock-keyhole-bold'or i.Icon
+		Badge.Visible=Use~=nil
+		if Use then K.Icon(Use,Px(19),OnAccent).Parent=Slot end
+		K.Tween(Dim,0.35,{BackgroundTransparency=i.Locked and 0.45 or 1})
+		Fit()
+	end
+	function i.SetTitle(j,Value)i.Title=Value Name.Text=Value return i end
+	function i.SetContent(j,Value)
+		i.Content=Value
+		Text.Visible=Value~=nil and Value~=''
+		Text.Text,Ruler.Text=Value or'',Value or''
+		Fit()
+		return i
+	end
+	function i.SetImage(j,Value)i.Image=Value Photo:Set(Value)Zoom.Scale=1.14 Feel()return i:Shine()end
+	function i.SetIcon(j,Value,Animation)i.Icon=Value i.Animation=Animation or i.Animation Draw()return i end
+	function i.SetLocked(j,Value)i.Locked=Value==true Draw()Feel()return i end
+	function i.SetTags(j,Tags,New)
+		for _,Old in next,Top:GetChildren()do if Old:IsA'GuiObject'then Old:Destroy()end end
+		h.Tags=Tags or{}
+		if New~=nil then h.Badge=New end
+		if h.Badge then Pill(h.Badge,1,h.BadgeColor or Accent,h.BadgeColor and'White'or OnAccent,0)end
+		for N,Tag in next,h.Tags do Pill(Tag,N+1,nil,nil,0.5)end
+		return i
+	end
+	function i.SetBadge(j,Value)return i:SetTags(h.Tags,Value or false)end
+	function i.SetVisible(j,Value)Holder.Visible=Value==true return i end
+
+	local Playing=false
+	local function Animate()
+		if Playing then return end
+		Playing=true
+		task.spawn(function()
+			while Holder.Parent and K.Seen(Face)do
+				local Move=not i.Locked and i.Icon and Motion[i.Animation]
+				if Move then Move[2](Slot,Pulse)end
+				task.wait(Move and Move[1]or 1.5)
+			end
+			Playing=false
+		end)
+	end
+	K.OnSeen(Face,function()
+		if not Shown then
+			Shown=true
+			Zoom.Scale=1.16
+			K.Tween(Zoom,1.1,{Scale=1})
+			Bottom.Position=UDim2.new(0,Pad,1,Px(4))
+			K.Tween(Bottom,0.7,{Position=UDim2.new(0,Pad,1,-Pad)})
+			task.delay(0.35,function()if Holder.Parent then i:Shine()end end)
+		end
+		Animate()
+	end)
+
+	i.Holder,i.Frame,i.Creator=Holder,Base,C
+	i:SetTitle(i.Title)
+	Draw()
+	i:SetContent(i.Content)
+	return i:SetTags(h.Tags)
+end
+return f
+end)()end,
+[143]=function()local b,c,d=a(143)local e return(function(...)
 local K=d(c.Parent.Kit)
 local C,Px=K.C,K.Px
 local f={}
@@ -24615,7 +24851,7 @@ function f.Attach(g,Element,Props)
 end
 return f
 end)()end,
-[143]=function()local b,c,d=a(143)local e return(function(...)
+[144]=function()local b,c,d=a(144)local e return(function(...)
 local C=d(c.Parent.Parent.Parent.modules.creator)
 local f={Folder='WindUI'}
 local function Json()return C.Services.HttpService end
@@ -24690,7 +24926,7 @@ function f.Decode(g,Code)
 end
 return f
 end)()end,
-[144]=function()local b,c,d=a(144)local e return(function(...)
+[145]=function()local b,c,d=a(145)local e return(function(...)
 local K=d(c.Parent.Kit)
 local C,Px=K.C,K.Px
 local New=function(...)return C:New(...)end
@@ -24745,7 +24981,7 @@ function f.New(g,o)
 end
 return f
 end)()end,
-[145]=function()local b,c,d=a(145)local e return(function(...)
+[146]=function()local b,c,d=a(146)local e return(function(...)
 local K=d(c.Parent.Kit)
 local C=K.C
 local Store,Panel=d(c.Parent.Store),d(c.Parent.Panel)
@@ -24834,7 +25070,7 @@ function f.Edit(g,Window,Library)
 end
 return f
 end)()end,
-[146]=function()local b,c,d=a(146)local e return(function(...)
+[147]=function()local b,c,d=a(147)local e return(function(...)
 local f={}
 function f.Attach(g,Dialog,Window,Library)
 	local Name,Drawing='',false
@@ -24933,7 +25169,7 @@ function f.Attach(g,Dialog,Window,Library)
 end
 return f
 end)()end,
-[147]=function()local b,c,d=a(147)local e return(function(...)
+[148]=function()local b,c,d=a(148)local e return(function(...)
 local K=d(c.Parent.Kit)
 local C,Px=K.C,K.Px
 local New=function(...)return C:New(...)end
@@ -25655,7 +25891,7 @@ function f.Attach(g,k,Props,Library,Card,HeaderHeight)
 end
 return f
 end)()end,
-[148]=function()local b,c,d=a(148)local e return(function(...)
+[149]=function()local b,c,d=a(149)local e return(function(...)
 local K=d(c.Parent.Kit)
 local Border,Stretch,Dropdown=d(c.Parent.Border),d(c.Parent.StretchButton),d(c.Parent.Dropdown)
 local C=K.C
@@ -26226,7 +26462,7 @@ function f.Attach(g,k,o)
 end
 return f
 end)()end,
-[149]=function()local b,c,d=a(149)local e return(function(...)
+[150]=function()local b,c,d=a(150)local e return(function(...)
 local f={}
 local Raw={
 	['en-us']="Settings|Reset|Confirm|Performance|Glass refraction|Can be laggy|Customization|Theme|Red|Green|Blue|Opacity|Hue|Saturation|Brightness|Search|Key System|Enter a key|Get key|Cancel|Notification|Close|Show|Anonymous|Profile|Key|Minimize|Locked|Have a premium key? Type it here|Unlock|Wrong key, try again|Hold|Done|Copied|Could not copy|Ready|Total|Other|Nothing here yet|Join server|Retry|Invite not available|Could not connect|Online|Members|Loading|Paste it in your browser|Invalid code|Theme editor|Window|Page|Cards|Text|Accent|Name|Enter a name|That name is taken|Saved|Files cannot be saved here|Nothing selected|Dock|Language|Config|New|Create|Load|Save|Delete|Sure?|Deleted|Selected|Loaded|Auto load|Auto save|No results|Favorites|Open another tab and try again|Keybinds|Tap a key below to change it|Press a key|Key used twice|Presets|Share code|Send it to a friend with the same hub|Paste here|Import|Import failed|Open|Skip|Back|Next|Show tour|Collapse tabs|Hide dock|Main|Player|Combat|Teleport|Visuals|Auto Farm|Walk Speed|Jump Power",
@@ -26382,7 +26618,7 @@ function f.Find(Text,Own,Words)
 end
 return f
 end)()end,
-[150]=function()local b,c,d=a(150)local e return(function(...)
+[151]=function()local b,c,d=a(151)local e return(function(...)
 local K=d(c.Parent.Kit)
 local C=K.C
 local Store=d(c.Parent.Store)
@@ -26574,7 +26810,7 @@ function f.Find(Text)
 end
 return f
 end)()end,
-[151]=function()local b,c,d=a(151)local e return(function(...)
+[152]=function()local b,c,d=a(152)local e return(function(...)
 local K=d(c.Parent.Kit)
 local C,Px=K.C,K.Px
 local New=function(...)return C:New(...)end
@@ -27454,13 +27690,13 @@ SearchBarType,Close:(self:SearchBarType)->SearchBarType}export type BottomButton
 'DefaultProperties'}},{90,2,{'DynamicShape'}},{93,2,{'Icons'}},{100,2,{'Tween'}},{92,2,{'Highlighter'}},{98,2,{'Text'}},
 {99,2,{'Theme'}},{86,2,{'CloneRef'}}}},{84,2,{'config'}},{101,2,{'refraction'}}}},{108,2,{'types'}},{2,1,{'components'},
 {{12,2,{'elements'},{{19,2,{'Divider'}},
-{126,2,{'Stat'}},{127,2,{'Segmented'}},{128,2,{'HoldButton'}},{129,2,{'Stepper'}},{130,2,{'Radio'}},{131,2,{'RangeSlider'}},{132,2,{'Chips'}},{133,2,{'Console'}},{134,2,{'Banner'}},{135,2,{'Ring'}},{136,2,{'HoldMenu'}},{137,2,{'Warning'}},{138,2,{'Graph'}},{139,2,{'Steps'}},{140,2,{'Table'}},{141,2,{'Discord'}},
+{126,2,{'Stat'}},{127,2,{'Segmented'}},{128,2,{'HoldButton'}},{129,2,{'Stepper'}},{130,2,{'Radio'}},{131,2,{'RangeSlider'}},{132,2,{'Chips'}},{133,2,{'Console'}},{134,2,{'Banner'}},{135,2,{'Ring'}},{136,2,{'HoldMenu'}},{137,2,{'Warning'}},{138,2,{'Graph'}},{139,2,{'Steps'}},{140,2,{'Table'}},{141,2,{'Discord'}},{142,2,{'Card'}},
 {20,2,{'Dropdown'}},{21,2,{'Group'}},{16,2,{'Checkbox'}},{15,2,{'ButtonGroup'}},
 {26,2,{'Label'}},{18,2,{'Colorpicker'}},{32,2,{'VStack'}},{14,2,{'Button'}},{29,2,{'Slider'}},{33,2,{'Viewport'}},{25,2,
 {'Keybind'}},{31,2,{'Switch'}},{30,2,{'Space'}},{13,2,{'Accordion'}},{28,2,{'Progress'}},{27,2,{'Paragraph'}},{24,2,{
 'Input'}},{23,2,{'Image'}},{17,2,{'Code'}},{22,2,{'HStack'}}}},{34,1,{'ui'},{{50,2,{'Radial'}},{54,2,{'Switch'}},{44,2,{
 'Element'}},{46,2,{'Input'}},{53,2,{'StretchButton'}},{124,2,{'Lock'}},
-{125,2,{'Kit'}},{142,2,{'Badge'}},{143,2,{'Store'}},{144,2,{'Panel'}},{145,2,{'Themes'}},{146,2,{'Configs'}},{147,2,{'Hub'}},{148,2,{'Dock'}},{149,2,{'Words'}},{150,2,{'Auto'}},{151,2,{'Localization'}},
+{125,2,{'Kit'}},{143,2,{'Badge'}},{144,2,{'Store'}},{145,2,{'Panel'}},{146,2,{'Themes'}},{147,2,{'Configs'}},{148,2,{'Hub'}},{149,2,{'Dock'}},{150,2,{'Words'}},{151,2,{'Auto'}},{152,2,{'Localization'}},
 {39,2,{'Button'}},{38,2,{'BottomButton'}},{55,2,{'Tab'}},{51,2,{
 'Select'}},{41,2,{'Code'}},{36,2,{'AdvancedDialog'}},{45,2,{'Image'}},{48,2,{'Modal'}},{59,2,{'Window'}},{47,2,{
 'KeySystem'}},{37,2,{'Border'}},{58,2,{'Viewport'}},{57,2,{'Tooltip'}},{52,2,{'Slider'}},{56,2,{'Tag'}},{43,2,{
