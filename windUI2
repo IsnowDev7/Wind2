@@ -580,7 +580,7 @@ function g.Glass(h,i)
 not i.Light and f:New('UIShadow',{BlurRadius=UDim.new(0,i.Blur or 12),ShowBehindParent=false,Color=Color3.fromHex'#000000',Transparency=0.4})or nil,
 	})
 	for _,Layer in next,
-{{1.4,0.05}}
+{{1.4,0.07}}
 do
 		f:DynamicShape(i.Radius,'SquircleStroke_Inner_'..Layer[1],{Name='Glow',Size=UDim2.new(1,0,1,0),ImageColor3=Color3.fromHex'#ffffff',
 ImageTransparency=1-Layer[2]
@@ -1100,7 +1100,7 @@ GlassFrame.Position=UDim2.fromOffset(GlassCur.X+GlassCur.W/2,GlassCur.Y+GlassCur
 ae.TweenModule:Tween(GlassFill,0.2,{ImageTransparency=Hold and 0.8 or 0.86}):Play()
 		if Hold then ae.TweenModule:CustomTween(GlassScale,0.55,{Scale=1.1},'Spring')
 		else ae.TweenModule:Tween(GlassScale,0.54,{Scale=1},Enum.EasingStyle.Quint,Enum.EasingDirection.Out):Play()end
-		for Name,Fade in next,{BlackBorder=0.9,WhiteBorder=0.95,BlackShade=0.78,WhiteShade=0.78}do
+		for Name,Fade in next,{BlackBorder=0.9,WhiteBorder=0.93,BlackShade=0.78,WhiteShade=0.78}do
 			ae.TweenModule:Tween(GlassEdge[Name],0.2,{ImageTransparency=Hold and Fade or 1}):Play()
 		end
 		GlassShadow.Visible=Hold
@@ -22839,7 +22839,7 @@ function K.Fit(Box,Content,Extra,Least)
 	Fit()
 end
 function K.Edge(Parent,Radius,ZIndex)
-	return C:DynamicShape(Radius,'SquircleStroke_Inner_2',{Name='Edge',Size=UDim2.new(1,0,1,0),ImageColor3=Color3.new(1,1,1),ImageTransparency=0.95,ZIndex=ZIndex,Parent=Parent},{
+	return C:DynamicShape(Radius,'SquircleStroke_Inner_2',{Name='Edge',Size=UDim2.new(1,0,1,0),ImageColor3=Color3.new(1,1,1),ImageTransparency=0.93,ZIndex=ZIndex,Parent=Parent},{
 		New('UIGradient',{Rotation=60,Transparency=NumberSequence.new{NumberSequenceKeypoint.new(0,0),NumberSequenceKeypoint.new(0.5,0.5),NumberSequenceKeypoint.new(1,0.1)}}),
 	})
 end
@@ -24732,14 +24732,27 @@ function f.New(g,h)
 	function i.SetBadge(j,Value)return i:SetTags(h.Tags,Value or false)end
 	function i.SetVisible(j,Value)Holder.Visible=Value==true return i end
 
+	local Playing=false
+	local function Play()
+		if Playing or not i.Shiny then return end
+		Playing=true
+		task.delay(0.35,function()
+			while i.Shiny and Holder:IsDescendantOf(game)and K.Seen(Face)do
+				i:Shine()
+				task.wait(2)
+			end
+			Playing=false
+		end)
+	end
+	function i.SetShiny(j,Value)i.Shiny=Value==true Play()return i end
 	K.OnSeen(Face,function()
+		Play()
 		if not Shown then
 			Shown=true
 			Zoom.Scale=1.16
 			K.Tween(Zoom,1.1,{Scale=1})
 			Bottom.Position=UDim2.new(0,Pad,1,Px(4))
 			K.Tween(Bottom,0.7,{Position=UDim2.new(0,Pad,1,-Pad)})
-			if i.Shiny then task.delay(0.35,function()if Holder.Parent then i:Shine()end end)end
 		end
 	end)
 
@@ -25757,6 +25770,38 @@ function f.Attach(g,k,Props,Library,Card,HeaderHeight)
 		local Back=K.Button{Text='Back',Color='Foreground',LayoutOrder=2,Parent=Side,OnClick=function()T:Go(T.Index-1)end}
 		local Next=K.Button{Text='Next',Color=k.AccentColor,LayoutOrder=3,Parent=Side,OnClick=function()T:Go(T.Index+1)end}
 		local Target,Now,Beat
+		local Pulls={}
+		local function Reach()
+			Pulls={}
+			local Around=Target and Target.Parent
+			while Around and Around:IsA'GuiObject'do
+				if Around:IsA'ScrollingFrame'then table.insert(Pulls,{Frame=Around,Left=1.2})end
+				Around=Around.Parent
+			end
+		end
+		local function Pull(Delta)
+			for N=#Pulls,1,-1 do
+				local One=Pulls[N]
+				local Page=One.Frame
+				local Pad=Page:FindFirstChildOfClass'UIPadding'
+				local Axis=Page.ScrollingDirection==Enum.ScrollingDirection.X and'X'or'Y'
+				local First=Pad and(Axis=='X'and Pad.PaddingLeft or Pad.PaddingTop).Offset or 0
+				local Last=Pad and(Axis=='X'and Pad.PaddingRight or Pad.PaddingBottom).Offset or 0
+				local From=Page.AbsolutePosition[Axis]+First*C.UIScale
+				local To=Page.AbsolutePosition[Axis]+Page.AbsoluteSize[Axis]-Last*C.UIScale
+				local Low=Target.AbsolutePosition[Axis]
+				local High=Low+Target.AbsoluteSize[Axis]
+				if Low<From-1 or High>To+1 then One.Moving=true end
+				One.Left-=Delta
+				if One.Moving then
+					local At=Page.CanvasPosition
+					local Far=math.max(Page.AbsoluteCanvasSize[Axis]-Page.AbsoluteSize[Axis],0)
+					local Spot=math.clamp(At[Axis]+((Low+High)/2-(From+To)/2)*(1-math.exp(-Delta*10)),0,Far)
+					Page.CanvasPosition=Axis=='X'and Vector2.new(Spot,At.Y)or Vector2.new(At.X,Spot)
+				end
+				if One.Left<=0 then table.remove(Pulls,N)end
+			end
+		end
 		function T.End(_)
 			if Touring~=T then return end
 			Touring=nil
@@ -25779,6 +25824,7 @@ function f.Attach(g,k,Props,Library,Card,HeaderHeight)
 				if Goal.TabFrame then Goal:Select()Target=k.Docked and Goal.DockFrame or Goal.HolderFrame
 				else Target=RootOf(Goal)if Target then k:Reveal(Goal)end end
 			end
+			if type(Goal)=='table'and not Goal.TabFrame then Pulls={}else Reach()end
 			Title.Text=tostring(Step.Title or'')
 			Text.Text=tostring(Step.Content or'')
 			Text.Visible=Text.Text~=''
@@ -25791,6 +25837,7 @@ function f.Attach(g,k,Props,Library,Card,HeaderHeight)
 		T:Go(1)
 		Beat=C.Services.RunService.Heartbeat:Connect(function(Delta)
 			if not(k.Opened or k.DockShown)or not k.Holder.Parent then return T:End()end
+			if Target and Target.Parent then Pull(Delta)end
 			local Scale,Origin,View=C.UIScale,Layer.AbsolutePosition,Layer.AbsoluteSize/C.UIScale
 			local Frame=Target and Target.Parent and Target or k.Holder
 			local P,S=(Frame.AbsolutePosition-Origin)/Scale,Frame.AbsoluteSize/Scale
@@ -27255,7 +27302,7 @@ SetColor('Hover',0.35),TabHoverIcon='Icon',TabHoverTitle='TabHoverForeground',He
 ={Color='White'},[1]={Color='White'}},{[0]=1,[0.5]=1,[0.75]=0.45,[0.91]=0,[1]=0}),HeaderHalfHalfHalfGradient=af:
 SetGradient({[0]={Color='White'},[0.5]={Color='White'},[1]={Color='White'}},{[0]=1,[0.75]=1,[0.875]=0.4,[0.9375]=0,[1]=0
 }),WindowTitle='Foreground',WindowIcon='TertiaryForeground',
-GlassWhiteBorder=af:SetColor('White',0.95)
+GlassWhiteBorder=af:SetColor('White',0.93)
 ,GlassBlackBorder=
 af:SetColor('Black',0.7),GlassBlackBorderTransparent=af:SetColor('GlassBlackBorder',1),GlassWhiteBorderTransparent=af:
 SetColor('GlassWhiteBorder',1),ElementForeground=af:SetColor('Foreground',0),ElementTitle='ElementForeground',
@@ -27314,7 +27361,7 @@ CatpucciniMocha_LocalProperty=Color3.fromHex'#CBA6F7',Island=Color3.fromHex'#fff
 0.96),IslandShadow=af:SetColor('Shadow',0.55),IslandForeground=af:SetColor(Color3.fromHex'#000000',0.05),IslandTitle=
 'IslandForeground',IslandContent=af:SetColor('IslandForeground',0.35),IslandIcon=af:SetColor('IslandForeground',0.35),
 StretchButton=af:SetColor('White',0.55),StretchButton2=af:SetColor('White',0.55),KeySystemInput=af:SetColor('Black',0.9),Button=af:SetColor('White',0.55),Button2=af:SetColor('Foreground',0.55),StretchButtonShadow=af:SetColor(Color3.fromHex'#000000',0.94),
-GlassWhiteBorder=af:SetColor('White',0.95),
+GlassWhiteBorder=af:SetColor('White',0.93),
 GlassBlackBorder=af:SetColor('Black',0.87),SwitchLabelDisabled=af:SetColor(Color3.fromHex'#A4A4AB',
 0),Tab='Panel',Placeholder=af:SetColor('Foreground',0.3),Placeholder2=af:SetColor(Color3.fromRGB(105,105,105),0),Select=
 'Panel',SelectBar='Background',BottomButtonIcon=af:SetColor('Icon',0.3),BottomButtonTitle=af:SetColor('White',1),
