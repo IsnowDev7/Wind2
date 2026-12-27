@@ -1,5 +1,5 @@
 local WindUI = loadstring(game:HttpGet(
-    "https://raw.githubusercontent.com/IsnowDev7/Wind2/7e7d4a8f9c14b6b66fcd32bbebd5cf3a5eb80374/windUI3"
+    "https://raw.githubusercontent.com/IsnowDev7/Wind2/2603c8d90ef1a017587ef52ff776a0b9cc5f726e/windUI3"
 ))()
 
 local Players = game:GetService("Players")
@@ -101,6 +101,12 @@ local Visuals = Window:Tab({
 local Places = Window:Tab({
     Title = "Places",
     Icon = "solar:map-point-bold",
+    Group = 2,
+})
+
+local Notices = Window:Tab({
+    Title = "Notify",
+    Icon = "solar:bell-bold",
     Group = 2,
 })
 
@@ -620,6 +626,124 @@ Aimbot:Card({ Slot = "Bottom", Title = "Update" }):LoadButton({
     OnClick = function()
         task.wait(2)
         return true
+    end,
+})
+
+Notices:Card({ Slot = "Wide", Title = "Style" }):Choice({
+    Title = "Show it in",
+    Options = {
+        "Island",
+        "Card",
+    },
+    Selected = "Island",
+    OnChange = function(value)
+        WindUI:SetNotificationStyle(value)
+    end,
+})
+
+local Types = Notices:Card({ Slot = "Left", Title = "Types" })
+
+for _, Item in {
+    { "Good", "Saved", "Your settings are saved" },
+    { "Info", "New update", "Version 3 is ready" },
+    { "Warn", "High ping", "The game can be slow" },
+    { "Bad", "Failed", "Try again later" },
+} do
+    Types:Button({
+        Title = Item[1],
+        OnClick = function()
+            WindUI:Notify({
+                Type = Item[1],
+                Title = Item[2],
+                Content = Item[3],
+                Duration = 4,
+            })
+        end,
+    })
+end
+
+local Ask = Notices:Card({ Slot = "Top", Title = "With buttons" })
+
+Ask:Button({
+    Title = "Ask a question",
+    OnClick = function()
+        WindUI:Notify({
+            Title = "Rejoin the server?",
+            Content = "You will leave this server",
+            Icon = "solar:restart-bold",
+            ProceedTitle = "Rejoin",
+            CancelTitle = "Stay",
+            OnProceed = function()
+                TeleportService:Teleport(game.PlaceId, LocalPlayer)
+            end,
+            OnCancel = function()
+                print("Stayed")
+            end,
+        })
+    end,
+})
+
+Ask:Button({
+    Title = "Bounce icon",
+    OnClick = function()
+        WindUI:Notify({
+            Style = "Card",
+            Title = "You got a gift",
+            Content = "Open it in the Places tab",
+            Icon = "solar:gift-bold",
+            IconColor = "Primary",
+            IconAnimation = "bounce",
+            Duration = 5,
+        })
+    end,
+})
+
+Notices:Card({ Slot = "Right", Title = "Progress" }):Button({
+    Title = "Download",
+    OnClick = function()
+        local Download = WindUI:IslandProgress({
+            Title = "Downloading",
+            Icon = "solar:download-minimalistic-bold",
+            DoneTitle = "Done",
+        })
+
+        for value = 10, 100, 10 do
+            task.wait(0.4)
+            Download:Set(value)
+        end
+    end,
+})
+
+Notices:Card({ Slot = "Middle", Title = "Queue" }):Button({
+    Title = "Send 6",
+    OnClick = function()
+        for number = 1, 6 do
+            WindUI:Notify({
+                Style = "Card",
+                Title = "Message " .. number,
+                Content = "They wait for their turn",
+                Icon = "solar:chat-round-bold",
+                Duration = 3,
+            })
+        end
+    end,
+})
+
+Notices:Card({ Slot = "Small", Title = "Banner" }):Button({
+    Title = "Show banner",
+    OnClick = function()
+        Window:Alert({
+            Type = "Info",
+            Title = "Server restarts soon",
+            Content = "Save your progress now",
+        })
+    end,
+})
+
+Notices:Card({ Slot = "Bottom", Title = "History" }):Button({
+    Title = "Open history",
+    OnClick = function()
+        WindUI:OpenHistory()
     end,
 })
 
