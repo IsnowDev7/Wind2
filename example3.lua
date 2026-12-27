@@ -1,5 +1,5 @@
 local WindUI = loadstring(game:HttpGet(
-    "https://raw.githubusercontent.com/IsnowDev7/Wind2/b612d60a10497309229ad87b1c8a9e242d79cad6/windUI3"
+    "https://raw.githubusercontent.com/IsnowDev7/Wind2/5f3b5e8928d2cdfe5fc95583d39346f9adc185ae/windUI3"
 ))()
 
 local Players = game:GetService("Players")
@@ -18,12 +18,17 @@ local Accepted = WindUI:KeySystem({
     Title = "Wind UI 3",
     Author = "Key system",
     Body = "Enter the key to open the hub. The key for this example is: wind",
+    Image = Picture,
     Icon = "solar:bolt-bold",
+    IconColor = "Primary",
+    ButtonAccentColor = "Primary",
+    ButtonTitleColor = "PrimaryForeground",
     GetKey = "https://example.com",
     SuccessTitle = "Key accepted",
     Sound = true,
 
     Thumbnail = {
+        Enabled = true,
         Image = Picture,
     },
 
