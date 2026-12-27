@@ -1,5 +1,5 @@
 local WindUI = loadstring(game:HttpGet(
-    "https://raw.githubusercontent.com/IsnowDev7/Wind2/530ba543b91f95d52a59413ac18089c52492a673/windUI2"
+    "https://raw.githubusercontent.com/IsnowDev7/Wind2/0ad618e7347b91608a98089a15f75ca2dcd9afa6/windUI2"
 ))()
 
 WindUI.Creator.ThemeModule:SetTheme("Gold")
@@ -13,87 +13,9 @@ WindUI:Localization({
     AccentColor = AccentColor,
     AccentForegroundColor = AccentForegroundColor,
 
-    Translations = {
-        es = {
-            ["Main"] = "Inicio",
-            ["Inputs"] = "Controles",
-            ["Buttons"] = "Botones",
-            ["Layout"] = "Diseño",
-            ["Status"] = "Estado",
-            ["Data"] = "Datos",
-            ["Settings"] = "Ajustes",
-            ["Premium"] = "Premium",
-            ["Search"] = "Buscar",
-            ["Welcome to Isnow Hub"] = "Te damos la bienvenida a Isnow Hub",
-            ["Auto Farm"] = "Farmeo automático",
-            ["Enable or disable auto farming."] = "Activa o desactiva el farmeo automático.",
-            ["Walk Speed"] = "Velocidad",
-            ["Adjust the player walk speed."] = "Ajusta la velocidad del jugador.",
-            ["Pick favorites"] = "Elegir favoritos",
-            ["Join server"] = "Unirse al servidor",
-            ["Continue"] = "Continuar",
-        },
-
-        pt = {
-            ["Main"] = "Início",
-            ["Inputs"] = "Controles",
-            ["Buttons"] = "Botões",
-            ["Layout"] = "Layout",
-            ["Status"] = "Status",
-            ["Data"] = "Dados",
-            ["Settings"] = "Configurações",
-            ["Premium"] = "Premium",
-            ["Search"] = "Buscar",
-            ["Welcome to Isnow Hub"] = "Boas-vindas ao Isnow Hub",
-            ["Auto Farm"] = "Farm automático",
-            ["Enable or disable auto farming."] = "Ativa ou desativa o farm automático.",
-            ["Walk Speed"] = "Velocidade",
-            ["Adjust the player walk speed."] = "Ajusta a velocidade do jogador.",
-            ["Pick favorites"] = "Escolher favoritos",
-            ["Join server"] = "Entrar no servidor",
-            ["Continue"] = "Continuar",
-        },
-
-        fil = {
-            ["Main"] = "Pangunahin",
-            ["Inputs"] = "Mga Input",
-            ["Buttons"] = "Mga Button",
-            ["Layout"] = "Ayos",
-            ["Status"] = "Katayuan",
-            ["Data"] = "Datos",
-            ["Settings"] = "Mga Setting",
-            ["Premium"] = "Premium",
-            ["Search"] = "Maghanap",
-            ["Welcome to Isnow Hub"] = "Maligayang pagdating sa Isnow Hub",
-            ["Auto Farm"] = "Awtomatikong Farm",
-            ["Enable or disable auto farming."] = "I-on o i-off ang awtomatikong farm.",
-            ["Walk Speed"] = "Bilis ng Lakad",
-            ["Adjust the player walk speed."] = "Baguhin ang bilis ng lakad ng player.",
-            ["Pick favorites"] = "Pumili ng paborito",
-            ["Join server"] = "Sumali sa server",
-            ["Continue"] = "Magpatuloy",
-        },
-
-        id = {
-            ["Main"] = "Utama",
-            ["Inputs"] = "Input",
-            ["Buttons"] = "Tombol",
-            ["Layout"] = "Tata Letak",
-            ["Status"] = "Status",
-            ["Data"] = "Data",
-            ["Settings"] = "Pengaturan",
-            ["Premium"] = "Premium",
-            ["Search"] = "Cari",
-            ["Welcome to Isnow Hub"] = "Selamat datang di Isnow Hub",
-            ["Auto Farm"] = "Farm Otomatis",
-            ["Enable or disable auto farming."] = "Aktifkan atau matikan farm otomatis.",
-            ["Walk Speed"] = "Kecepatan Jalan",
-            ["Adjust the player walk speed."] = "Atur kecepatan jalan pemain.",
-            ["Pick favorites"] = "Pilih favorit",
-            ["Join server"] = "Gabung server",
-            ["Continue"] = "Lanjutkan",
-        },
-    },
+    Translations = loadstring(game:HttpGet(
+        "https://raw.githubusercontent.com/IsnowDev7/Wind2/0ad618e7347b91608a98089a15f75ca2dcd9afa6/languages.lua"
+    ))(),
 
     OnContinue = function(language)
         print("Language:", language)
