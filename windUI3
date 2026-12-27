@@ -34,7 +34,6 @@ function f.Notify(g,Props)
 	local Kind=Kinds[Props.Type]
 	if Kind then
 		Props.Icon,Props.IconColor=Props.Icon or Kind[1],Props.IconColor or Kind[2]
-		if Props.DurationColor==nil then Props.DurationColor=Kind[2]end
 	end
 	local Asks=Props.OnProceed or Props.OnCancel or Props.Confirm or Props.Actions and next(Props.Actions)~=nil
 	local Island=g.Island
@@ -281,7 +280,7 @@ function ag.New(aj,ak)
 	local al:af.NotificationComponentType={
 ID=aj.LastID-1,Icon=ak.Icon,Title=ak.Title or'Notification',Content=ak.Content,Actions=ak.
 Actions or{},Duration=ak.Duration,Radius=ak.Radius or math.round(16*ae.GlobalScale),IsFlat=ak.IsFlat~=false,CanClose=ak.
-CanClose~=false,BackgroundColor=ak.BackgroundColor or'WindowSolid',DurationColor=ak.DurationColor or
+CanClose~=false,BackgroundColor=ak.BackgroundColor or'Notification',DurationColor=ak.DurationColor or
 'NotificationDuration',IconColor=ak.IconColor or'NotificationIcon',TitleColor=ak.TitleColor or'NotificationTitle',
 ContentColor=ak.ContentColor or'NotificationContent',Show=nil,Hide=nil}aj.LastID=al.ID local b,c,d,e=true,math.round(16*
 ae.GlobalScale)*2,math.round(40*ae.GlobalScale),math.round(20*ae.GlobalScale)local function f(g,h,i,j)return ae:New(
@@ -292,9 +291,9 @@ Icon,IconSize=e,IconTheme=al.IconColor}or nil if g then g.AnchorPoint=Vector2.ne
 Content,math.round(10*ae.GlobalScale),ae:SetFont'Regular',al.ContentColor)or nil local j=ae:New('Frame',{Size=UDim2.new(
 1,0,0,c),Position=UDim2.new(2,0,0,0),AutomaticSize='Y',BackgroundTransparency=1},{ae:New('Frame',{Size=UDim2.new(1,0,0,0
 ),AutomaticSize='Y',Name='Content',BackgroundTransparency=1},{ae:New('UICorner',{CornerRadius=UDim.new(0,al.Radius)}),ae
-:New('UIShadow',{Name='Shadow',BlurRadius=UDim.new(0,48),ThemeTag={Color='ShadowHidden'}}),ae:New('Frame',{Size=UDim2.new(1,-2
+:New('UIShadow',{Name='Shadow',BlurRadius=UDim.new(0,48),ThemeTag={Color='Shadow'}}),ae:New('Frame',{Size=UDim2.new(1,-2
 ,1,-2),AnchorPoint=Vector2.new(0.5,0.5),Position=UDim2.new(0.5,0,0.5,0),BackgroundTransparency=1},{ae:New('UICorner',{
-CornerRadius=UDim.new(0,al.Radius)})}),al.Duration and ae:New('CanvasGroup',{Size=
+CornerRadius=UDim.new(0,al.Radius)}),ae:New('UIBlur',{Strength='Heavy'})}),al.Duration and ae:New('CanvasGroup',{Size=
 UDim2.new(1,0,1,0),Name='Duration',BackgroundTransparency=1,ZIndex=9999},{ae:New('UICorner',{CornerRadius=UDim.new(0,al.
 Radius)}),ae:DynamicShape(al.Radius,'Squircle',{Name='Bar',Size=UDim2.new(0,0,0,3),ThemeTag={ImageColor3=al.
 DurationColor}})})or nil,ae:DynamicShape(al.Radius,'Squircle',{Size=UDim2.new(1,0,0,0),AutomaticSize='Y',
@@ -313,7 +312,7 @@ ae.GlobalScale))})})}),ae:New('UIListLayout',{FillDirection='Vertical',Padding=U
 nil})})})local k=ae:New('Frame',{Size=UDim2.new(1,0,0,0),BackgroundTransparency=1,Parent=aj.Container,LayoutOrder=al.ID}
 ,{j})
 if g and ak.IconAnimation~=false then ac(ab.Parent.Kit).Animate(g,ak.IconAnimation or'wiggle')end
-if al.CanClose then local l=ai:New{Icon='lucide:x',Size=22,IconSize=13,AccentColor='MarkerSolid',Parent=j,Window=
+if al.CanClose then local l=ai:New{Icon='lucide:x',Size=22,IconSize=13,AccentColor='StretchButton',Parent=j,Window=
 al,OnClick=function()al:Hide()end}l.HolderFrame.Position=UDim2.new(0,4,0,4)l.HolderFrame.AnchorPoint=Vector2.new(0.5,0.5
 )end ae:AddSignal(j:GetPropertyChangedSignal'AbsoluteSize',function()if b then return end k.Size=UDim2.new(1,0,0,j.AbsoluteSize.Y/(ae.UIScale*ag.Zoom.Scale))end)local function l()if next(al.Actions)==nil then return end for m,n in next,j.Content.VStack.Buttons:
 GetChildren()do if not table.find({'UIListLayout','UIPadding'},n.ClassName)then n:Destroy()end end for m,n in next,al.
