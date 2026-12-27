@@ -1,5 +1,5 @@
 local WindUI = loadstring(game:HttpGet(
-    "https://raw.githubusercontent.com/IsnowDev7/Wind2/23bf1c84289ee7d51cbdca41423d662702bc7c70/windUI3"
+    "https://raw.githubusercontent.com/IsnowDev7/Wind2/c3caf60885231c1e4077c75a57510e8a0c229ca2/windUI3"
 ))()
 
 local Players = game:GetService("Players")
@@ -51,11 +51,13 @@ local PlayerTab = Window:Tab({
 local Visuals = Window:Tab({
     Title = "Visuals",
     Icon = "solar:eye-bold",
+    Group = 2,
 })
 
 local Places = Window:Tab({
     Title = "Places",
     Icon = "solar:map-point-bold",
+    Group = 2,
 })
 
 local Settings = Window:Tab({
@@ -104,6 +106,18 @@ Left:Dropdown({
     AllowNone = false,
     OnChange = function(value)
         print("Weapon:", value)
+    end,
+})
+
+Main:Card("Small"):Button({
+    Title = "Teleport to spawn",
+    OnClick = function()
+        local Character = LocalPlayer.Character
+        local Spawn = workspace:FindFirstChildWhichIsA("SpawnLocation", true)
+
+        if Character and Spawn then
+            Character:PivotTo(Spawn.CFrame + Vector3.new(0, 5, 0))
+        end
     end,
 })
 
