@@ -1509,7 +1509,7 @@ function g.Glass(h,i)
 not i.Light and f:New('UIShadow',{BlurRadius=UDim.new(0,i.Blur or 12),ShowBehindParent=false,Color=Color3.fromHex'#000000',Transparency=0.4})or nil,
 	})
 	for _,Layer in next,
-{{1.4,i.Power or 0.07}}
+{{1.4,i.Power or 0.12}}
 do
 		f:DynamicShape(i.Radius,'SquircleStroke_Inner_'..Layer[1],{Name='Glow',Size=UDim2.new(1,0,1,0),ImageColor3=Color3.fromHex'#ffffff',
 ImageTransparency=1-Layer[2]
@@ -2164,7 +2164,7 @@ do
 		if not g.Parent then return end
 		local Alone=not Grouped()
 		if Alone and not Rim then
-			Rim=ac(ab.Parent.Border):Glass{Radius=aj.Radius,Name='GlassRim',Light=true,Power=0.14,ZIndex=5,Parent=g}
+			Rim=ac(ab.Parent.Border):Glass{Radius=aj.Radius,Name='GlassRim',Light=true,Power=0.2,ZIndex=5,Parent=g}
 			Fit()
 		end
 		if Rim then Rim.Visible=Alone end
@@ -7391,7 +7391,7 @@ function f.New(g,h)
 		New('UIGradient',{Rotation=90,Transparency=NumberSequence.new{NumberSequenceKeypoint.new(0,0.1),NumberSequenceKeypoint.new(1,0.45)}}),
 	})
 	local Glow=K.Glow(Card,Radius,{ZIndex=2})
-	d(c.Parent.Parent.ui.Border):Glass{Radius=Radius,Name='GlassRim',Light=true,Power=0.14,ZIndex=3,Parent=Card}
+	d(c.Parent.Parent.ui.Border):Glass{Radius=Radius,Name='GlassRim',Light=true,Power=0.2,ZIndex=3,Parent=Card}
 	local Content=New('Frame',{Name='Content',Size=UDim2.new(1,0,1,0),BackgroundTransparency=1,ZIndex=4,Parent=Card},{
 		New('UIPadding',{PaddingTop=UDim.new(0,Pad),PaddingBottom=UDim.new(0,Pad),PaddingLeft=UDim.new(0,10),PaddingRight=UDim.new(0,10)}),
 	})
@@ -9593,7 +9593,7 @@ local SPEED=430
 local TOP,BAR,GAP,RADIUS,GRID,BLEED=60,54,12,30,470,60
 local CELL,SPACE,INSET=42,4,6
 local HEAD,EDGE=40,12
-local RIM=0.14
+local RIM=0.2
 local Slots={'Left','Top','Right','Middle','Wide','Bottom','Small'}
 local Places={
 	Small={0,0,290,98},Left={0,110,290,360},Top={302,0,466,210},Right={780,0,200,210},
@@ -9795,6 +9795,27 @@ function f.New(g,h,Library)
 		end
 		Shells[Order]={Order=Order,Name=Name,Frame=Shell,Motion=Motion,Stages=Stages}
 	end
+	local function Sweep(Item,Wait)
+		task.delay(Wait,function()
+			if w.Destroyed or not Item.Frame.Parent then return end
+			for _,Rim in next,Item.Frame.Glass:GetChildren()do
+				local Light=(Rim.Name=='GlassRim'or Rim.Name=='PanelRim')and Rim:FindFirstChild'Glow'
+				if Light then
+					local Turn=Light.UIGradient
+					Turn.Rotation=90
+					K.Tween(Turn,1.5,{Rotation=450},Enum.EasingStyle.Cubic,Enum.EasingDirection.InOut)
+					K.Tween(Light,0.35,{ImageTransparency=0.35},Sine)
+					task.delay(0.75,function()K.Tween(Light,0.9,{ImageTransparency=0.88},Sine)end)
+				end
+			end
+		end)
+	end
+	local function Cascade(Card,Wait)
+		local Flow=Card.List.UIListLayout
+		C.TweenModule:StopTween(Flow,'Padding')
+		Flow.Padding=UDim.new(0,30)
+		task.delay(Wait,function()K.Tween(Flow,0.75,{Padding=UDim.new(0,4)})end)
+	end
 	local function Home(Item)
 		local Place=w.Current and w.Current.Places[w.Current.Map[Item.Order]]or Places[Item.Name]
 		return At(Place[1],Place[2]),At(Place[3],Place[4])
@@ -9853,6 +9874,18 @@ function f.New(g,h,Library)
 		if Shown then Marker.Visible=true end
 		local Wide=Shown and Cell.Wide or 0
 		Go(Marker,{Position=Shown and At(Cell.X+Wide/2,BAR/2)or Marker.Position,Size=At(Wide,CELL)})
+	end
+	local function Stretch()
+		local Cell=w.Current.Cell
+		if not Cell.Shown or not Marker.Visible then return end
+		local Spot,Wide=Marker.Position.X.Offset,Marker.Size.X.Offset
+		local Goal=Cell.X+Cell.Wide/2
+		local Left,Right=math.min(Spot-Wide/2,Goal-Cell.Wide/2),math.max(Spot+Wide/2,Goal+Cell.Wide/2)
+		K.Tween(Marker,0.2,{Position=At((Left+Right)/2,BAR/2),Size=At(Right-Left,CELL-8)},Sine)
+		task.delay(0.17,function()
+			if w.Destroyed or w.Current.Cell~=Cell or not Cell.Shown then return end
+			K.Tween(Marker,0.65,{Position=At(Cell.X+Cell.Wide/2,BAR/2),Size=At(Cell.Wide,CELL)},Back)
+		end)
 	end
 	local function Snap(Object,Goal)for Key,Value in next,Goal do Object[Key]=Value end end
 
@@ -10112,6 +10145,15 @@ function f.New(g,h,Library)
 			table.insert(Card.Elements,Made)
 			Made.Holder=Made.Holder or Made.Frame
 			table.insert(w.AllElements,Made)
+			local Holder,Light,Touch=Made.Holder,nil,0
+			On(Holder.InputBegan,function(Input)
+				if not C:IsInputClick(Input)then return end
+				Light=Light or K.Glow(Holder,w.ElementRadius,{Shadow=false,ZIndex=40})
+				Touch+=1
+				local Mine=Touch
+				Light:To(Color3.new(1,1,1),0.45,0.12)
+				task.delay(0.16,function()if Mine==Touch and Holder.Parent then Light:To(Color3.new(1,1,1),0,0.7)end end)
+			end)
 			if Props.Flag then w.AllElementsWithFlag[Props.Flag]=Made end
 			return Made
 		end
@@ -10296,8 +10338,13 @@ function f.New(g,h,Library)
 			return Settle()
 		end
 		local Side=Tab.Cell.Rank>Last.Cell.Rank and 1 or-1
-		Arrange(0.45,Quint,Out,true)
-		Shift(0.55)
+		Arrange(0.55,Quint,Out,true)
+		Stretch()
+		Shift(0.62)
+		if Tab.IconFrame then
+			Tab.IconFrame.Rotation=-28*Side
+			K.Tween(Tab.IconFrame,0.8,{Rotation=0},Back)
+		end
 		for Order,Item in next,Shells do
 			local function Play(Card,Stage,Show)
 				if#Card.Elements==0 and Card.Label.Text==''then Card.Page.Visible=Show return end
@@ -10305,7 +10352,7 @@ function f.New(g,h,Library)
 				Card.Page.Parent=Slide
 				Stage.Size=Card.Page.Size
 				Stage.GroupTransparency=Show and 1 or 0
-				Slide.Position=Show and At(26*Side,0)or At(0,0)
+				Slide.Position=Show and At(44*Side,0)or At(0,0)
 				Stage.Visible=true
 				Card.Page.Visible=true
 				if not Show then
@@ -10313,16 +10360,19 @@ function f.New(g,h,Library)
 					K.Tween(Slide,0.14,{Position=At(-14*Side,0)})
 					return
 				end
-				task.delay(0.08,function()
+				local Along=Home(Item).X.Offset/WIDTH
+				local Late=0.08+(Side>0 and Along or 1-Along)*0.18
+				Cascade(Card,Late)
+				task.delay(Late,function()
 					if Mine~=Flip then return end
-					K.Tween(Stage,0.26,{GroupTransparency=0},Sine)
-					K.Tween(Slide,0.4,{Position=At(0,0)})
+					K.Tween(Stage,0.32,{GroupTransparency=0},Sine)
+					K.Tween(Slide,0.65,{Position=At(0,0)})
 				end)
 			end
 			Play(Last.Cards[Order],Item.Stages[1],false)
 			Play(Tab.Cards[Order],Item.Stages[2],true)
 		end
-		task.delay(0.5,function()if Mine==Flip and not w.Destroyed then Settle()end end)
+		task.delay(0.95,function()if Mine==Flip and not w.Destroyed then Settle()end end)
 	end
 
 	local Folders=0
@@ -10589,6 +10639,8 @@ function f.New(g,h,Library)
 					Card.Page.Parent=Stage.Slide
 					Stage.Size,Stage.GroupTransparency,Stage.Slide.Position=Card.Page.Size,1,At(0,20)
 					Stage.Visible,Card.Page.Visible=true,true
+					Cascade(Card,0)
+					Sweep(Item,0.1)
 					K.Tween(Stage,0.35,{GroupTransparency=0},Sine)
 					K.Tween(Stage.Slide,0.65,{Position=At(0,0)},Back)
 				end)
@@ -10607,51 +10659,107 @@ function f.New(g,h,Library)
 			Shift(0)
 		end)
 	end
+	local function Harbor()
+		if not Island.Root.Visible then return At(WIDTH/2-45,-TOP-120)end
+		local P,S,Q=Island.Pill.AbsolutePosition,Island.Pill.AbsoluteSize,Root.AbsolutePosition
+		return At((P.X+S.X/2-Q.X)/C.UIScale-45,(P.Y+S.Y/2-Q.Y)/C.UIScale-TOP-15)
+	end
+	local function Reveal(Item)
+		local Card=w.Current and w.Current.Cards[Item.Order]
+		if not Card then return end
+		local Stage=Item.Stages[2]
+		Card.Page.Parent=Stage.Slide
+		Stage.Size,Stage.GroupTransparency,Stage.Slide.Position=Card.Page.Size,1,At(0,24)
+		Stage.Visible,Card.Page.Visible=true,true
+		Cascade(Card,0)
+		K.Tween(Stage,0.35,{GroupTransparency=0},Sine)
+		K.Tween(Stage.Slide,0.7,{Position=At(0,0)},Back)
+	end
 	local function Show(State)
 		Turn+=1
-		local Mine=Turn
+		Flip+=1
+		local Mine,Page=Turn,Flip
+		local Fresh=State and not Body.Visible
+		Settle()
 		Body.Parent=Fade
 		Body.Visible=true
-		local Time=State and 0.6 or 0.26
-		local Style,Way=State and Back or Quint,State and Out or In
-		K.Tween(Fade,State and 0.4 or Time,{GroupTransparency=State and 0 or 1},Sine,Out)
-		local function Slide(Object,Rest,Offset,Wait,Item)
+		Grid.Parent,Grid.Position,Grid.Size,Grid.ZIndex=Static,At(0,TOP),UDim2.new(1,0,0,GRID),2
+		K.Tween(Fade,State and 0.45 or 0.3,{GroupTransparency=State and 0 or 1},Sine,Out)
+		local function Slide(Object,Rest,Offset,Wait)
 			if State then Object.Position=Rest+Offset end
 			task.delay(State and Wait or 0,function()
-				if Item then Rest=Home(Item)end
-				if Mine==Turn then K.Tween(Object,Time,{Position=State and Rest or Rest+Offset},Style,Way)end
+				if Mine==Turn then K.Tween(Object,State and 0.8 or 0.3,{Position=State and Rest or Rest+Offset},State and Back or Quint,State and Out or In)end
 			end)
 		end
-		Slide(Names,At(0,0),At(-40,0),0.05)
-		Slide(Controls,UDim2.new(1,0,0,0),At(40,0),0.1)
-		Slide(Dock,UDim2.new(0,0,1,0),At(0,40),0.12)
+		Slide(Names,At(0,0),At(-40,0),0.2)
+		Slide(Controls,UDim2.new(1,0,0,0),At(40,0),0.25)
+		Slide(Dock,UDim2.new(0,0,1,0),At(0,40),0.3)
+		Rolled=true
 		if State then
-			Rolled=true
 			Arrange(0)
-			task.delay(0.22,function()
+			task.delay(0.4,function()
 				if Mine~=Turn then return end
 				Rolled=false
 				Arrange(0.75,Back)
 			end)
 		else
-			Rolled=true
 			Arrange(0.24,Quint,In)
 		end
-		for Order,Item in next,Shells do
-			local Rest,Size=Home(Item)
-			C.TweenModule:StopTween(Item.Frame,'Size')
-			Item.Frame.Size=Size
-			local Wait=0.05+Rest.Y.Offset/GRID*0.26+Rest.X.Offset/WIDTH*0.16
-			Slide(Item.Frame,Rest,At(0,State and 44 or 24),Wait,Item)
+		local Port,Tiny=Harbor(),At(90,30)
+		local Deck={}
+		for _,Item in next,Shells do table.insert(Deck,Item)end
+		table.sort(Deck,function(One,Two)
+			local A,B=Home(One),Home(Two)
+			return A.Y.Offset*2+math.abs(A.X.Offset-WIDTH/3)<B.Y.Offset*2+math.abs(B.X.Offset-WIDTH/3)
+		end)
+		for Order,Item in next,Deck do
+			local Frame=Item.Frame
+			local Card=w.Current and w.Current.Cards[Item.Order]
+			C.TweenModule:StopTween(Frame,'Size')
+			C.TweenModule:StopTween(Frame,'Position')
+			if Card then Card.Page.Visible=false end
 			if State then
-				Item.Motion.Pop(0.86,0.7+Wait)
+				if Fresh then Frame.Position,Frame.Size=Port,Tiny end
+				Frame.ZIndex=20-Order
+				local Wait=0.03+(Order-1)*0.055
+				task.delay(Wait,function()
+					if Mine~=Turn then return end
+					local Spot,Size=Home(Item)
+					K.Tween(Frame,0.85,{Position=Spot},Back)
+					K.Tween(Frame,0.7,{Size=Size})
+				end)
+				Sweep(Item,Wait+0.4)
+				task.delay(Wait+0.32,function()if Mine==Turn and Page==Flip then Reveal(Item)end end)
 			else
-				Item.Motion.Shrink(0.86,Time)
+				Frame.ZIndex=Order
+				if Card then
+					local Stage=Item.Stages[1]
+					Card.Page.Parent=Stage.Slide
+					Stage.Size,Stage.GroupTransparency,Stage.Slide.Position=Card.Page.Size,0,At(0,0)
+					Stage.Visible,Card.Page.Visible=true,true
+					K.Tween(Stage,0.13,{GroupTransparency=1},Sine)
+				end
+				task.delay(0.1+(Order-1)*0.025,function()
+					if Mine~=Turn then return end
+					if Card then Card.Page.Visible=false end
+					K.Tween(Frame,0.4,{Position=Port},Quint,In)
+					K.Tween(Frame,0.36,{Size=Tiny},Quint,In)
+				end)
 			end
 		end
-		task.delay(State and 1.15 or Time+0.03,function()
+		Island:Gulp(State and 0 or 0.45)
+		task.delay(State and 1.6 or 0.68,function()
 			if Mine~=Turn or w.Destroyed then return end
-			if State then Body.Parent=Static else Body.Visible=false end
+			Body.Parent=Static
+			Grid.Parent=Body
+			for _,Item in next,Shells do Item.Frame.ZIndex=1 end
+			if not State then
+				Body.Visible=false
+				Settle()
+			else
+				if Page==Flip then Settle()end
+			end
+			Shift(0)
 		end)
 	end
 	function w.Open()
@@ -10689,10 +10797,10 @@ function f.New(g,h,Library)
 		local Index=table.find(Library.Windows,w)
 		if Index then table.remove(Library.Windows,Index)end
 		if#Library.Windows==0 then
-			Island:Destroy()
+			task.delay(0.5,Island.Destroy)
 			if Library.Stats then Library.Stats:Destroy()end
 		else Island:SetWindow(Library.Windows[#Library.Windows])end
-		task.delay(0.34,function()
+		task.delay(0.85,function()
 			for _,Link in next,Links do Link:Disconnect()end
 			Root:Destroy()
 			Dark:Destroy()
@@ -11426,6 +11534,13 @@ function f.New(g,Library)
 		end
 		return i
 	end
+	function i.Gulp(_,Wait)
+		task.delay(Wait or 0,function()
+			if i.Gone or i.State=='Panel'then return end
+			K.Tween(Pill.Press,0.13,{Scale=1.14},Quint)
+			task.delay(0.13,function()if not i.Gone then K.Tween(Pill.Press,0.6,{Scale=1},Back)end end)
+		end)
+	end
 	function i.Refresh()
 		local w=i.Window
 		if not w then return end
@@ -11496,7 +11611,7 @@ local K,Border=d(c.Parent.Kit),d(c.Parent.Border)
 local C=K.C
 local Back=Enum.EasingStyle.Back
 local f={}
-function f.Rim(g,Parent,Radius,ZIndex)return Border:Glass{Radius=Radius,Name='GlassRim',Light=true,Power=0.14,ZIndex=ZIndex or 5,Parent=Parent}end
+function f.Rim(g,Parent,Radius,ZIndex)return Border:Glass{Radius=Radius,Name='GlassRim',Light=true,Power=0.2,ZIndex=ZIndex or 5,Parent=Parent}end
 local function Solid(Radius,Tag,Inset,ZIndex)
 	return C:DynamicShape(Radius-Inset,'Squircle',{Name=Tag,Size=UDim2.new(1,-Inset*2,1,-Inset*2),AnchorPoint=Vector2.new(0.5,0.5),Position=UDim2.new(0.5,0,0.5,0),ZIndex=ZIndex,ThemeTag={ImageColor3=Tag}})
 end
