@@ -8781,7 +8781,8 @@ local Back,Quint,Sine=Enum.EasingStyle.Back,Enum.EasingStyle.Quint,Enum.EasingSt
 local In,Out,Both=Enum.EasingDirection.In,Enum.EasingDirection.Out,Enum.EasingDirection.InOut
 local HIGH,GAP,PANEL=40,8,340
 local BELL='solar:bell-bold-duotone'
-local STICK=46
+local STICK,DROPS=46,56
+local SPREAD=64
 local Ease={
 	Quint=function(A)return 1-(1-A)^5 end,
 	Back=function(A)A-=1 return 1+2.7*A^3+1.7*A^2 end,
@@ -8835,7 +8836,8 @@ function f.New(g,Library)
 			Press,
 			New('UICorner',{CornerRadius=UDim.new(0,HIGH/2)}),
 			New('UIShadow',{BlurRadius=UDim.new(0,30),ThemeTag={Color='IslandShadow'}}),
-			C:DynamicShape(HIGH/2,'Squircle',{Name='Fill',Size=UDim2.new(1,0,1,0),ThemeTag={ImageColor3='Island'}}),
+			New('Frame',{Name='Solid',AnchorPoint=Vector2.new(0.5,0.5),Position=UDim2.new(0.5,0,0.5,0),Size=Name=='Bell'and UDim2.new(1,0,1,0)or UDim2.new(1,-1,1,-1),BorderSizePixel=0,ThemeTag={BackgroundColor3='Island'}},{New('UICorner',{CornerRadius=Name=='Bell'and UDim.new(1,0)or UDim.new(0,HIGH/2)})}),
+			Name~='Bell'and C:DynamicShape(HIGH/2,'Squircle',{Name='Fill',Size=UDim2.new(1,0,1,0),ThemeTag={ImageColor3='Island'}})or nil,
 			Border:Glass{Radius=HIGH/2,Name='GlassRim',ZIndex=6},
 		})
 		local function To(Value,Time,Style)K.Tween(Press,Time,{Scale=Value},Style)end
@@ -8889,7 +8891,7 @@ function f.New(g,Library)
 
 	local Rest=Layer('Rest',UDim2.new(1,0,1,0))
 	local RestIcon=New('Frame',{Name='Icon',Position=At(14,0),Size=UDim2.new(0,20,1,0),BackgroundTransparency=1,Parent=Rest.Hold})
-	local RestTitle=K.Text{Name='Title',Text='',TextSize=15,Weight='SemiBold',Color='IslandForeground',Position=At(42,0),Size=UDim2.new(1,-50,1,0),Parent=Rest.Hold}
+	local RestTitle=K.Text{Name='Title',Text='',TextSize=15,Weight='SemiBold',Color='IslandForeground',TextXAlignment='Right',TextTruncate='AtEnd',Position=At(42,0),Size=UDim2.new(1,-60,1,0),Parent=Rest.Hold}
 
 	local Panel=Layer('History',At(PANEL,150))
 	local Head=New('Frame',{Name='Head',Size=UDim2.new(1,0,0,46),BackgroundTransparency=1,Parent=Panel.Hold},{
@@ -8945,66 +8947,67 @@ function f.New(g,Library)
 		local Room=Gui.AbsoluteSize.X/Scale-24
 		if i.State=='Panel'then return math.min(PANEL,Room)end
 		if i.State=='Note'and i.Current then return math.min(i.Current.Wide(Room),Room)end
-		return math.min(42+Long(RestRuler)+18,Room-HIGH-GAP)
+		return math.min(42+SPREAD+Long(RestRuler)+18,Room-HIGH-GAP)
 	end
 	local function Tall()
 		if i.State~='Panel'then return HIGH end
 		local Room=(Gui.AbsoluteSize.Y-Root.AbsolutePosition.Y)/Scale-16
 		return math.max(math.min(56+math.max(#i.List,1)*55,330,Room),120)
 	end
-	local Bridge=New('Frame',{Name='Droplet',Size=At(0,0),BackgroundTransparency=1,Visible=false,ZIndex=3,Parent=Root})
-	local Columns={}
-	local function Column(Index)
-		if not Columns[Index]then
-			local function Slice()return New('Frame',{Name='Slice',AnchorPoint=Vector2.new(0,0.5),BorderSizePixel=0,Parent=Bridge})end
-			Columns[Index]={Slice(),Slice()}
-		end
-		return Columns[Index]
+	local Bridge=New('Frame',{Name='Droplet',Size=At(0,0),BackgroundTransparency=1,ZIndex=0,Parent=Root})
+	local Drops,Rims,Poured={},{},0
+	for Index=1,DROPS do
+		Drops[Index]=New('Frame',{Name='Drop',AnchorPoint=Vector2.new(0.5,0.5),Position=At(0,HIGH/2),Size=At(2,2),BorderSizePixel=0,BackgroundTransparency=1,Parent=Bridge},{New('UICorner',{CornerRadius=UDim.new(1,0)})})
 	end
+	for _,Object in next,{Pill,Bell}do table.insert(Rims,{Object.GlassRim.Glow,Object.GlassRim.Glow.ImageTransparency})end
 	local Now={Wide=HIGH,Tall=HIGH,Side=0,Bell=0,Drop=1,Stick=0}
 	local Moves,Loop={},nil
 	local function Pour()
-		local Stick=Now.Stick*Scale
-		local Shown=Bell.Visible and Stick>1
-		Bridge.Visible=Shown
-		if not Shown then return end
-		local Left,Right=(Now.Side+Now.Wide/2-HIGH/2)*Scale,Now.Bell*Scale
-		local One,Two=HIGH/2*Scale,HIGH/2*Now.Drop*Scale
-		local Color=K.ColorOf'Island'
-		local Middle=Gui.AbsoluteSize.X/2
-		local First=math.ceil(Middle+Left)-Middle
-		local Last=Right-Two*0.56
-		local function Field(X,Y)
-			local A,B=math.sqrt((X-Left)^2+Y*Y)-One,math.sqrt((X-Right)^2+Y*Y)-Two
-			local Blend=math.max(Stick-math.abs(A-B),0)/Stick
-			return math.min(A,B)-Blend*Blend*Stick/4
-		end
-		local Index=0
-		for X=First,Last do
-			local Middle=X+0.5
-			local Base=math.max(One*One-(Middle-Left)^2,Two*Two-(Middle-Right)^2,0)^0.5
-			local Most=One+(Two-One)*math.clamp((Middle-Left)/math.max(Right-Left,1),0,1)
-			if Field(Middle,0)<0 and Most>Base+0.3 then
-				local Low,High=0,Most
-				for _=1,11 do
-					local Y=(Low+High)/2
-					if Field(Middle,Y)<0 then Low=Y else High=Y end
+		local Used=0
+		local Stick=Bell.Visible and Now.Stick or 0
+		for _,Rim in next,Rims do Rim[1].ImageTransparency=1-(1-Rim[2])*(1-math.min(Stick/12,1))end
+		if Stick>1 then
+			local Left,Right=Now.Side+Now.Wide/2-HIGH/2,Now.Bell
+			local One,Two=HIGH/2,HIGH/2*Now.Drop
+			local Reach=Right-Left
+			local Color=K.ColorOf'Island'
+			local function Field(X,Y)
+				local A,B=math.sqrt(X*X+Y*Y)-One,math.sqrt((X-Reach)^2+Y*Y)-Two
+				local Blend=math.max(Stick-math.abs(A-B),0)/Stick
+				return math.min(A,B)-Blend*Blend*Stick/4
+			end
+			local Tops={}
+			for X=0,math.floor(Reach)do
+				local Low,High=0,One+(Two-One)*X/Reach
+				if Field(X,0)<0 then
+					if Field(X,High)<0 then Low=High else
+						for _=1,9 do
+							local Y=(Low+High)/2
+							if Field(X,Y)<0 then Low=Y else High=Y end
+						end
+					end
 				end
-				if Low<Base+0.3 then continue end
-				Index+=1
-				local Pair=Column(Index)
-				local Whole=math.floor(Low)
-				for Part,Slice in next,Pair do
-					Slice.Visible=true
-					Slice.BackgroundColor3=Color
-					Slice.Position=At(X/Scale,HIGH/2)
-					Slice.Size=At(1/Scale,(Whole+Part-1)*2/Scale)
+				Tops[X]=Low
+			end
+			local Step=math.max(Reach/(DROPS-1),1)
+			local X=0
+			while X<=Reach and Used<DROPS do
+				local Round=math.huge
+				for Spot,Top in next,Tops do Round=math.min(Round,(Spot-X)^2+Top*Top)end
+				Round=math.sqrt(Round)
+				if Round>0.6 then
+					Used+=1
+					local Drop=Drops[Used]
+					Drop.BackgroundColor3=Color
+					Drop.BackgroundTransparency=0
+					Drop.Position=At(Left+X,HIGH/2)
+					Drop.Size=At(Round*2,Round*2)
 				end
-				Pair[1].BackgroundTransparency=0
-				Pair[2].BackgroundTransparency=1-(Low-Whole)
+				X+=Step
 			end
 		end
-		for Rest=Index+1,#Columns do for _,Slice in next,Columns[Rest]do Slice.Visible=false end end
+		for Index=Used+1,Poured do Drops[Index].BackgroundTransparency=1 end
+		Poured=Used
 	end
 	local function Render()
 		Pill.Size,Pill.Position=At(Now.Wide,Now.Tall),At(Now.Side,0)
@@ -9171,7 +9174,7 @@ function f.New(g,Library)
 		Page.Once=true
 		local Slot=New('Frame',{Name='Icon',AnchorPoint=Vector2.new(0,0.5),Position=UDim2.new(0,14,0.5,0),Size=At(22,22),BackgroundTransparency=1,Parent=Page.Hold},{K.Icon(o.Icon or BELL,21,Color)})
 		local Name=K.Text{Name='Title',Text=Title,TextSize=15,Weight='SemiBold',Color='IslandForeground',Position=At(46,0),Size=UDim2.new(0,0,1,0),TextTruncate='AtEnd',Parent=Page.Hold}
-		local Text=K.Text{Name='Content',Text=Content or'',TextSize=14,Color='IslandContent',Size=UDim2.new(0,0,1,0),TextTruncate='AtEnd',Parent=Page.Hold}
+		local Text=K.Text{Name='Content',Text=Content or'',TextSize=14,Color='IslandContent',TextXAlignment='Right',AnchorPoint=Vector2.new(1,0),Position=UDim2.new(1,-18,0,0),Size=UDim2.new(0,0,1,0),TextTruncate='AtEnd',Parent=Page.Hold}
 		function Note.Wide(Room)
 			TitleRuler.Text,TextRuler.Text=Title,Content or''
 			local One,Two=Long(TitleRuler)+2,Content and Long(TextRuler)+2 or 0
@@ -9179,9 +9182,8 @@ function f.New(g,Library)
 			One=math.min(One,Content and math.max(Free*0.55,Free-Two)or Free)
 			Two=math.min(Two,Free-One)
 			Name.Size=UDim2.new(0,One,1,0)
-			Text.Position=At(46+One+12,0)
 			Text.Size=UDim2.new(0,Two,1,0)
-			return 46+One+(Content and 12+Two or 0)+18
+			return 46+One+(Content and math.min(SPREAD,math.max(Free+12-One-Two,12))+Two or 0)+18
 		end
 		Note.Page=Page
 		Page:Fade(true,0.1)
