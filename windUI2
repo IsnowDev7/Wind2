@@ -9,7 +9,7 @@ new(1,0),Position=UDim2.new(1,0,0,0)})})h.Creator:SetUIScale(h.Creator.UIScale)d
 ScreenGui)h.Island=d(c.components.core.island):New{Parent=h.ScreenGui.Overlay,Draggable=true}return h end function g.
 AddLanguage(h,i,j)h.Creator.LanguageModule.Localizations[i]=j return h end function g.SetLanguage(h,i)h.Creator.
 LanguageModule:SetLanguage(i)return h end function g.LoadAsset(h,...)return h.Creator:LoadAsset(...)end
-function g.Window(h,i)local From=d(c.components.ui.Localization).Take()if From then From:Finish()end return d(c.components.ui.Window):New(i,h)end
+function g.Window(h,i)local From=d(c.components.ui.Localization).Take()local Made=d(c.components.ui.Window):New(i,h)if From then From:Into(Made)end return Made end
  function g.Notification(h,i)return d(c.components.ui.
 Notification):New(i)end
 function g.SetNotificationLimit(h,i)d(c.components.ui.Notification).Limit=math.max(math.floor(i),1)return h end
@@ -1458,8 +1458,9 @@ BackgroundTransparency=1,AutomaticSize='X',AnchorPoint=Vector2.new(1,0.5),Positi
 ae:New('UIPadding',{PaddingTop=UDim.new(0,g),PaddingLeft=UDim.new(0,g),PaddingRight=UDim.new(0,g),PaddingBottom=UDim.
 new(0,g)}),ae:New('UIListLayout',{FillDirection='Horizontal',HorizontalAlignment='Right',VerticalAlignment='Center',
 Padding=UDim.new(0,math.round(3.6*ae.GlobalScale)+5)})})})}),aj:New{Size=Vector2.new(e.Size.X,e.Size.Y),Window=e,Parent=
-k}s.HolderFrame.AnchorPoint=Vector2.new(0.5,0.5)s.HolderFrame.Position=UDim2.new(0.5,0,0.5,0)local function t(u)if e.
-OnKey and e.OnKey(u)then s:Close(true)return true end return false end local u=ai:New{Placeholder='Enter a key...',InputIcon='solar:key-minimalistic-linear',FullWidth=true,StrokeColor=e.ButtonAccentColor,AccentColor='KeySystemInput',AutoTitleSize=true,OnChange=
+k}s.HolderFrame.AnchorPoint=Vector2.new(0.5,0.5)s.HolderFrame.Position=UDim2.new(0.5,0,0.5,0)
+local function t(u)if e.Closed or e.Accepted then return false end if e.OnKey and e.OnKey(u)then e.Accepted=true ac(ab.Parent.Localization):Accept(s,e.ButtonAccentColor,c.SuccessTitle)return true end return false end
+ local u=ai:New{Placeholder='Enter a key...',InputIcon='solar:key-minimalistic-linear',FullWidth=true,StrokeColor=e.ButtonAccentColor,AccentColor='KeySystemInput',AutoTitleSize=true,OnChange=
 function(u,v)if v then t(u)end end,Window=e,Library=d,Parent=r.InputHolder} ac(ab.Parent.Border):Glass{Radius=e.Radius-math.round(5*ae.GlobalScale),Name='GlassRim',Strength=0.8,ZIndex=5,Parent=u.HolderFrame} do if h then local v=ae:New('Frame',{Size=
 UDim2.new(0,h and e.Thumbnail and i+(e.Padding*2)or e.Size.X+(e.Padding*2),1,0),BackgroundTransparency=1,Name='Left',
 AnchorPoint=j and Vector2.new(1,0)or Vector2.new(0,0),Position=j and UDim2.new(1,0,0,0)or UDim2.new(0,0,0,0),Parent=s.
@@ -1470,14 +1471,15 @@ or 0,1,0),BackgroundTransparency=1,AnchorPoint=j and Vector2.new(0,0)or Vector2.
 BackgroundTransparency=1,CanvasSize=UDim2.new(0,0,0,0),AutomaticCanvasSize='Y'},{ae:New('UIListLayout',{FillDirection=
 'Vertical',VerticalAlignment='Top',HorizontalAlignment='Left',Padding=UDim.new(0,e.Padding)}),ae:New('UIPadding',{PaddingLeft=UDim.new(0,math.round(9*ae.GlobalScale)),PaddingRight=UDim.new(0,math.round(9
 *ae.GlobalScale))}),o}),r})end ag:New{Icon='lucide:x',IconSize=math.round(13*ae.
-GlobalScale),Size=math.round(24*ae.GlobalScale),Parent=q.Content.Right,Window=e,IsBlur=true,OnClick=function()if e.
-Closed then return end e.Closed=true s:Close(true)end}ah:New{Title='Continue',Parent=r.Content.Right,PaddingX=math.
+GlobalScale),Size=math.round(24*ae.GlobalScale),Parent=q.Content.Right,Window=e,IsBlur=true,OnClick=function()
+if e.Closed or e.Accepted then return end e.Closed=true s:Close(true)
+end}ah:New{Title='Continue',Parent=r.Content.Right,PaddingX=math.
 round(6*ae.GlobalScale),AccentColor=e.ButtonAccentColor,TitleColor=e.ButtonTitleColor,Window=e,IsBlur=true,OnClick=
 function()t(u.InputFrame.Highlight.TextBox.Text)end}if e.GetKey then ah:New{Title='Get key',Parent=r.Content.Left,
 PaddingX=math.round(6*ae.GlobalScale),AccentColor='Button',Window=e,IsBlur=true,OnClick=function()if ae:IsExploit()then
 setclipboard(e.GetKey)end end}end ae.DragModule:New(s.HolderFrame,{q,s.ModalFrame:FindFirstChild'Left'},function(v:
 Instance)end,function(v:Instance)end,
-function(v:Instance)end)if From then From:Morph(s,e.Size)else s:Open()end return e end return al
+function(v:Instance)end)if From then From:Morph(s,e.Size,c.Sound)else s:Open()ac(ab.Parent.Localization):Chime(c.Sound)end return e end return al
  end)()end,[48]=function()
 local aa,ab,ac=a(48)local ad return(function(...)local ae,af=ac(ab.Parent.Parent.Parent.modules.creator),ac(ab.Parent.
 Parent.Parent.types)type ModalModuleType={New:(self:ModalModuleType,Properties:af.ModalPropertiesType)->af.ModalType}
@@ -24669,6 +24671,7 @@ function f.New(g,h)
 		if Callback then task.spawn(Callback,i)end
 	end
 	local List=h.Buttons or(h.ButtonTitle or h.ButtonIcon)and{{Title=h.ButtonTitle,Icon=h.ButtonIcon,Color=h.ButtonColor,TitleColor=h.ButtonTitleColor,OnClick=h.OnButton or h.OnClick}}or{}
+	if#List==0 and h.OnButton then List={{Icon='lucide:chevron-right',Color=h.ButtonColor,TitleColor=h.ButtonTitleColor,OnClick=h.OnButton}}end
 	i.Buttons={}
 	for N,One in next,List do
 		local function Tap()Run(One.OnClick)end
@@ -25981,7 +25984,7 @@ function f.Attach(g,k,Props,Library,Card,HeaderHeight)
 		local Result=Open(Self,...)
 		Restore()
 		if Props.Tour and not k.Docked and not Data.TourDone and not Touring then
-			task.delay(0.7,function()if k.Opened and not Touring and not Data.TourDone then k:Tour(type(Props.Tour)=='table'and Props.Tour or nil)end end)
+			task.delay(k.Entering and 1.8 or 0.7,function()if k.Opened and not Touring and not Data.TourDone then k:Tour(type(Props.Tour)=='table'and Props.Tour or nil)end end)
 		end
 		return Result
 	end
@@ -27045,6 +27048,152 @@ local function Apply(Library,Item)
 	end
 	Refresh()
 end
+local function Glide(X)return X*X*X*(X*(X*6-15)+10)end
+local function Soft(X)return 1-(1-X)^3 end
+local function At(Time,Start,Length)return math.clamp((Time-Start)/Length,0,1)end
+function f.Chime(_,Source)
+	if Source==false then return end
+	local Own=type(Source)=='string'
+	for N,Speed in next,Own and{1}or{0.75,0.945,1.125,1.5}do
+		task.delay((N-1)*0.11,function()
+			pcall(function()
+				local Sound=New('Sound',{Name='WindUIChime',SoundId=Own and Source or'rbxasset://sounds/electronicpingshort.wav',PlaybackSpeed=Speed,Volume=Own and 0.5 or 0.32,Parent=C.Services.SoundService},{
+					New('ReverbSoundEffect',{DecayTime=2.2,Density=0.9,Diffusion=1,DryLevel=0,WetLevel=-5}),
+				})
+				Sound:Play()
+				task.delay(Own and 12 or 4,function()Sound:Destroy()end)
+			end)
+		end)
+	end
+end
+local function Cheer(Card,Text,Accent)
+	local Done=New('Frame',{Name='Done',Size=UDim2.new(1,0,1,0),BackgroundTransparency=1,Parent=Card})
+	local Spot=New('Frame',{Name='Check',AnchorPoint=Vector2.new(0.5,0.5),Position=UDim2.new(0.5,0,0.5,-Px(12)),Size=UDim2.fromOffset(Px(30),Px(30)),BackgroundTransparency=1,Rotation=-30,Parent=Done},{K.Icon('solar:check-circle-bold',Px(28),Accent)})
+	local Pop=New('UIScale',{Scale=0.3,Parent=Spot})
+	local Hello=K.Text{Name='Welcome',Text=Text,Color='Foreground',TextSize=Px(12),TextXAlignment='Center',TextTransparency=1,AnchorPoint=Vector2.new(0.5,0.5),Position=UDim2.new(0.5,0,0.5,Px(26)),Size=UDim2.new(1,-Px(16),0,Px(18)),TextTruncate='AtEnd',Parent=Done}
+	K.Tween(Pop,0.7,{Scale=1},Enum.EasingStyle.Back):Play()
+	K.Tween(Spot,0.7,{Rotation=0},Enum.EasingStyle.Back):Play()
+	K.Tween(Hello,0.6,{TextTransparency=0,Position=UDim2.new(0.5,0,0.5,Px(18))}):Play()
+	return Done
+end
+local function Sweep(Parent,Radius,Accent)
+	local Light=New('Frame',{Name='Light',Size=UDim2.new(1,0,1,0),BackgroundTransparency=1,BorderSizePixel=0,Parent=Parent},{New('UICorner',{CornerRadius=UDim.new(0,Radius)})})
+	K.Paint(Light,'BackgroundColor3',Accent,0)
+	local Band=New('UIGradient',{Rotation=20,Offset=Vector2.new(-1,0),Transparency=NumberSequence.new{
+		NumberSequenceKeypoint.new(0,1),
+		NumberSequenceKeypoint.new(0.3,1),
+		NumberSequenceKeypoint.new(0.5,0.82),
+		NumberSequenceKeypoint.new(0.7,1),
+		NumberSequenceKeypoint.new(1,1),
+	},Parent=Light})
+	return function(Time)
+		Band.Offset=Vector2.new(-1+2*Glide(At(Time,0.45,1.5)),0)
+		Light.BackgroundTransparency=Time>0.45 and Time<1.95 and 0 or 1
+	end
+end
+local function Vanish(Main,Modal)
+	K.Tween(Main.UIScale,0.22,{Scale=0.92}):Play()
+	Modal:Close(true)
+end
+local function Grow(Modal,Done,Shade,Window,Clean)
+	local Main,Body=Modal.HolderFrame,Modal.ModalFrame
+	if Window.Docked then
+		if Shade then K.Tween(Shade,0.25,{BackgroundTransparency=1}):Play()end
+		Vanish(Main,Modal)
+		task.delay(0.25,function()if Window.Holder.Parent and not Window.Opened then Window:Open()end end)
+		task.delay(0.8,Clean)
+		return
+	end
+	local From,Rest=Main.Size,Main.Position
+	Main.ZIndex=10001
+	Window.Entering=true
+	local Flow=New('Frame',{Name='Flow',Size=UDim2.new(1,0,1,0),BackgroundTransparency=1,ZIndex=999999999,Parent=Body})
+	local Light=Sweep(Flow,Modal.Radius,Window.AccentColor)
+	local Fade=New('CanvasGroup',{Name='Fade',AnchorPoint=Vector2.new(0.5,0.5),Position=UDim2.new(0.5,0,0.5,0),Size=UDim2.new(1,0,1,0),BackgroundTransparency=1,ZIndex=2,Parent=Flow})
+	local Pop=New('UIScale',{Parent=Fade})
+	Done.Parent=Fade
+	local Canvas=Main:FindFirstChild'Transparency'
+	local Time,Beat,Wipe=-0.4,nil,nil
+	local function Step(Delta)
+		if not Main.Parent or not Window.Holder.Parent then
+			Beat:Disconnect()
+			Window.Entering=nil
+			if Main.Parent then Vanish(Main,Modal)end
+			Clean()
+			return
+		end
+		Time+=math.min(Delta,1/24)
+		local Out=Glide(At(Time,-0.4,0.5))
+		Fade.GroupTransparency=Out
+		Pop.Scale=1-0.15*Out
+		local Wide,Tall=Glide(At(Time,0.1,1.25)),Glide(At(Time,0.25,1.3))
+		local Size,Place=Window.Size,Window.Holder.Position
+		Main.Size=UDim2.fromOffset(From.X.Offset+(Size.X-From.X.Offset)*Wide,From.Y.Offset+(Size.Y-From.Y.Offset)*Tall)
+		Main.Position=Rest:Lerp(UDim2.new(Place.X.Scale,Place.X.Offset+Size.X/2,Place.Y.Scale,Place.Y.Offset+Size.Y/2),Tall)
+		if Shade then Shade.BackgroundTransparency=0.5+0.5*Glide(At(Time,0.5,1.6))end
+		Light(Time)
+		if Time>=1.6 and not Wipe then
+			if not Window.Opened then Window:Open()end
+			Body.Parent=Canvas
+			Wipe=New('UIGradient',{Rotation=15,Offset=Vector2.new(-1,0),Transparency=NumberSequence.new{
+				NumberSequenceKeypoint.new(0,1),
+				NumberSequenceKeypoint.new(0.3,1),
+				NumberSequenceKeypoint.new(0.7,0),
+				NumberSequenceKeypoint.new(1,0),
+			},Parent=Canvas})
+			local Shadow=Main:FindFirstChild'Shadow'
+			if Shadow then K.Tween(Shadow,0.5,{Transparency=1}):Play()end
+		end
+		if Wipe then Wipe.Offset=Vector2.new(-1+2*Glide(At(Time,1.9,1.1)),0)end
+		if Time<3.05 then return end
+		Beat:Disconnect()
+		Window.Entering=nil
+		Main:Destroy()
+		Clean()
+	end
+	Beat=C.Services.RunService.Heartbeat:Connect(Step)
+end
+function f.Accept(_,Modal,Accent,Text)
+	if Modal.Settle then Modal.Settle()end
+	local Main,Body=Modal.HolderFrame,Modal.ModalFrame
+	local Done,Ready,Next,Over
+	local Hold={}
+	local function Go()
+		Over=true
+		if f.Ready==Hold then f.Ready=nil end
+		if Next then Grow(Modal,Done,nil,Next,function()end)else Vanish(Main,Modal)end
+	end
+	function Hold.Finish()if not Over then Go()end end
+	function Hold.Morph(_,To)
+		Hold.Finish()
+		To:Open()
+	end
+	function Hold.Into(_,Window)
+		Next=Window
+		if Ready and not Over then Go()end
+	end
+	f.Ready=Hold
+	local Fade=New('CanvasGroup',{Name='Fade',Size=UDim2.new(1,0,1,0),BackgroundTransparency=1,Parent=Body})
+	for _,Name in next,{'Left','Right'}do
+		local Part=Body:FindFirstChild(Name)
+		if Part then Part.Parent=Fade end
+	end
+	K.Tween(Fade,0.4,{GroupTransparency=1},Enum.EasingStyle.Sine,Enum.EasingDirection.InOut):Play()
+	task.delay(0.25,function()
+		if Main.Parent and not Over then K.Tween(Main,0.9,{Size=UDim2.fromOffset(Px(180),Px(84))},Enum.EasingStyle.Cubic,Enum.EasingDirection.InOut):Play()end
+	end)
+	task.delay(0.6,function()
+		if not Main.Parent or Over then return end
+		Fade.Visible=false
+		Done=Cheer(Body,Text or'Key accepted',Accent)
+		task.delay(1.35,function()
+			if Over or not Main.Parent then return end
+			Ready=true
+			if Next then return Go()end
+			task.delay(4,Hold.Finish)
+		end)
+	end)
+end
 function f.Take()
 	local Hold=f.Ready
 	f.Ready=nil
@@ -27169,7 +27318,8 @@ function f.New(g,o,Library)
 		task.delay(0.8,Clean)
 	end
 	Hold={Finish=Finish}
-	function Hold.Morph(_,To,Size)
+	function Hold.Into(_,Window)Grow(m,Done,Shade,Window,Clean)end
+	function Hold.Morph(_,To,Size,Sound)
 		local Main,Body=To.HolderFrame,To.ModalFrame
 		local From,Rest=Holder.Size,Holder.Position
 		local Goal=UDim2.new(0.5,0,0.5,0)
@@ -27193,15 +27343,7 @@ function f.New(g,o,Library)
 		local Masks={Topbar:FindFirstChild'Mask',Footer:FindFirstChild'Mask'}
 		for _,Mask in next,Masks do Mask.Visible=false end
 		local Flow=New('Frame',{Name='Flow',Size=UDim2.new(1,0,1,0),BackgroundTransparency=1,ZIndex=999999999,Parent=Body})
-		local Light=New('Frame',{Name='Light',Size=UDim2.new(1,0,1,0),BackgroundTransparency=1,BorderSizePixel=0,Parent=Flow},{New('UICorner',{CornerRadius=UDim.new(0,To.Radius)})})
-		K.Paint(Light,'BackgroundColor3',Accent,0)
-		local Band=New('UIGradient',{Rotation=20,Offset=Vector2.new(-1,0),Transparency=NumberSequence.new{
-			NumberSequenceKeypoint.new(0,1),
-			NumberSequenceKeypoint.new(0.3,1),
-			NumberSequenceKeypoint.new(0.5,0.82),
-			NumberSequenceKeypoint.new(0.7,1),
-			NumberSequenceKeypoint.new(1,1),
-		},Parent=Light})
+		local Light=Sweep(Flow,To.Radius,Accent)
 		local Fade=New('CanvasGroup',{Name='Fade',Size=UDim2.new(1,0,1,0),BackgroundTransparency=1,Parent=Flow})
 		local Check,Hello=Done.Check,Done.Welcome
 		local Tick=New('CanvasGroup',{Name='Tick',AnchorPoint=Vector2.new(0.5,0.5),Position=Check.Position,Size=Check.Size,BackgroundTransparency=1,ZIndex=2,Parent=Flow})
@@ -27215,16 +27357,24 @@ function f.New(g,o,Library)
 		Main.Size,Main.Position=From,Rest
 		To:Open()
 		task.delay(0.25,function()Holder:Destroy()end)
-		local function At(Time,Start,Length)return math.clamp((Time-Start)/Length,0,1)end
-		local function Glide(X)return X*X*X*(X*(X*6-15)+10)end
-		local function Soft(X)return 1-(1-X)^3 end
-		local Time,Beat=-0.4,nil
-		local function Step(Delta)
-			if not Main.Parent then
-				Beat:Disconnect()
-				Clean()
-				return
+		local Time,Beat,Rang=-0.4,nil,false
+		local function Settle()
+			if To.Settle==nil then return end
+			To.Settle=nil
+			Beat:Disconnect()
+			if not Main.Parent then return Clean()end
+			for _,Mask in next,Masks do Mask.Visible=true end
+			for _,Row in next,Parts do
+				Row.Item.Parent=Row.Old.Parent
+				Row.Item.AnchorPoint,Row.Item.Position,Row.Item.Size=Row.Old.AnchorPoint,Row.Old.Position,Row.Old.Size
+				Row.Group:Destroy()
 			end
+			Flow:Destroy()
+			Clean()
+		end
+		To.Settle=Settle
+		local function Step(Delta)
+			if not Main.Parent then return Settle()end
 			Time+=math.min(Delta,1/24)
 			local Wide,Tall=Glide(At(Time,0.1,1.25)),Glide(At(Time,0.25,1.3))
 			Main.Size=UDim2.fromOffset(From.X.Offset+(Size.X-From.X.Offset)*Wide,From.Y.Offset+(Size.Y-From.Y.Offset)*Tall)
@@ -27232,8 +27382,11 @@ function f.New(g,o,Library)
 			Shade.BackgroundTransparency=0.5+0.5*Glide(At(Time,0.5,1.6))
 			local Out=Glide(At(Time,-0.4,0.5))
 			Fade.GroupTransparency=Out
-			Band.Offset=Vector2.new(-1+2*Glide(At(Time,0.45,1.5)),0)
-			Light.BackgroundTransparency=Time>0.45 and Time<1.95 and 0 or 1
+			Light(Time)
+			if Time>=1.35 and not Rang then
+				Rang=true
+				f:Chime(Sound)
+			end
 			Tick.GroupTransparency=Out
 			Pop.Scale=1-0.15*Out
 			if Time>=1.6 then for _,Mask in next,Masks do Mask.Visible=true end end
@@ -27242,15 +27395,7 @@ function f.New(g,o,Library)
 				Row.Group.GroupTransparency=1-X
 				Row.Group.Position=Row.Old.Position+UDim2.fromOffset(0,Row.Shift*(1-X))
 			end
-			if Time<2.65 then return end
-			Beat:Disconnect()
-			for _,Row in next,Parts do
-				Row.Item.Parent=Row.Old.Parent
-				Row.Item.AnchorPoint,Row.Item.Position,Row.Item.Size=Row.Old.AnchorPoint,Row.Old.Position,Row.Old.Size
-				Row.Group:Destroy()
-			end
-			Flow:Destroy()
-			Clean()
+			if Time>=2.65 then Settle()end
 		end
 		Beat=C.Services.RunService.Heartbeat:Connect(Step)
 	end
@@ -27267,13 +27412,7 @@ function f.New(g,o,Library)
 		K.Tween(Holder,0.85,{Size=UDim2.fromOffset(Px(180),Px(84))},Enum.EasingStyle.Cubic,Enum.EasingDirection.InOut):Play()
 		task.delay(0.4,function()
 			Fade.Visible=false
-			Done=New('Frame',{Name='Done',Size=UDim2.new(1,0,1,0),BackgroundTransparency=1,Parent=Card})
-			local Spot=New('Frame',{Name='Check',AnchorPoint=Vector2.new(0.5,0.5),Position=UDim2.new(0.5,0,0.5,-Px(12)),Size=UDim2.fromOffset(Px(30),Px(30)),BackgroundTransparency=1,Rotation=-30,Parent=Done},{K.Icon('solar:check-circle-bold',Px(28),Accent)})
-			local Pop=New('UIScale',{Scale=0.3,Parent=Spot})
-			local Hello=K.Text{Name='Welcome',Text=Pick.Welcome,Color='Foreground',TextSize=Px(12),TextXAlignment='Center',TextTransparency=1,AnchorPoint=Vector2.new(0.5,0.5),Position=UDim2.new(0.5,0,0.5,Px(26)),Size=UDim2.new(1,-Px(16),0,Px(18)),TextTruncate='AtEnd',Parent=Done}
-			K.Tween(Pop,0.7,{Scale=1},Enum.EasingStyle.Back):Play()
-			K.Tween(Spot,0.7,{Rotation=0},Enum.EasingStyle.Back):Play()
-			K.Tween(Hello,0.6,{TextTransparency=0,Position=UDim2.new(0.5,0,0.5,Px(18))}):Play()
+			Done=Cheer(Card,Pick.Welcome,Accent)
 			task.delay(1.35,function()
 				f.Ready=Hold
 				i.Closed=true
