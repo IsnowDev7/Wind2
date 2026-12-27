@@ -1,5 +1,5 @@
 local WindUI = loadstring(game:HttpGet(
-    "https://raw.githubusercontent.com/IsnowDev7/Wind2/d10fbf744e07b5cdb429189d68d89375c6c2fb91/windUI2"
+    "https://raw.githubusercontent.com/IsnowDev7/Wind2/cdea11c2341f76cb2f6e03bfc5733e444cee5a5a/windUI2"
 ))()
 
 WindUI.Creator.ThemeModule:SetTheme("Gold")
@@ -242,6 +242,7 @@ Numbers:Slider({
     Max = 100,
     Step = 1,
     AccentColor = AccentColor,
+    IsTooltip = true,
 
     OnChange = function(value)
         print("Slider:", value)
