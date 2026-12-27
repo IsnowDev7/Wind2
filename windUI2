@@ -27170,27 +27170,101 @@ function f.New(g,o,Library)
 	end
 	Hold={Finish=Finish}
 	function Hold.Morph(_,To,Size)
-		local Fade=New('CanvasGroup',{Name='Fade',Size=UDim2.new(1,0,1,0),BackgroundTransparency=1,Parent=Card})
-		Done.Parent=Fade
-		K.Tween(Fade,0.18,{GroupTransparency=1}):Play()
-		K.Tween(Shade,0.6,{BackgroundTransparency=1}):Play()
-		K.Tween(Holder,0.55,{Size=UDim2.fromOffset(Size.X,Size.Y),Position=UDim2.new(0.5,0,0.5,0)}):Play()
+		local Main,Body=To.HolderFrame,To.ModalFrame
+		local From,Rest=Holder.Size,Holder.Position
+		local Goal=UDim2.new(0.5,0,0.5,0)
 		local Parts={}
-		for _,Part in next,To.ModalFrame:GetChildren()do
-			if Part.Name=='Left'or Part.Name=='Right'then
-				Parts[Part]=Part.Position
-				Part.Position+=UDim2.fromOffset(0,Px(5))
-			end
+		local function Part(Item,Start,Shift)
+			if not Item then return end
+			local Old={Parent=Item.Parent,Size=Item.Size,Position=Item.Position,AnchorPoint=Item.AnchorPoint}
+			local Group=New('CanvasGroup',{Name='Reveal',Size=Old.Size,Position=Old.Position,AnchorPoint=Old.AnchorPoint,ZIndex=Item.ZIndex,BackgroundTransparency=1,GroupTransparency=1,Parent=Old.Parent})
+			Item.AnchorPoint,Item.Position,Item.Size=Vector2.zero,UDim2.new(0,0,0,0),UDim2.new(1,0,1,0)
+			Item.Parent=Group
+			table.insert(Parts,{Item=Item,Old=Old,Group=Group,Start=Start,Shift=Shift})
 		end
-		task.delay(0.34,function()
-			if not To.HolderFrame.Parent then return Finish()end
-			To:Open()
-			for Part,Rest in next,Parts do K.Tween(Part,0.5,{Position=Rest}):Play()end
-			task.delay(0.3,function()
-				Holder:Destroy()
+		local Right=Body:FindFirstChild'Right'
+		local Topbar=Right:FindFirstChild'Topbar'
+		local Footer=Right:FindFirstChild'Footer'
+		local Icon
+		for _,Child in next,Topbar.Content.Left:GetChildren()do
+			if Child:IsA'GuiObject'and Child.Name~='Title'then Icon=Child break end
+		end
+		Part(Body:FindFirstChild'Left',1.05,0)
+		Part(Topbar:FindFirstChild'Content',1.4,0)
+		Part(Right:FindFirstChildOfClass'ScrollingFrame',1.55,Px(10))
+		Part(Footer:FindFirstChild'InputHolder',1.7,Px(5))
+		Part(Footer:FindFirstChild'Content',1.85,Px(5))
+		local Masks={Topbar:FindFirstChild'Mask',Footer:FindFirstChild'Mask'}
+		for _,Mask in next,Masks do Mask.Visible=false end
+		local Flow=New('Frame',{Name='Flow',Size=UDim2.new(1,0,1,0),BackgroundTransparency=1,ZIndex=999999999,Parent=Body})
+		local Light=New('Frame',{Name='Light',Size=UDim2.new(1,0,1,0),BackgroundTransparency=1,BorderSizePixel=0,Parent=Flow},{New('UICorner',{CornerRadius=UDim.new(0,To.Radius)})})
+		K.Paint(Light,'BackgroundColor3',Accent,0)
+		local Band=New('UIGradient',{Rotation=20,Offset=Vector2.new(-1,0),Transparency=NumberSequence.new{
+			NumberSequenceKeypoint.new(0,1),
+			NumberSequenceKeypoint.new(0.3,1),
+			NumberSequenceKeypoint.new(0.5,0.82),
+			NumberSequenceKeypoint.new(0.7,1),
+			NumberSequenceKeypoint.new(1,1),
+		},Parent=Light})
+		local Fade=New('CanvasGroup',{Name='Fade',Size=UDim2.new(1,0,1,0),BackgroundTransparency=1,Parent=Flow})
+		local Check,Hello=Done.Check,Done.Welcome
+		local Tick=New('CanvasGroup',{Name='Tick',AnchorPoint=Vector2.new(0.5,0.5),Position=Check.Position,Size=Check.Size,BackgroundTransparency=1,ZIndex=2,Parent=Flow})
+		local Pop=New('UIScale',{Parent=Tick})
+		Check.AnchorPoint,Check.Position=Vector2.new(0.5,0.5),UDim2.new(0.5,0,0.5,0)
+		Check.Parent=Tick
+		Hello.Parent=Fade
+		Done:Destroy()
+		local Lift=Tick.Position.Y.Offset
+		local Shadow=Holder:FindFirstChild'Shadow'
+		if Shadow then K.Tween(Shadow,0.2,{Transparency=1}):Play()end
+		Main.Size,Main.Position=From,Rest
+		To:Open()
+		task.delay(0.25,function()Holder:Destroy()end)
+		local function At(Time,Start,Length)return math.clamp((Time-Start)/Length,0,1)end
+		local function Glide(X)return X*X*X*(X*(X*6-15)+10)end
+		local function Soft(X)return 1-(1-X)^3 end
+		local Time,Beat=0,nil
+		local function Step(Delta)
+			if not Main.Parent then
+				Beat:Disconnect()
 				Clean()
-			end)
-		end)
+				return
+			end
+			Time+=math.min(Delta,1/24)
+			local Wide,Tall=Glide(At(Time,0.1,1.25)),Glide(At(Time,0.25,1.3))
+			Main.Size=UDim2.fromOffset(From.X.Offset+(Size.X-From.X.Offset)*Wide,From.Y.Offset+(Size.Y-From.Y.Offset)*Tall)
+			if Time<1.6 then Main.Position=Rest:Lerp(Goal,Tall)end
+			Shade.BackgroundTransparency=0.5+0.5*Glide(At(Time,0.5,1.6))
+			Fade.GroupTransparency=Soft(At(Time,0,0.4))
+			Hello.Position=UDim2.new(0.5,0,0.5,Px(18)-Px(6)*Soft(At(Time,0,0.4)))
+			Band.Offset=Vector2.new(-1+2*Glide(At(Time,0.45,1.5)),0)
+			Light.BackgroundTransparency=Time>0.45 and Time<1.95 and 0 or 1
+			if Icon and Icon.Parent then
+				local Spot=(Icon.AbsolutePosition+Icon.AbsoluteSize/2-Body.AbsolutePosition)/C.UIScale
+				local Go=Glide(At(Time,0.15,1.35))
+				Tick.Position=UDim2.new(0.5,(Spot.X-Size.X/2)*Go,0.5*(1-Go),Lift+(Spot.Y-Lift)*Go)
+				Pop.Scale=1+(Icon.AbsoluteSize.X/C.UIScale/math.max(Tick.Size.X.Offset,1)-1)*Go
+				Tick.GroupTransparency=Soft(At(Time,1.55,0.45))
+			else
+				Tick.GroupTransparency=Soft(At(Time,0.1,0.5))
+			end
+			if Time>=1.6 then for _,Mask in next,Masks do Mask.Visible=true end end
+			for _,Row in next,Parts do
+				local X=Soft(At(Time,Row.Start,0.75))
+				Row.Group.GroupTransparency=1-X
+				Row.Group.Position=Row.Old.Position+UDim2.fromOffset(0,Row.Shift*(1-X))
+			end
+			if Time<2.65 then return end
+			Beat:Disconnect()
+			for _,Row in next,Parts do
+				Row.Item.Parent=Row.Old.Parent
+				Row.Item.AnchorPoint,Row.Item.Position,Row.Item.Size=Row.Old.AnchorPoint,Row.Old.Position,Row.Old.Size
+				Row.Group:Destroy()
+			end
+			Flow:Destroy()
+			Clean()
+		end
+		Beat=C.Services.RunService.Heartbeat:Connect(Step)
 	end
 	function i.Continue(_)
 		if not i.Opened then return i end
@@ -27200,19 +27274,19 @@ function f.New(g,o,Library)
 		if o.OnContinue then task.spawn(o.OnContinue,Pick.Code)end
 		local Fade=New('CanvasGroup',{Name='Fade',Size=UDim2.new(1,0,1,0),BackgroundTransparency=1,Parent=Card})
 		Page.Parent=Fade
-		K.Tween(Fade,0.2,{GroupTransparency=1}):Play()
-		K.Tween(Page,0.24,{Position=UDim2.fromOffset(-Px(18),0)},Enum.EasingStyle.Quint,Enum.EasingDirection.In):Play()
-		task.delay(0.2,function()
+		K.Tween(Fade,0.4,{GroupTransparency=1},Enum.EasingStyle.Sine,Enum.EasingDirection.InOut):Play()
+		K.Tween(Page,0.45,{Position=UDim2.fromOffset(0,-Px(8))},Enum.EasingStyle.Sine,Enum.EasingDirection.InOut):Play()
+		K.Tween(Holder,0.85,{Size=UDim2.fromOffset(Px(180),Px(84))},Enum.EasingStyle.Cubic,Enum.EasingDirection.InOut):Play()
+		task.delay(0.4,function()
 			Fade.Visible=false
 			Done=New('Frame',{Name='Done',Size=UDim2.new(1,0,1,0),BackgroundTransparency=1,Parent=Card})
 			local Spot=New('Frame',{Name='Check',AnchorPoint=Vector2.new(0.5,0.5),Position=UDim2.new(0.5,0,0.5,-Px(12)),Size=UDim2.fromOffset(Px(30),Px(30)),BackgroundTransparency=1,Rotation=-30,Parent=Done},{K.Icon('solar:check-circle-bold',Px(28),Accent)})
 			local Pop=New('UIScale',{Scale=0.3,Parent=Spot})
 			local Hello=K.Text{Name='Welcome',Text=Pick.Welcome,Color='Foreground',TextSize=Px(12),TextXAlignment='Center',TextTransparency=1,AnchorPoint=Vector2.new(0.5,0.5),Position=UDim2.new(0.5,0,0.5,Px(26)),Size=UDim2.new(1,-Px(16),0,Px(18)),TextTruncate='AtEnd',Parent=Done}
-			C.TweenModule:CustomTween(Holder,0.6,{Size=UDim2.fromOffset(Px(180),Px(84))},'Spring')
-			K.Tween(Pop,0.5,{Scale=1},Enum.EasingStyle.Back):Play()
-			K.Tween(Spot,0.5,{Rotation=0},Enum.EasingStyle.Back):Play()
-			K.Tween(Hello,0.4,{TextTransparency=0,Position=UDim2.new(0.5,0,0.5,Px(18))}):Play()
-			task.delay(1,function()
+			K.Tween(Pop,0.7,{Scale=1},Enum.EasingStyle.Back):Play()
+			K.Tween(Spot,0.7,{Rotation=0},Enum.EasingStyle.Back):Play()
+			K.Tween(Hello,0.6,{TextTransparency=0,Position=UDim2.new(0.5,0,0.5,Px(18))}):Play()
+			task.delay(1.35,function()
 				f.Ready=Hold
 				i.Closed=true
 				task.delay(0.9,function()if f.Ready==Hold then Finish()end end)
