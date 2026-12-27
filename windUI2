@@ -27185,10 +27185,6 @@ function f.New(g,o,Library)
 		local Right=Body:FindFirstChild'Right'
 		local Topbar=Right:FindFirstChild'Topbar'
 		local Footer=Right:FindFirstChild'Footer'
-		local Icon
-		for _,Child in next,Topbar.Content.Left:GetChildren()do
-			if Child:IsA'GuiObject'and Child.Name~='Title'then Icon=Child break end
-		end
 		Part(Body:FindFirstChild'Left',1.05,0)
 		Part(Topbar:FindFirstChild'Content',1.4,0)
 		Part(Right:FindFirstChildOfClass'ScrollingFrame',1.55,Px(10))
@@ -27214,7 +27210,6 @@ function f.New(g,o,Library)
 		Check.Parent=Tick
 		Hello.Parent=Fade
 		Done:Destroy()
-		local Lift=Tick.Position.Y.Offset
 		local Shadow=Holder:FindFirstChild'Shadow'
 		if Shadow then K.Tween(Shadow,0.2,{Transparency=1}):Play()end
 		Main.Size,Main.Position=From,Rest
@@ -27223,7 +27218,7 @@ function f.New(g,o,Library)
 		local function At(Time,Start,Length)return math.clamp((Time-Start)/Length,0,1)end
 		local function Glide(X)return X*X*X*(X*(X*6-15)+10)end
 		local function Soft(X)return 1-(1-X)^3 end
-		local Time,Beat=0,nil
+		local Time,Beat=-0.4,nil
 		local function Step(Delta)
 			if not Main.Parent then
 				Beat:Disconnect()
@@ -27235,19 +27230,12 @@ function f.New(g,o,Library)
 			Main.Size=UDim2.fromOffset(From.X.Offset+(Size.X-From.X.Offset)*Wide,From.Y.Offset+(Size.Y-From.Y.Offset)*Tall)
 			if Time<1.6 then Main.Position=Rest:Lerp(Goal,Tall)end
 			Shade.BackgroundTransparency=0.5+0.5*Glide(At(Time,0.5,1.6))
-			Fade.GroupTransparency=Soft(At(Time,0,0.4))
-			Hello.Position=UDim2.new(0.5,0,0.5,Px(18)-Px(6)*Soft(At(Time,0,0.4)))
+			local Out=Glide(At(Time,-0.4,0.5))
+			Fade.GroupTransparency=Out
 			Band.Offset=Vector2.new(-1+2*Glide(At(Time,0.45,1.5)),0)
 			Light.BackgroundTransparency=Time>0.45 and Time<1.95 and 0 or 1
-			if Icon and Icon.Parent then
-				local Spot=(Icon.AbsolutePosition+Icon.AbsoluteSize/2-Body.AbsolutePosition)/C.UIScale
-				local Go=Glide(At(Time,0.15,1.35))
-				Tick.Position=UDim2.new(0.5,(Spot.X-Size.X/2)*Go,0.5*(1-Go),Lift+(Spot.Y-Lift)*Go)
-				Pop.Scale=1+(Icon.AbsoluteSize.X/C.UIScale/math.max(Tick.Size.X.Offset,1)-1)*Go
-				Tick.GroupTransparency=Soft(At(Time,1.55,0.45))
-			else
-				Tick.GroupTransparency=Soft(At(Time,0.1,0.5))
-			end
+			Tick.GroupTransparency=Out
+			Pop.Scale=1-0.15*Out
 			if Time>=1.6 then for _,Mask in next,Masks do Mask.Visible=true end end
 			for _,Row in next,Parts do
 				local X=Soft(At(Time,Row.Start,0.75))
