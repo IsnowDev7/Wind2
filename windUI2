@@ -12,7 +12,9 @@ LanguageModule:SetLanguage(i)return h end function g.LoadAsset(h,...)return h.Cr
 Window(h,i)return d(c.components.ui.Window):New(i,h)end function g.Notification(h,i)return d(c.components.ui.
 Notification):New(i)end
 function g.SetNotificationLimit(h,i)d(c.components.ui.Notification).Limit=math.max(math.floor(i),1)return h end
- function g.KeySystem(h,i)return d(c.components.ui.KeySystem):New(i,h)end _G.WindUI=g return g:
+ function g.KeySystem(h,i)return d(c.components.ui.KeySystem):New(i,h)end
+function g.Localization(h,i)return d(c.components.ui.Localization):New(i or{},h)end function g.SetLanguage(h,i)if not d(c.components.ui.Localization):Load(h,i)then h.Creator.LanguageModule:SetLanguage(i)end return h end function g.GetText(h,i,j)return h.Creator.LanguageModule:GetText(i,j)end
+_G.WindUI=g return g:
 Init(g.HUI)end)()end,[4]=function()local b,c,d=a(4)local e return(function(...)local f,g,h:Types.IslandModuleType=d(c.
 Parent.Parent.Parent.types),d(c.Parent.Parent.Parent.modules.creator),{New=nil}function h.New(i,j)local k:f.IslandType,l
 ,m,n,o={Position=j.Position or UDim2.new(0.5,0,0,34),SafeSize=j.SafeSize or Vector2.new(80,36),Draggable=j.Draggable,
@@ -577,7 +579,7 @@ function g.Glass(h,i)
 not i.Light and f:New('UIShadow',{BlurRadius=UDim.new(0,i.Blur or 12),ShowBehindParent=false,Color=Color3.fromHex'#000000',Transparency=0.4})or nil,
 	})
 	for _,Layer in next,
-i.Light and{{1.4,0.115}}or{{1.4,0.14},{5,0.025}}
+i.Light and{{1.4,0.098}}or{{1.4,0.119},{5,0.021}}
 do
 		f:DynamicShape(i.Radius,'SquircleStroke_Inner_'..Layer[1],{Name='Glow',Size=UDim2.new(1,0,1,0),ImageColor3=Color3.fromHex'#ffffff',ImageTransparency=1-math.min(Layer[2]*Power,1),Parent=j},{
 			f:New('UIGradient',{Rotation=90,Transparency=NumberSequence.new{NumberSequenceKeypoint.new(0,0),NumberSequenceKeypoint.new(0.5,0.5),NumberSequenceKeypoint.new(1,0.15)}}),
@@ -975,11 +977,15 @@ math.clamp(ak.X,0,1)y=1-math.clamp(ak.Y,0,1)p.Color=Color3.fromHSV(w,x,y)O(p.Col
 Open()return p end return h end)()end,[43]=function()local aa,ab,ac=a(43)local ad return(function(...)local ae,af=ac(ab.
 Parent.Parent.Parent.modules.creator),ac(ab.Parent.Parent.Parent.types)export type DropdownModuleType={New:(self:
 DropdownModuleType,Properties:af.DropdownComponentPropertiesType)->af.DropdownComponentType}local ag:DropdownModuleType=
-{New=nil}function ag.New(ah,ai)local aj:af.DropdownComponentType={Index=ae:GenerateGUID(),Options=ai.Options or{},
+{New=nil}function
+ag.New(ah,ai)local Limit=ai.MaxHeight or math.huge local aj:af.DropdownComponentType
+={Index=ae:GenerateGUID(),Options=ai.Options or{},
 Selected=ai.Selected,Advanced=ai.Advanced or false,IsSearchBar=ai.IsSearchBar or false,IsMulti=ai.IsMulti or false,
 AllowNone=ai.AllowNone~=false,Width=ai.Width or 240,Padding=math.round(4*ae.GlobalScale),MenuColor=ai.MenuColor or
 'Dropdown',IsTween=ai.IsTween~=false,Radius=ai.Window.ElementRadius+4,Open=nil,Close=nil,Set=nil,SetOptions=nil,Select=
-nil,Refresh=nil}if aj.IsMulti and not aj.Selected then aj.Selected={}end local ak,al,b,c,d,e,f,g=600,{},{},false,false,
+nil,Refresh=nil}if aj.IsMulti and not aj.Selected then aj.Selected={}end local
+ak,al,b,c,d,e,f,g=math.min(600,Limit),{},{},false,false
+,
 ae:New('ScrollingFrame',{Size=UDim2.new(0,aj.Width,0,0),BackgroundTransparency=1,AnchorPoint=Vector2.new(0.5,0.5),
 Position=UDim2.new(0.5,0,0.5,0),ScrollingDirection='Y',ScrollBarThickness=0,CanvasSize=UDim2.new(1,0,0,0),
 AutomaticCanvasSize='Y',ScrollBarImageTransparency=1},{ae:New('UIListLayout',{FillDirection='Vertical',
@@ -1004,7 +1010,8 @@ UIScale)/2)),BackgroundTransparency=1,AnchorPoint=Vector2.new(1,0.5),Name='Pos'}
 GetPaddingByScreenRadius(aj.Radius,aj.Padding),UDim2.new(1,0,0,((e.AbsoluteSize.Y/ae.UIScale)/2)),ae.Services.GuiService
 :GetGuiInset()local p,q,r,s,t=ai.Library.ScreenGui.AbsoluteSize.X-ai.Library.ScreenGui.Calibrate.AbsolutePosition.X,
 Vector2.zero,j.Pos.AbsolutePosition,UDim2.new(0,aj.Width,0,math.min(e.UIListLayout.AbsoluteContentSize.Y/ae.UIScale+(aj.
-Padding*2),ak)),ai.Library.ScreenGui.AbsoluteSize local u=Vector2.new(t.X-s.X.Offset-l-p,t.Y-s.Y.Offset-l-n.Y)ak=t.Y-l-l
+Padding*2),ak)),ai.Library.ScreenGui.AbsoluteSize local u=Vector2.new(t.X-s.X.Offset-l-p,t.Y-s.Y.Offset-l-n.Y)
+ak=math.min(t.Y-l-l,Limit)
 if r.X>u.X then q=Vector2.new((u.X-r.X),q.Y)elseif r.X+p<l then q=Vector2.new(-r.X+l-p,q.Y)end if r.Y>u.Y then q=Vector2
 .new(q.X,(u.Y-r.Y))elseif r.Y+n.Y<l then q=Vector2.new(q.X,-r.Y-n.Y+l)end m=m+UDim2.new(0,q.X,0,q.Y)return m end local
 function l()local m,n=ai.Library.ScreenGui.Calibrate.AbsolutePosition,ai.Library.ScreenGui.AbsoluteSize.X-ai.Library.
@@ -2136,7 +2143,9 @@ local n=math.max(m.X,m.Y,m.Z)local o,p=n*2,l:GetPivot().Position if k then ak.Ca
 /2,o),p)else ae.TweenModule:Tween(ak.Camera,0.3,{CFrame=CFrame.new(p+Vector3.new(0,n/2,o),p)},Enum.EasingStyle.
 Exponential,Enum.EasingDirection.Out):Play()end end if ak.Focused then ak:Focus()end return ak end return ah end)()end,[
 59]=function()local aa,ab,ac=a(59)local ad return(function(...)local ae,af=ac(ab.Parent.Parent.Parent.types),ac(ab.
-Parent.Parent.Parent.modules.creator)local ag,ah,ai,aj,ak,al,b,c,d,e,f,g={DefaultRadius=math.round(16*af.GlobalScale),
+Parent.Parent.Parent.modules.creator)local ag,ah,ai,aj,ak,al,b,c,d,e,f,g={
+DefaultRadius=math.round(18*af.GlobalScale)
+,
 DefaultSize=Vector2.new(460*af.GlobalScale,260*af.GlobalScale),DefaultMinSize=Vector2.new(360*af.GlobalScale,200*af.
 GlobalScale),DefaultMaxSize=Vector2.new(620*af.GlobalScale,480*af.GlobalScale)},ac(ab.Parent.Tab),ac(ab.Parent.
 StretchButton),ac(ab.Parent.Modal),ac(ab.Parent.Button),ac(ab.Parent.Parent.Parent.modules.config),ac(ab.Parent.Tag),ac(
@@ -22339,8 +22348,9 @@ function()local aa,ab,ac=a(94)local ad return(function(...)local ae,af:Types.Lan
 ac(ab.Parent.Parent.Parent.types),{CurrentLanguage='en',Localizations={},RegisteredObjects={},SetLanguage=nil,GetText=
 nil,RegisterTextObject=nil,UnregisterTextObject=nil,UpdateAllObjects=nil,UpdateObject=nil,GetAvailableLanguages=nil,Init
 =nil}function af.SetLanguage(ai,aj)if not ai.Localizations[aj]then return ai end ai.CurrentLanguage=aj ai:
-UpdateAllObjects()return ai end function af.GetText(ai,aj,ak)local al=ai.Localizations[ai.CurrentLanguage][aj]if al then
-return al end if ak then return ak end warn("Localization key '"..aj.."' not found in language '"..ai.CurrentLanguage..
+UpdateAllObjects()return ai end function af.GetText(ai,aj,ak)
+local Current,English=ai.Localizations[ai.CurrentLanguage],ai.Localizations.en local al=Current and Current[aj]or English and English[aj]if al then return al end if ak then return ak end if not string.match(aj,'^[A-Z_]+$')then return aj end
+ warn("Localization key '"..aj.."' not found in language '"..ai.CurrentLanguage..
 "'")return aj end function af.RegisterTextObject(ai,aj,ak)if not aj.Text then warn(
 'Object does not have a Text property: '..tostring(aj))return ai end ai.RegisteredObjects[aj]=ak ai:UpdateObject(aj)
 return ai end function af.UnregisterTextObject(ai,aj)ai.RegisteredObjects[aj]=nil return ai end function af.UpdateObject
@@ -22801,7 +22811,7 @@ function K.Fit(Box,Content,Extra,Least)
 	Fit()
 end
 function K.Edge(Parent,Radius,ZIndex)
-	return C:DynamicShape(Radius,'SquircleStroke_Inner_2',{Name='Edge',Size=UDim2.new(1,0,1,0),ImageColor3=Color3.new(1,1,1),ImageTransparency=0.48,ZIndex=ZIndex,Parent=Parent},{
+	return C:DynamicShape(Radius,'SquircleStroke_Inner_2',{Name='Edge',Size=UDim2.new(1,0,1,0),ImageColor3=Color3.new(1,1,1),ImageTransparency=0.56,ZIndex=ZIndex,Parent=Parent},{
 		New('UIGradient',{Rotation=60,Transparency=NumberSequence.new{NumberSequenceKeypoint.new(0,0),NumberSequenceKeypoint.new(0.5,0.5),NumberSequenceKeypoint.new(1,0.1)}}),
 	})
 end
@@ -24843,6 +24853,13 @@ function f.Attach(g,Dialog,Window,Library)
 		Window:SetDock(Version.Value)
 	end}
 	Window.OnDock=function(Value)if Version.Value~=tostring(Value)then Version:Set(tostring(Value),true)end end
+	local Language=d(c.Parent.Localization)
+	if Language.Props then
+		Dialog:Space()
+		Dialog:Label{Text='Language',IsPadding=true,TextColor='SecondaryForeground',Weight='Medium'}
+		local Row=Dialog:Button{Title='Select a language',Content=Language.Name(),Icon='solar:translation-bold-duotone',IconColor=Window.AccentColor,OnClick=function()Library:Localization(Language.Props)end}
+		Language.OnLanguage=function(Item)Row:SetContent(Item.Name)end
+	end
 	Dialog:Space()
 	Dialog:Label{Text='Configs',IsPadding=true,TextColor='SecondaryForeground',Weight='Medium'}
 	local Field=Dialog:Input{Title='New config',Placeholder='Name',Value='',OnChange=function(Text)Name=Text end}
@@ -26193,6 +26210,291 @@ function f.Attach(g,k,o)
 end
 return f
 end)()end,
+[149]=function()local b,c,d=a(149)local e return(function(...)
+local K=d(c.Parent.Kit)
+local C,Px=K.C,K.Px
+local New=function(...)return C:New(...)end
+local Modal,Button,Dropdown,Store=d(c.Parent.Modal),d(c.Parent.Button),d(c.Parent.Dropdown),d(c.Parent.Store)
+local Module=C.LanguageModule
+local f={}
+local Source={'Select a language','You can always change it later','Continue','Welcome'}
+local Locales={
+	{'en-us','English',unpack(Source)},
+	{'es-es','Español','Elige un idioma','Puedes cambiarlo más tarde','Continuar','Te damos la bienvenida'},
+	{'pt-br','Português (Brasil)','Selecione um idioma','Você pode mudar depois','Continuar','Boas-vindas'},
+	{'fil-ph','Filipino','Pumili ng wika','Maaari mo itong baguhin mamaya','Magpatuloy','Maligayang pagdating'},
+	{'id-id','Bahasa Indonesia','Pilih bahasa','Kamu bisa mengubahnya nanti','Lanjutkan','Selamat datang'},
+	{'vi-vn','Tiếng Việt','Chọn ngôn ngữ','Bạn có thể đổi lại sau','Tiếp tục','Chào mừng'},
+	{'th-th','ไทย','เลือกภาษา','คุณเปลี่ยนได้ภายหลัง','ดำเนินการต่อ','ยินดีต้อนรับ'},
+	{'ms-my','Bahasa Melayu','Pilih bahasa','Anda boleh menukarnya kemudian','Teruskan','Selamat datang'},
+	{'fr-fr','Français','Choisissez une langue','Vous pourrez la changer plus tard','Continuer','Bienvenue'},
+	{'de-de','Deutsch','Sprache auswählen','Du kannst sie später ändern','Weiter','Willkommen'},
+	{'it-it','Italiano','Seleziona una lingua','Puoi cambiarla in seguito','Continua','Ti diamo il benvenuto'},
+	{'tr-tr','Türkçe','Bir dil seç','Daha sonra değiştirebilirsin','Devam et','Hoş geldin'},
+	{'ru-ru','Русский','Выберите язык','Его можно изменить позже','Продолжить','Добро пожаловать'},
+	{'uk-ua','Українська','Виберіть мову','Її можна змінити пізніше','Продовжити','Ласкаво просимо'},
+	{'pl-pl','Polski','Wybierz język','Możesz go zmienić później','Kontynuuj','Witamy'},
+	{'ja-jp','日本語','言語を選択','あとで変更できます','続ける','ようこそ'},
+	{'ko-kr','한국어','언어 선택','나중에 변경할 수 있어요','계속','환영합니다'},
+	{'zh-cn','简体中文','选择语言','您可以稍后更改','继续','欢迎'},
+	{'zh-tw','繁體中文','選擇語言','您可以稍後變更','繼續','歡迎'},
+	{'ar-001','العربية','اختر لغة','يمكنك تغييرها لاحقًا','متابعة','مرحبًا'},
+	{'hi-in','हिन्दी','भाषा चुनें','आप इसे बाद में बदल सकते हैं','जारी रखें','स्वागत है'},
+	{'bn-bd','বাংলা','ভাষা নির্বাচন করুন','আপনি পরে এটি পরিবর্তন করতে পারবেন','চালিয়ে যান','স্বাগতম'},
+	{'nl-nl','Nederlands','Kies een taal','Je kunt dit later wijzigen','Doorgaan','Welkom'},
+	{'sv-se','Svenska','Välj ett språk','Du kan ändra det senare','Fortsätt','Välkommen'},
+	{'da-dk','Dansk','Vælg et sprog','Du kan ændre det senere','Fortsæt','Velkommen'},
+	{'nb-no','Norsk bokmål','Velg et språk','Du kan endre det senere','Fortsett','Velkommen'},
+	{'fi-fi','Suomi','Valitse kieli','Voit vaihtaa sen myöhemmin','Jatka','Tervetuloa'},
+	{'cs-cz','Čeština','Vyberte jazyk','Později ho můžete změnit','Pokračovat','Vítejte'},
+	{'sk-sk','Slovenčina','Vyberte jazyk','Neskôr ho môžete zmeniť','Pokračovať','Vitajte'},
+	{'sl-sl','Slovenščina','Izberite jezik','Pozneje ga lahko spremenite','Nadaljuj','Dobrodošli'},
+	{'hu-hu','Magyar','Válassz nyelvet','Később megváltoztathatod','Tovább','Üdvözlünk'},
+	{'ro-ro','Română','Alege o limbă','O poți schimba mai târziu','Continuă','Bun venit'},
+	{'bg-bg','Български','Изберете език','Можете да го промените по-късно','Продължи','Добре дошли'},
+	{'el-gr','Ελληνικά','Επιλέξτε γλώσσα','Μπορείτε να την αλλάξετε αργότερα','Συνέχεια','Καλώς ήρθατε'},
+	{'hr-hr','Hrvatski','Odaberite jezik','Možete ga promijeniti kasnije','Nastavi','Dobro došli'},
+	{'sr-rs','Српски','Изаберите језик','Можете га променити касније','Настави','Добро дошли'},
+	{'bs-ba','Bosanski','Odaberite jezik','Možete ga promijeniti kasnije','Nastavi','Dobro došli'},
+	{'sq-al','Shqip','Zgjidh një gjuhë','Mund ta ndryshosh më vonë','Vazhdo','Mirë se vjen'},
+	{'et-ee','Eesti','Vali keel','Saad seda hiljem muuta','Jätka','Tere tulemast'},
+	{'lv-lv','Latviešu','Izvēlieties valodu','Vēlāk to varēsiet mainīt','Turpināt','Laipni lūdzam'},
+	{'lt-lt','Lietuvių','Pasirinkite kalbą','Vėliau galėsite ją pakeisti','Tęsti','Sveiki atvykę'},
+	{'kk-kz','Қазақ тілі','Тілді таңдаңыз','Оны кейін өзгерте аласыз','Жалғастыру','Қош келдіңіз'},
+	{'ka-ge','ქართული','აირჩიეთ ენა','მოგვიანებით შეგიძლიათ შეცვალოთ','გაგრძელება','კეთილი იყოს თქვენი მობრძანება'},
+	{'km-kh','ខ្មែរ','ជ្រើសរើសភាសា','អ្នកអាចប្ដូរវានៅពេលក្រោយ','បន្ត','សូមស្វាគមន៍'},
+	{'lo-la','ລາວ','ເລືອກພາສາ','ທ່ານສາມາດປ່ຽນໄດ້ພາຍຫຼັງ','ສືບຕໍ່','ຍິນດີຕ້ອນຮັບ'},
+	{'my-mm','မြန်မာ','ဘာသာစကား ရွေးပါ','နောက်မှ ပြောင်းနိုင်သည်','ဆက်လုပ်ရန်','ကြိုဆိုပါသည်'},
+	{'si-lk','සිංහල','භාෂාවක් තෝරන්න','ඔබට පසුව එය වෙනස් කළ හැක','ඉදිරියට','සාදරයෙන් පිළිගනිමු'},
+}
+local ByCode,ByName,ByShort={},{},{}
+for _,Row in next,Locales do
+	local Item={Code=Row[1],Name=Row[2],Title=Row[3],Content=Row[4],Button=Row[5],Welcome=Row[6]}
+	ByCode[Item.Code],ByName[Item.Name]=Item,Item
+	local Short=string.match(Item.Code,'^%a+')
+	ByShort[Short]=ByShort[Short]or Item
+end
+local function Find(Code)
+	if type(Code)~='string'then return nil end
+	if ByName[Code]then return ByName[Code]end
+	Code=string.gsub(string.lower(Code),'_','-')
+	return ByCode[Code]or ByShort[string.match(Code,'^%a+')or'']
+end
+local Active,Official,Cache,Count,Watching=nil,nil,{},0,false
+local Live={}
+local function Lookup(Text)
+	if not Active or Active.Code=='en-us'then return Text end
+	local Known=(Module.Localizations[Active.Code]or{})[Text]
+	if Known then return Known end
+	if not Official or#Text>200 or string.find(Text,'%d')or not string.find(Text,'%a')then return Text end
+	if Cache[Text]then return Cache[Text]end
+	local Ok,Out=pcall(function()return Official:Translate(game,Text)end)
+	Out=Ok and type(Out)=='string'and Out~=''and Out or Text
+	if Count<400 then Cache[Text]=Out Count+=1 end
+	return Out
+end
+local function Watch(Label)
+	if not(Label:IsA'TextLabel'or Label:IsA'TextButton')or Live[Label]then return end
+	local Around=Label.Parent
+	while Around do
+		if Around.Name=='Localization'or Around.Name=='LocalizationList'then return end
+		Around=Around.Parent
+	end
+	local From,Shown=Label.Text,nil
+	local function Run()
+		if Label.Text~=Shown then From=Label.Text end
+		local Out=Lookup(From)
+		Shown=Out
+		if Label.Text~=Out then Label.Text=Out end
+	end
+	Live[Label]=Run
+	local Text=Label:GetPropertyChangedSignal'Text':Connect(function()if Label.Text~=Shown then Run()end end)
+	local Gone
+	Gone=Label.Destroying:Connect(function()
+		Live[Label]=nil
+		Text:Disconnect()
+		Gone:Disconnect()
+	end)
+	Run()
+end
+local function Refresh()for _,Run in next,table.clone(Live)do Run()end end
+local function Apply(Library,Item)
+	Active=Item
+	Module.Localizations[Item.Code]=Module.Localizations[Item.Code]or{}
+	Module.Localizations.en=Module.Localizations['en-us']or{}
+	Module:SetLanguage(Item.Code)
+	Official,Cache,Count=nil,{},0
+	if not Watching then
+		Watching=true
+		for _,Label in next,Library.ScreenGui:GetDescendants()do Watch(Label)end
+		C:AddSignal(Library.ScreenGui.DescendantAdded,function(Label)
+			if Label:IsA'TextLabel'or Label:IsA'TextButton'then task.defer(function()if Label.Parent then Watch(Label)end end)end
+		end)
+	end
+	Refresh()
+	task.spawn(function()
+		local Ok,Found=pcall(function()return C.Services.LocalizationService:GetTranslatorForLocaleAsync(Item.Code)end)
+		if Ok and Found and Active==Item then
+			Official=Found
+			Refresh()
+		end
+	end)
+end
+function f.Name()return(Active or ByCode['en-us']).Name end
+function f.Load(g,Library,Code)
+	local Item=Find(Code)
+	if Item then
+		Apply(Library,Item)
+		Store:Write('Language',{Code=Item.Code})
+		if f.OnLanguage then f.OnLanguage(Item)end
+	end
+	return Item~=nil
+end
+function f.New(g,o,Library)
+	if f.Open and f.Open.Opened then return f.Open end
+	f.Props=o
+	for Code,Strings in next,o.Translations or{}do
+		local Item=Find(Code)
+		local Key=Item and Item.Code or Code
+		Module.Localizations[Key]=Module.Localizations[Key]or{}
+		for From,To in next,Strings do Module.Localizations[Key][From]=To end
+	end
+	local Ok,Roblox=pcall(function()return C.Services.LocalizationService.RobloxLocaleId end)
+	Roblox=Ok and Find(Roblox)or nil
+	local Pick=Active or Find(Store:Read'Language'.Code)or Find(o.Default)or Roblox or ByCode['en-us']
+	local List,Seen={},{}
+	local function Add(Item)
+		if not Item or Seen[Item.Code]then return end
+		Seen[Item.Code]=true
+		table.insert(List,{Title=Item.Name})
+	end
+	Add(Pick)Add(Roblox)
+	for _,Row in next,Locales do Add(ByCode[Row[1]])end
+	local Radius=o.Radius or Px(25)
+	local Width,Height,Side,Line=Px(260),Px(138),Px(12),Px(25)
+	local Accent,Fore=o.AccentColor or'Primary',o.AccentForegroundColor or'PrimaryForeground'
+	local i={Radius=Px(18),ElementRadius=Px(12),Padding=Px(4),IsFlat=false,Opened=true,Closed=false,ActiveDialogs={},Language=Pick.Code}
+	f.Open=i
+	function i.ShowSomething()return i end
+	function i.HideSomething()return i end
+	local Layer=Library.ScreenGui.KeySystem
+	local Shade=New('Frame',{Name='LocalizationShade',Size=UDim2.new(1,0,1,0),BackgroundColor3=Color3.new(0,0,0),BackgroundTransparency=1,BorderSizePixel=0,Active=true,ZIndex=9998,Parent=Layer})
+	local m=Modal:New{Size=Vector2.new(Width,Height),Parent=Layer,Window=i,Radius=Radius}
+	local Holder,Card=m.HolderFrame,m.ModalFrame
+	Holder.Name='Localization'
+	Holder.AnchorPoint=Vector2.new(0.5,0.5)
+	Holder.Position=UDim2.new(0.5,0,0.5,Px(16))
+	local Page=New('Frame',{Name='Page',Size=UDim2.new(1,0,1,0),BackgroundTransparency=1,Parent=Card})
+	local Slots={}
+	local function Slot(Y,H)
+		local Frame=New('Frame',{Name='Slot',Position=UDim2.fromOffset(Side,Y),Size=UDim2.new(1,-Side*2,0,H),BackgroundTransparency=1,Parent=Page})
+		table.insert(Slots,{Frame,Y})
+		return Frame
+	end
+	local Top=Slot(Px(13),Px(20))
+	New('Frame',{Name='Badge',Position=UDim2.fromOffset(Px(2),0),Size=UDim2.fromOffset(Px(20),Px(20)),BorderSizePixel=0,ThemeTag={BackgroundColor3='Button'},Parent=Top},{
+		New('UICorner',{CornerRadius=UDim.new(1,0)}),
+		K.Icon('solar:translation-bold-duotone',Px(12.5),'Foreground'),
+	})
+	local Title=K.Text{Name='Title',Text=Pick.Title,Color='Foreground',TextSize=Px(15),Position=UDim2.fromOffset(Px(28),0),Size=UDim2.new(1,-Px(28),1,0),TextTruncate='AtEnd',Parent=Top}
+	local Content=K.Text{Name='Content',Text=Pick.Content,Weight='Regular',Color='ElementContent',TextSize=Px(10.5),Position=UDim2.fromOffset(Px(2),0),Size=UDim2.new(1,-Px(4),1,0),TextTruncate='AtEnd',Parent=Slot(Px(38),Px(16))}
+	local Menu
+	local Pill=Button:New{Title=Pick.Name,Icon='lucide:chevron-right',IconSize=Px(11),FullWidth=true,AutoTitleSize=true,PaddingX=Px(6),Radius=math.floor(Line/2),AccentColor='StretchButton2',Window=i,Parent=Slot(Px(63),Line),OnClick=function()if i.Opened then Menu:Open()end end}
+	Pill.IconFrame.LayoutOrder=9
+	Pill.TitleFrame.TextXAlignment='Left'
+	local Before={}
+	for _,Child in next,Library.ScreenGui.Overlay:GetChildren()do Before[Child]=true end
+	Menu=Dropdown:New{Options=List,Selected=Pick.Name,AllowNone=false,Width=Width-Side*2,MaxHeight=Px(170),Window=i,Library=Library,HoldFrame=Pill.HolderFrame,
+		OnOpen=function()Pill.HolderFrame.Visible=false end,
+		OnFullClose=function()Pill.HolderFrame.Visible=true end,
+		OnChange=function(Name)
+			i:Set(Name)
+			task.delay(0.22,function()if next(i.ActiveDialogs)then Menu:Close()end end)
+		end}
+	for _,Child in next,Library.ScreenGui.Overlay:GetChildren()do if not Before[Child]then Child.Name='LocalizationList'end end
+	local Foot=Slot(Px(99),Line)
+	local Next=Button:New{Title=Pick.Button,Icon='lucide:chevron-right',IconSize=Px(11),IconColor=Fore,PaddingX=Px(6),Radius=math.floor(Line/2),AccentColor=Accent,TitleColor=Fore,Window=i,Library=Library,Parent=Foot,OnClick=function()i:Continue()end}
+	Next.IconFrame.LayoutOrder=9
+	Next.HolderFrame.AnchorPoint=Vector2.new(1,0)
+	Next.HolderFrame.Position=UDim2.new(1,0,0,0)
+	local Change=0
+	local function Swap(Label,Tag,Run)
+		local Rest=(C.ThemeModule:GetProperty(Tag)or{}).Transparency or 0
+		local Token=Change
+		K.Tween(Label,0.12,{TextTransparency=1}):Play()
+		task.delay(0.12,function()
+			if Token~=Change then return end
+			Run()
+			K.Tween(Label,0.24,{TextTransparency=Rest}):Play()
+		end)
+	end
+	function i.Set(_,Name)
+		local Item=Find(Name)
+		if not Item or not i.Opened or Item==Pick then return i end
+		Pick=Item
+		i.Language=Item.Code
+		Change+=1
+		Pill:SetTitle(Item.Name)
+		Swap(Title,'Foreground',function()Title.Text=Item.Title end)
+		Swap(Content,'ElementContent',function()Content.Text=Item.Content end)
+		Swap(Next.TitleFrame,Fore,function()Next:SetTitle(Item.Button)end)
+		if Menu.Selected~=Item.Name then Menu:Set(Item.Name,true)end
+		if o.OnChange then task.spawn(o.OnChange,Item.Code)end
+		return i
+	end
+	local function Finish()
+		i.Closed=true
+		K.Tween(Shade,0.25,{BackgroundTransparency=1}):Play()
+		K.Tween(Holder.UIScale,0.22,{Scale=0.92}):Play()
+		m:Close(true)
+		task.delay(0.8,function()
+			Shade:Destroy()
+			for _,Child in next,Library.ScreenGui.Overlay:GetChildren()do if Child.Name=='LocalizationList'then Child:Destroy()end end
+		end)
+	end
+	function i.Continue(_)
+		if not i.Opened then return i end
+		if next(i.ActiveDialogs)then Menu:Close()end
+		i.Opened=false
+		f:Load(Library,Pick.Code)
+		if o.OnContinue then task.spawn(o.OnContinue,Pick.Code)end
+		local Fade=New('CanvasGroup',{Name='Fade',Size=UDim2.new(1,0,1,0),BackgroundTransparency=1,Parent=Card})
+		Page.Parent=Fade
+		K.Tween(Fade,0.2,{GroupTransparency=1}):Play()
+		K.Tween(Page,0.24,{Position=UDim2.fromOffset(-Px(18),0)},Enum.EasingStyle.Quint,Enum.EasingDirection.In):Play()
+		task.delay(0.2,function()
+			Fade.Visible=false
+			local Done=New('Frame',{Name='Done',Size=UDim2.new(1,0,1,0),BackgroundTransparency=1,Parent=Card})
+			local Spot=New('Frame',{Name='Check',AnchorPoint=Vector2.new(0.5,0.5),Position=UDim2.new(0.5,0,0.5,-Px(12)),Size=UDim2.fromOffset(Px(30),Px(30)),BackgroundTransparency=1,Rotation=-30,Parent=Done},{K.Icon('solar:check-circle-bold',Px(28),Accent)})
+			local Pop=New('UIScale',{Scale=0.3,Parent=Spot})
+			local Hello=K.Text{Name='Welcome',Text=Pick.Welcome,Color='Foreground',TextSize=Px(12),TextXAlignment='Center',TextTransparency=1,AnchorPoint=Vector2.new(0.5,0.5),Position=UDim2.new(0.5,0,0.5,Px(26)),Size=UDim2.new(1,-Px(16),0,Px(18)),TextTruncate='AtEnd',Parent=Done}
+			C.TweenModule:CustomTween(Holder,0.6,{Size=UDim2.fromOffset(Px(180),Px(84))},'Spring')
+			K.Tween(Pop,0.5,{Scale=1},Enum.EasingStyle.Back):Play()
+			K.Tween(Spot,0.5,{Rotation=0},Enum.EasingStyle.Back):Play()
+			K.Tween(Hello,0.4,{TextTransparency=0,Position=UDim2.new(0.5,0,0.5,Px(18))}):Play()
+			task.delay(1,Finish)
+		end)
+		return i
+	end
+	function i.Wait(_)
+		repeat task.wait()until i.Closed
+		return i.Language
+	end
+	C.DragModule:New(Holder,{Top},function()end,function()end,function()end)
+	for N,Item in next,Slots do
+		Item[1].Position=UDim2.fromOffset(Side,Item[2]+Px(10+N*5))
+		task.delay(0.05*N,function()K.Tween(Item[1],0.55,{Position=UDim2.fromOffset(Side,Item[2])}):Play()end)
+	end
+	m:Open()
+	K.Tween(Shade,0.35,{BackgroundTransparency=0.5}):Play()
+	K.Tween(Holder,0.55,{Position=UDim2.new(0.5,0,0.5,0)}):Play()
+	Holder.Size=UDim2.fromOffset(Width-Px(28),Height-Px(16))
+	C.TweenModule:CustomTween(Holder,0.7,{Size=UDim2.fromOffset(Width,Height)},'Spring')
+	i.Modal=m
+	return i
+end
+return f
+end)()end,
 
 [124]=function()local aa,ab,ac=a(124)local ad return(function(...)local ae,af,ag,ah,ai=ac(ab.Parent.Parent.Parent.modules.creator),ac(ab.Parent.Parent.Parent.types),ac(ab.Parent.StretchButton),ac(ab.Parent.Button),ac(ab.Parent.Input)
 local ak={}
@@ -26787,7 +27089,7 @@ SearchBarType,Close:(self:SearchBarType)->SearchBarType}export type BottomButton
 {'Keybind'}},{31,2,{'Switch'}},{30,2,{'Space'}},{13,2,{'Accordion'}},{28,2,{'Progress'}},{27,2,{'Paragraph'}},{24,2,{
 'Input'}},{23,2,{'Image'}},{17,2,{'Code'}},{22,2,{'HStack'}}}},{34,1,{'ui'},{{50,2,{'Radial'}},{54,2,{'Switch'}},{44,2,{
 'Element'}},{46,2,{'Input'}},{53,2,{'StretchButton'}},{124,2,{'Lock'}},
-{125,2,{'Kit'}},{142,2,{'Badge'}},{143,2,{'Store'}},{144,2,{'Panel'}},{145,2,{'Themes'}},{146,2,{'Configs'}},{147,2,{'Hub'}},{148,2,{'Dock'}},
+{125,2,{'Kit'}},{142,2,{'Badge'}},{143,2,{'Store'}},{144,2,{'Panel'}},{145,2,{'Themes'}},{146,2,{'Configs'}},{147,2,{'Hub'}},{148,2,{'Dock'}},{149,2,{'Localization'}},
 {39,2,{'Button'}},{38,2,{'BottomButton'}},{55,2,{'Tab'}},{51,2,{
 'Select'}},{41,2,{'Code'}},{36,2,{'AdvancedDialog'}},{45,2,{'Image'}},{48,2,{'Modal'}},{59,2,{'Window'}},{47,2,{
 'KeySystem'}},{37,2,{'Border'}},{58,2,{'Viewport'}},{57,2,{'Tooltip'}},{52,2,{'Slider'}},{56,2,{'Tag'}},{43,2,{
