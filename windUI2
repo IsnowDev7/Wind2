@@ -5,15 +5,20 @@ Players.LocalPlayer.PlayerGui,Creator=nil,Island=nil}function g.Init(h,i)h.Creat
 ScreenGui=h.Creator:New('ScreenGui',{Name='WindUI',Parent=i,ScreenInsets='None',IgnoreGuiInset=true},{h.Creator:New(
 'Folder',{Name='Overlay'}),h.Creator:New('Folder',{Name='Windows',Parent=g.ScreenGui}),h.Creator:New('Folder',{Name=
 'KeySystem',Parent=g.ScreenGui}),h.Creator:New('Frame',{Name='Calibrate',Size=UDim2.new(0,0,0,0),AnchorPoint=Vector2.
-new(1,0),Position=UDim2.new(1,0,0,0)})})h.Creator:SetUIScale(h.Creator.UIScale)d(c.components.ui.Notification):Init(h.
+new(1,0),Position=UDim2.new(1,0,0,0)})})h.Creator:SetUIScale(h.Creator.UIScale)
+d(c.components.ui.Sound):Attach(g.ScreenGui)
+d(c.components.ui.Notification):Init(h.
 ScreenGui)h.Island=d(c.components.core.island):New{Parent=h.ScreenGui.Overlay,Draggable=true}return h end function g.
 AddLanguage(h,i,j)h.Creator.LanguageModule.Localizations[i]=j return h end function g.SetLanguage(h,i)h.Creator.
 LanguageModule:SetLanguage(i)return h end function g.LoadAsset(h,...)return h.Creator:LoadAsset(...)end function g.
-Window(h,i)return d(c.components.ui.Window):New(i,h)end function g.Notification(h,i)return d(c.components.ui.
-Notification):New(i)end
+Window(h,i)return d(c.components.ui.Window):New(i,h)end
+function g.Notification(h,i)d(c.components.ui.Sound):Play'Pop'return d(c.components.ui.Notification):New(i)end
+
 function g.SetNotificationLimit(h,i)d(c.components.ui.Notification).Limit=math.max(math.floor(i),1)return h end
  function g.KeySystem(h,i)return d(c.components.ui.KeySystem):New(i,h)end
 function g.Localization(h,i)return d(c.components.ui.Localization):New(i or{},h)end function g.SetLanguage(h,i)if not d(c.components.ui.Localization):Load(h,i)then h.Creator.LanguageModule:SetLanguage(i)end return h end function g.GetText(h,i,j)return h.Creator.LanguageModule:GetText(i,j)end
+
+function g.SetSounds(h,i)d(c.components.ui.Sound).Enabled=i~=false return h end
 _G.WindUI=g return g:
 Init(g.HUI)end)()end,[4]=function()local b,c,d=a(4)local e return(function(...)local f,g,h:Types.IslandModuleType=d(c.
 Parent.Parent.Parent.types),d(c.Parent.Parent.Parent.modules.creator),{New=nil}function h.New(i,j)local k:f.IslandType,l
@@ -1725,7 +1730,24 @@ IsTooltip then k=ai:New{Title=c.Value,Radius=b.Window.Radius~=0 and 999 or 0,Hei
 TooltipAccentColor,TitleColor=c.TooltipTitleColor,Scale=b.Window.IsFlat and 1 or 0.8,Parent=j:FindFirstChild
 'TooltipHolder'}k.HolderFrame.Position=UDim2.new(0.5,0,0,0)if c.IsTooltipOnBottom then k.TooltipFrame.Parent.
 CartoucheHolder.LayoutOrder=-999 k.TooltipFrame.Parent.CartoucheHolder.Cartouche.Rotation=180 k.HolderFrame.AnchorPoint=
-Vector2.new(0.5,0)end end local l=ae:DynamicShape(b.Window.Radius,'Squircle',{Size=UDim2.new(e,math.round(c.Thickness*2)
+Vector2.new(0.5,0)end end
+if c.IsTooltip and k and b.Library and b.Library.ScreenGui then
+k.HolderFrame.Parent=b.Library.ScreenGui
+ae:AddSignal(j.Destroying,function()k.HolderFrame:Destroy()end)
+end
+local function Place()
+if not c.IsTooltip then return end
+local Root=b.Library and b.Library.ScreenGui
+if not(k and Root and k.HolderFrame.Parent==Root and j.Parent)then return end
+local At=j.AbsolutePosition-Root.AbsolutePosition
+local Below=c.IsTooltipOnBottom
+local Gap=math.round(12*ae.GlobalScale)
+k.HolderFrame.AnchorPoint=Vector2.new(0.5,Below and 0 or 1)
+k.HolderFrame.Position=UDim2.fromOffset(At.X+j.AbsoluteSize.X/2,Below and At.Y+j.AbsoluteSize.Y+Gap or At.Y-Gap)
+end
+ae:AddSignal(j:GetPropertyChangedSignal'AbsoluteSize',Place)
+
+local l=ae:DynamicShape(b.Window.Radius,'Squircle',{Size=UDim2.new(e,math.round(c.Thickness*2)
 ,1,0),Position=UDim2.new(0,-math.round(c.Thickness*2),0,0),ThemeTag={ImageColor3=c.AccentColor}},{})local m,n=(ae:
 DynamicShape(b.Window.Radius,'Squircle',{Size=UDim2.new(c.Width.Scale,c.Width.Offset,0,c.Thickness),ThemeTag={
 ImageColor3=c.SecondaryColor},Name='Line',ZIndex=9999999999},{ae:New('CanvasGroup',{Size=UDim2.new(1,0,1,0),
@@ -1785,7 +1807,9 @@ Background,0.18,{ImageTransparency=0.88}):Play()ae.TweenModule:Tween(j.Border.Bl
 Play()ae.TweenModule:Tween(j.Border.WhiteBorder,0.18,{ImageTransparency=0.8}):Play()ae.TweenModule:Tween(j.Border.
 BlackShade,0.18,{ImageTransparency=0.78}):Play()ae.TweenModule:Tween(j.Border.WhiteShade,0.18,{ImageTransparency=0.78}):
 Play()if c.IsLabelOnBar then local I=ae.ThemeModule:SetThemeTag(i,'TextColor3','Transparent')ae.TweenModule:Tween(i,0.2,
-{TextColor3=I.Color,TextTransparency=I.Transparency}):Play()end end if k then k:Show()end end end)ae:AddSignal(ae.
+{TextColor3=I.Color,TextTransparency=I.Transparency}):Play()end end
+if k then Place()k:Show()end end end)
+ae:AddSignal(ae.
 Services.UserInputService.InputEnded,function(E:InputObject)if ae:IsInputClick(E)and ae:IsInputExist(E)and ae:
 CompareInputs(z,E)then if not t then return end z=ae:RemoveInput(E)t=false A=nil C=nil if b.ScrollFrame then b.
 ScrollFrame.ScrollingEnabled=true end if not c.IsNoAnim and not b.Window.IsFlat then ae.TweenModule:Tween(j.UIScale,0.54
@@ -1800,8 +1824,9 @@ ae.TweenModule:Tween(i,0.2,{TextColor3=F.Color,TextTransparency=F.Transparency})
 end)ae:AddSignal(ae.Services.UserInputService.InputChanged,function(E:InputObject)if ae:IsInputMove(E)and ae:
 IsInputExist(E)and ae:CompareInputs(z,E)then if not t then return end local F=s(ae:GetCursor(E).X)if f then if A and C
 then local G=ae:GetCursor(E).X-A local H=C+(G*c.Step)F=GetValuePos(H,c.Min,c.Max)else A=ae:GetCursor(E).X C=c.Value end
-end local G=math.clamp(F,0,1)if F==g then return end e=G g=F local H=ak(c.Min+G*(c.Max-c.Min),c.Min,c.Step)if H~=c.Value
-then c:Set(H,c.IsNoAnim)end local I,J=ae:GetCursor(E).X,os.clock()local K=math.max(J-v,4.166666666666667E-3)local L=math
+end local G=math.clamp(F,0,1)if F==g then return end e=G g=F local H=ak(c.Min+G*(c.Max-c.Min),c.Min,c.Step)
+if H~=c.Value then c:Set(H,c.IsNoAnim)ac(ab.Parent.Sound):Play'Tick'end
+ local I,J=ae:GetCursor(E).X,os.clock()local K=math.max(J-v,4.166666666666667E-3)local L=math
 .abs(I-u)/K w=w+(L-w)*0.35 u=I v=J local M,N,O=math.clamp(w/2000,0,1),not b.Window.IsFlat and 0.65 or 0.16,not b.Window.
 IsFlat and 0.14 or 0.08 local P=c.IsNoAnim and 0 or(N-(N-O)*M)h=P local Q=m.BarHolder local R,S=Q.AbsoluteSize.X/ae.
 UIScale,Q.AbsoluteSize.Y/ae.UIScale local T=ae:GetStretch(F,R)local U,V=not c.IsNoAnim and not b.Window.IsFlat and(T/R)
@@ -1810,7 +1835,9 @@ GetValuePos(c.Value,c.Min,c.Max)+U*0.36,0,0.5,0)or nil,Size=d+UDim2.new(math.abs
 EasingStyle.Quint,Enum.EasingDirection.Out):Play()if n then ae.TweenModule:Tween(n.BarHolder.Bar,P,{Position=T~=0 and
 UDim2.new(GetValuePos(c.Value,c.Min,c.Max)+U*0.36,0,0.5,0)or nil,Size=UDim2.new(0,d.X.Offset*1.67,0,d.Y.Offset*1.67)+
 UDim2.new(math.abs(U)*0.1,0,(-math.abs(V)*0.077),0)},Enum.EasingStyle.Quint,Enum.EasingDirection.Out):Play()end end end)
-ae:AddSignal(j:GetPropertyChangedSignal'AbsolutePosition',function()if y~=l.AbsoluteSize.X then local E=l.AbsoluteSize.X
+ae:AddSignal(j:GetPropertyChangedSignal'AbsolutePosition',function()
+Place()
+if y~=l.AbsoluteSize.X then local E=l.AbsoluteSize.X
 local F=E-y if c.IsTooltip then local G=-math.min(math.abs(F)/1.1,35)ae.TweenModule:Tween(j.TooltipHolder,h,{Rotation=G*
 (F>0 and 1 or-1)*(c.IsTooltipOnBottom and-1 or 1)},Enum.EasingStyle.Exponential,Enum.EasingDirection.Out):Play()else ae.
 TweenModule:Tween(j.TooltipHolder,h,{Rotation=0},Enum.EasingStyle.Exponential,Enum.EasingDirection.Out):Play()end y=E
@@ -26564,6 +26591,51 @@ end
 return f
 end)()end,
 [151]=function()local b,c,d=a(151)local e return(function(...)
+local f={Enabled=true,Volume=1}
+local Files={
+	Click='rbxasset://sounds/clickfast.wav',
+	Tick='rbxasset://sounds/electronicpingshort.wav',
+	Pop='rbxasset://sounds/swoosh.wav',
+}
+local Level={Click=0.5,Tick=0.12,Pop=0.35}
+local Gap={Click=0.03,Tick=0.04,Pop=0.1}
+local Made,Last={},{}
+local Sounds=game:GetService'SoundService'
+local Input=game:GetService'UserInputService'
+local Attached=false
+function f.Play(g,Name)
+	if not f.Enabled or not Files[Name]then return end
+	local Now=os.clock()
+	if Now-(Last[Name]or 0)<Gap[Name]then return end
+	Last[Name]=Now
+	pcall(function()
+		local Sound=Made[Name]
+		if not Sound then
+			Sound=Instance.new'Sound'
+			Sound.Name='WindUI'..Name
+			Sound.SoundId=Files[Name]
+			Sound.Volume=Level[Name]
+			Sound.Parent=Sounds
+			Made[Name]=Sound
+		end
+		Sound.Volume=Level[Name]*f.Volume
+		Sound.TimePosition=0
+		Sound:Play()
+	end)
+end
+function f.Attach(g,Root)
+	if Attached or not Root then return end
+	Attached=true
+	Input.InputBegan:Connect(function(Event)
+		if not f.Enabled or not Root.Enabled then return end
+		local Kind=Event.UserInputType
+		if Kind~=Enum.UserInputType.MouseButton1 and Kind~=Enum.UserInputType.Touch then return end
+		if #Root:GetGuiObjectsAtPosition(Event.Position.X,Event.Position.Y)>0 then f:Play'Click'end
+	end)
+end
+return f
+end)()end,
+[152]=function()local b,c,d=a(152)local e return(function(...)
 local K=d(c.Parent.Kit)
 local C,Px=K.C,K.Px
 local New=function(...)return C:New(...)end
@@ -27449,7 +27521,7 @@ SearchBarType,Close:(self:SearchBarType)->SearchBarType}export type BottomButton
 {'Keybind'}},{31,2,{'Switch'}},{30,2,{'Space'}},{13,2,{'Accordion'}},{28,2,{'Progress'}},{27,2,{'Paragraph'}},{24,2,{
 'Input'}},{23,2,{'Image'}},{17,2,{'Code'}},{22,2,{'HStack'}}}},{34,1,{'ui'},{{50,2,{'Radial'}},{54,2,{'Switch'}},{44,2,{
 'Element'}},{46,2,{'Input'}},{53,2,{'StretchButton'}},{124,2,{'Lock'}},
-{125,2,{'Kit'}},{142,2,{'Badge'}},{143,2,{'Store'}},{144,2,{'Panel'}},{145,2,{'Themes'}},{146,2,{'Configs'}},{147,2,{'Hub'}},{148,2,{'Dock'}},{149,2,{'Words'}},{150,2,{'Auto'}},{151,2,{'Localization'}},
+{125,2,{'Kit'}},{142,2,{'Badge'}},{143,2,{'Store'}},{144,2,{'Panel'}},{145,2,{'Themes'}},{146,2,{'Configs'}},{147,2,{'Hub'}},{148,2,{'Dock'}},{149,2,{'Words'}},{150,2,{'Auto'}},{151,2,{'Sound'}},{152,2,{'Localization'}},
 {39,2,{'Button'}},{38,2,{'BottomButton'}},{55,2,{'Tab'}},{51,2,{
 'Select'}},{41,2,{'Code'}},{36,2,{'AdvancedDialog'}},{45,2,{'Image'}},{48,2,{'Modal'}},{59,2,{'Window'}},{47,2,{
 'KeySystem'}},{37,2,{'Border'}},{58,2,{'Viewport'}},{57,2,{'Tooltip'}},{52,2,{'Slider'}},{56,2,{'Tag'}},{43,2,{
