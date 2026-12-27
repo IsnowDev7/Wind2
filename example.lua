@@ -1,5 +1,5 @@
 local WindUI = loadstring(game:HttpGet(
-    "https://raw.githubusercontent.com/IsnowDev7/Wind2/9e6474446fe71869f6be3d6a2bb88e2ca5865b36/windUI2"
+    "https://raw.githubusercontent.com/IsnowDev7/Wind2/dd6d53089d7c78c30eb68450e599084202c7dbf4/windUI2"
 ))()
 
 WindUI.Creator.ThemeModule:SetTheme("Gold")
@@ -135,27 +135,27 @@ local function Notify(title, content, icon)
     })
 end
 
-local Main = AddTab("Main", "Welcome page and quick actions.", "solar:home-2-bold")
-local Inputs = AddTab("Inputs", "Switches, sliders, lists, keys and colors.", "solar:slider-vertical-bold")
-local Buttons = AddTab("Buttons", "Buttons, menus, dialogs and notifications.", "solar:cursor-bold")
-local Layout = AddTab("Layout", "Text, pictures, code and ways to arrange things.", "solar:widget-5-bold")
-local Status = AddTab("Status", "Warnings, stats, progress and logs.", "solar:shield-warning-bold")
-local Data = AddTab("Data", "Graphs and a table.", "solar:chart-bold-duotone", "New")
+local Main = AddTab("Main", "Welcome page, Discord and Card.", "solar:home-2-bold")
+local Inputs = AddTab("Inputs", "Switch, Slider, Dropdown and more.", "solar:slider-vertical-bold")
+local Buttons = AddTab("Buttons", "Button, Dialog and Notification.", "solar:cursor-bold")
+local Layout = AddTab("Layout", "Label, HStack, Group, Accordion and more.", "solar:widget-5-bold")
+local Status = AddTab("Status", "Banner, Stat, Progress and Console.", "solar:shield-warning-bold")
+local Data = AddTab("Data", "Graph and Table.", "solar:chart-bold-duotone", "New")
 local Settings = AddTab("Settings", "Favorites, presets, keys and themes.", "solar:settings-bold")
-local Premium = AddTab("Premium", "Extra features. Needs a premium key.", "solar:lock-bold", "Pro")
+local Premium = AddTab("Premium", "Lock with a key.", "solar:lock-bold", "Pro")
 
 local Welcome = AddBox(Main)
 
 Welcome:Paragraph({
     Title = "Welcome to Isnow Hub",
-    Content = "Every component of WindUI v2 Modded is in this example.",
+    Content = "Every description tells you which option is used.",
     Icon = "solar:widget-5-bold",
     IconColor = AccentColor,
 })
 
 Welcome:Switch({
     Title = "Auto Farm",
-    Content = "Enable or disable auto farming.",
+    Content = 'This is a Switch that saves. Uses Flag = "AutoFarm"',
     Value = false,
     Flag = "AutoFarm",
     EnabledAccentColor = AccentColor,
@@ -168,7 +168,7 @@ Welcome:Switch({
 
 Welcome:Slider({
     Title = "Walk Speed",
-    Content = "Adjust the player walk speed.",
+    Content = "This is without a tooltip. No IsTooltip",
     Value = 16,
     Min = 16,
     Max = 200,
@@ -183,6 +183,7 @@ Welcome:Slider({
 
 Welcome:Button({
     Title = "Pick favorites",
+    Content = "This opens the favorites. Uses Window:OpenFavorites(Main)",
     Icon = "solar:star-bold",
     AccentColor = AccentColor,
     TitleColor = AccentForegroundColor,
@@ -198,44 +199,104 @@ Main:Discord({
     ButtonTitle = "Join server",
 })
 
-local FarmCard
-FarmCard = Main:Card({
-    Title = "Auto Farm Pro",
-    Content = "Collects coins, gems and chests while you are away.",
+Main:Card({
+    Title = "Shiny Card",
+    Content = "This is the shiny version. Uses Shiny = true",
     Image = ScriptImage,
     Icon = "solar:bolt-bold",
     Badge = "NEW",
-    Tags = { "Farm", "Safe" },
+    Tags = { "Badge", "Tags" },
     ButtonTitle = "Start",
     Shiny = true,
     AccentColor = AccentColor,
     TitleColor = AccentForegroundColor,
 
     OnClick = function()
-        FarmCard:SetBadge("ON")
-        Notify("Auto Farm Pro", "Started.", "solar:bolt-bold")
+        Notify("Shiny Card", "You pressed it.")
     end,
+})
+
+Main:Card({
+    Title = "Normal Card",
+    Content = "This is without Shiny = true",
+    Image = ScriptImage,
+    Icon = "solar:bolt-bold",
+    ButtonTitle = "Start",
+    AccentColor = AccentColor,
+    TitleColor = AccentForegroundColor,
+
+    OnClick = function()
+        Notify("Normal Card", "You pressed it.")
+    end,
+})
+
+local CloseCard
+CloseCard = Main:Card({
+    Title = "Icon Button Card",
+    Content = 'This has a round button. Uses ButtonIcon = "lucide:x"',
+    Image = ScriptImage,
+    ButtonIcon = "lucide:x",
+    AccentColor = AccentColor,
+    TitleColor = AccentForegroundColor,
+
+    OnClick = function()
+        Notify("Icon Button Card", "You pressed the card.")
+    end,
+
+    OnButton = function()
+        CloseCard:SetVisible(false)
+        Notify("Icon Button Card", "You pressed X, the card is hidden.")
+    end,
+})
+
+Main:Card({
+    Title = "Many Buttons",
+    Content = "Uses Buttons = { ... }",
+    Image = ScriptImage,
+    AccentColor = AccentColor,
+    TitleColor = AccentForegroundColor,
+
+    Buttons = {
+        {
+            Icon = "lucide:x",
+            Color = "Red",
+            OnClick = function()
+                Notify("Many Buttons", "You pressed X.")
+            end,
+        },
+        {
+            Icon = "lucide:copy",
+            OnClick = function()
+                Notify("Many Buttons", "You pressed copy.")
+            end,
+        },
+        {
+            Title = "Start",
+            OnClick = function()
+                Notify("Many Buttons", "You pressed Start.")
+            end,
+        },
+    },
 })
 
 local Cards = Main:HStack({})
 
 Cards:Card({
-    Title = "Teleport",
-    Content = "Go anywhere",
+    Title = "Arrow",
+    Content = "Without ButtonTitle",
     Image = ScriptImage,
-    Icon = "solar:rocket-2-bold",
     AccentColor = AccentColor,
     TitleColor = AccentForegroundColor,
 
     OnClick = function()
-        Notify("Teleport", "Pick a place.", "solar:rocket-2-bold")
+        Notify("Arrow", "You pressed it.")
     end,
 })
 
-local PremiumCard
-PremiumCard = Cards:Card({
-    Title = "Premium",
-    Content = "Tap to unlock",
+local LockedCard
+LockedCard = Cards:Card({
+    Title = "Locked",
+    Content = "Uses Locked = true",
     Image = ScriptImage,
     Icon = "solar:crown-bold",
     Locked = true,
@@ -244,11 +305,11 @@ PremiumCard = Cards:Card({
 
     OnLocked = function()
         task.wait(0.4)
-        PremiumCard:SetLocked(false):SetContent("Unlocked")
+        LockedCard:SetLocked(false):SetContent("Uses SetLocked(false)")
     end,
 })
 
-local Picture = AddBox(Main, "Image")
+local Picture = AddBox(Main, "This is an Image. Uses Preview = true")
 
 Picture:Image({
     Image = ScriptImage,
@@ -261,6 +322,7 @@ local Toggles = AddBox(Inputs, "On and off")
 
 Toggles:Switch({
     Title = "Switch",
+    Content = "This is a Switch that starts on. Uses Value = true",
     Value = true,
     EnabledAccentColor = AccentColor,
     EnabledIconColor = AccentForegroundColor,
@@ -272,7 +334,7 @@ Toggles:Switch({
 
 Toggles:Checkbox({
     Title = "Checkbox",
-    Content = "Small on and off box.",
+    Content = "This is a Checkbox that starts off. Uses Value = false",
     Value = false,
     Flag = "Checkbox",
     EnabledAccentColor = AccentColor,
@@ -286,7 +348,8 @@ Toggles:Checkbox({
 local Numbers = AddBox(Inputs, "Numbers")
 
 Numbers:Slider({
-    Title = "Slider",
+    Title = "Tooltip Slider",
+    Content = "This is with a tooltip. Uses IsTooltip = true",
     Value = 50,
     Min = 0,
     Max = 100,
@@ -299,8 +362,37 @@ Numbers:Slider({
     end,
 })
 
+Numbers:Slider({
+    Title = "Normal Slider",
+    Content = "This is without IsTooltip = true",
+    Value = 50,
+    Min = 0,
+    Max = 100,
+    Step = 1,
+    AccentColor = AccentColor,
+
+    OnChange = function(value)
+        print("Normal Slider:", value)
+    end,
+})
+
+Numbers:Slider({
+    Title = "Step Slider",
+    Content = "This moves by 10. Uses Step = 10",
+    Value = 50,
+    Min = 0,
+    Max = 100,
+    Step = 10,
+    AccentColor = AccentColor,
+
+    OnChange = function(value)
+        print("Step Slider:", value)
+    end,
+})
+
 Numbers:RangeSlider({
     Title = "Range Slider",
+    Content = "This has two handles. Uses Value = { 10, 60 }",
     Min = 1,
     Max = 100,
     Value = { 10, 60 },
@@ -313,7 +405,7 @@ Numbers:RangeSlider({
 
 Numbers:Stepper({
     Title = "Stepper",
-    Content = "Hold a button to keep going.",
+    Content = "This has - and + buttons. Hold to keep going. Uses Step = 1",
     Value = 5,
     Min = 0,
     Max = 50,
@@ -329,6 +421,7 @@ local Writing = AddBox(Inputs, "Text, key and color")
 
 Writing:Input({
     Title = "Input",
+    Content = 'This is a text box. Uses Placeholder = "Player name"',
     Placeholder = "Player name",
     Value = "",
     Flag = "PlayerName",
@@ -340,7 +433,7 @@ Writing:Input({
 
 Writing:Keybind({
     Title = "Keybind",
-    Content = "Tap the key, then press a new one.",
+    Content = "This is a key. Uses KeyCode = Enum.KeyCode.G",
     KeyCode = Enum.KeyCode.G,
     CanToggled = true,
     Flag = "ExampleKey",
@@ -352,6 +445,7 @@ Writing:Keybind({
 
 Writing:Colorpicker({
     Title = "Color Picker",
+    Content = "This is with transparency. Uses IsTransparent = true",
     Color = Color3.fromRGB(0, 230, 200),
     IsTransparent = true,
     Flag = "EspColor",
@@ -365,6 +459,7 @@ local Lists = AddBox(Inputs, "Lists")
 
 Lists:Dropdown({
     Title = "Dropdown",
+    Content = 'This picks one. Uses Selected = "Sword"',
     Options = { "Sword", "Bow", "Staff" },
     Selected = "Sword",
     AllowNone = false,
@@ -377,6 +472,7 @@ Lists:Dropdown({
 
 Lists:Dropdown({
     Title = "Multi Dropdown",
+    Content = "This picks many. Uses IsMulti = true",
     Options = { "Coins", "Gems", "Chests" },
     Selected = { "Coins" },
     IsMulti = true,
@@ -389,6 +485,7 @@ Lists:Dropdown({
 
 Lists:Segmented({
     Title = "Segmented",
+    Content = "This is a row of choices. Uses Options = { ... }",
     Options = { "Safe", "Normal", "Fast" },
     Value = "Normal",
     Flag = "FarmMode",
@@ -400,6 +497,7 @@ Lists:Segmented({
 
 Lists:Radio({
     Title = "Radio",
+    Content = 'This is a list with one choice. Uses Value = "Nearest"',
     Options = {
         { Title = "Nearest", Content = "Closest enemy first" },
         { Title = "Lowest HP", Content = "Finish weak enemies first" },
@@ -415,6 +513,7 @@ Lists:Radio({
 
 Lists:Chips({
     Title = "Chips",
+    Content = 'This is many small choices. Uses Value = { "Coins", "Gems" }',
     Options = { "Coins", "Gems", "Chests", "Fruits", "Weapons", "Keys" },
     Value = { "Coins", "Gems" },
     Flag = "Collect",
@@ -427,7 +526,8 @@ Lists:Chips({
 local Press = AddBox(Buttons, "Buttons")
 
 Press:Button({
-    Title = "Button",
+    Title = "Badge Button",
+    Content = 'This is with a badge. Uses Badge = "Beta"',
     Icon = "solar:cursor-bold",
     Badge = "Beta",
 
@@ -436,8 +536,20 @@ Press:Button({
     end,
 })
 
+Press:Button({
+    Title = "Color Button",
+    Content = "This is with a color. Uses AccentColor",
+    AccentColor = AccentColor,
+    TitleColor = AccentForegroundColor,
+
+    OnClick = function()
+        Notify("Color Button", "You pressed it.")
+    end,
+})
+
 Press:ButtonGroup({
     Title = "Button Group",
+    Content = "This is two buttons. Uses Actions = { ... }",
     Actions = {
         {
             Title = "Yes",
@@ -460,7 +572,7 @@ Press:ButtonGroup({
 
 Press:HoldButton({
     Title = "Hold Button",
-    Content = "Hold until the ring is full.",
+    Content = "This must be held. Uses Duration = 1.2",
     ButtonTitle = "Hold",
     Duration = 1.2,
 
@@ -471,7 +583,7 @@ Press:HoldButton({
 
 Press:HoldMenu({
     Title = "Hold Menu",
-    Content = "Hold here, or tap the dots.",
+    Content = "This opens a menu when held. Uses Options = { ... }",
     Options = {
         {
             Title = "Copy name",
@@ -495,6 +607,7 @@ local Messages = AddBox(Buttons, "Messages")
 
 Messages:Button({
     Title = "Notification",
+    Content = "This goes away by itself. Uses Duration = 4",
     Icon = "solar:bell-bold",
 
     OnClick = function()
@@ -504,7 +617,7 @@ Messages:Button({
 
 Messages:Button({
     Title = "Notification with buttons",
-    Content = "Stays until you answer.",
+    Content = "This waits for an answer. Uses OnProceed and OnCancel",
     OnClick = function()
         WindUI:Notification({
             Title = "Teleport to the boss?",
@@ -528,7 +641,25 @@ Messages:Button({
 })
 
 Messages:Button({
+    Title = "Notification bounce icon",
+    Content = 'This has a moving icon. Uses IconAnimation = "bounce"',
+    Icon = "solar:bell-bold",
+
+    OnClick = function()
+        WindUI:Notification({
+            Title = "Bounce",
+            Content = 'Try "pulse", "wiggle", "spin" or false.',
+            Icon = "solar:bolt-bold",
+            IconColor = AccentColor,
+            IconAnimation = "bounce",
+            Duration = 6,
+        })
+    end,
+})
+
+Messages:Button({
     Title = "Notification queue (7)",
+    Content = "This sends 7 in a row. They wait in line.",
     Icon = "solar:bell-bold",
 
     OnClick = function()
@@ -540,6 +671,7 @@ Messages:Button({
 
 Messages:Button({
     Title = "Dialog",
+    Content = "This asks a question. Uses Window:Dialog({ ... })",
     Icon = "solar:info-circle-bold",
 
     OnClick = function()
@@ -569,7 +701,7 @@ Messages:Button({
 })
 
 Layout:Label({
-    Text = "Label: big text",
+    Text = "Label. Uses TextSize = 22",
     Weight = "Medium",
     TextSize = 22,
     IsPadding = true,
@@ -579,35 +711,36 @@ Layout:Divider({ IsPadding = true })
 Layout:Space({ Height = 4 })
 
 local Row = Layout:HStack({})
-Row:Button({ Title = "HStack 1", OnClick = function() print("Left") end })
-Row:Button({ Title = "HStack 2", OnClick = function() print("Right") end })
+Row:Button({ Title = "HStack 1", Content = "Side by side", OnClick = function() print("Left") end })
+Row:Button({ Title = "HStack 2", Content = "Side by side", OnClick = function() print("Right") end })
 
 local Column = Layout:VStack({})
-Column:Paragraph({ Title = "VStack 1", Content = "First row" })
-Column:Paragraph({ Title = "VStack 2", Content = "Second row" })
+Column:Paragraph({ Title = "VStack 1", Content = "This is on top. Uses Layout:VStack({})" })
+Column:Paragraph({ Title = "VStack 2", Content = "This is below it." })
 
 local Pair = Layout:Group({
     Box = true,
     BoxBorder = true,
     Direction = "Horizontal",
 })
-Pair:Paragraph({ Title = "Group", Content = "Left side" })
-Pair:Paragraph({ Title = "Group", Content = "Right side" })
+Pair:Paragraph({ Title = "Group", Content = "Direction = \"Horizontal\"" })
+Pair:Paragraph({ Title = "Group", Content = "Box = true" })
 
 local More = Layout:Accordion({
     Title = "Accordion",
-    Content = "Tap to open.",
+    Content = "This starts closed. Uses Opened = false",
     Icon = "solar:info-circle-bold",
     Opened = false,
 })
 
 More:Paragraph({
     Title = "Hidden content",
-    Content = "Any component can be placed in here.",
+    Content = "This is a Paragraph in an Accordion. Uses More:Paragraph({ ... })",
 })
 
 More:Switch({
     Title = "Switch in an accordion",
+    Content = "This starts off. Uses Value = false",
     Value = false,
     EnabledAccentColor = AccentColor,
     EnabledIconColor = AccentForegroundColor,
@@ -615,7 +748,7 @@ More:Switch({
 
 Layout:Code({
     Title = "Code",
-    Code = 'local message = "Hello"\nprint(message)',
+    Code = '-- This is a Code box with a copy button\nlocal message = "Hello"\nprint(message)',
 })
 
 local Cube = Instance.new("Part")
@@ -631,18 +764,18 @@ Layout:Viewport({
 
 Status:Warning({
     Title = "Do not close this window",
-    Content = "Auto Farm is running. Closing the hub stops it.",
+    Content = "This stays on top. Uses Pinned = true",
     Pinned = true,
 })
 
 local State = Status:Banner({
     Type = "Info",
     Title = "Ready",
-    Content = "The buttons below change this banner.",
+    Content = 'This is a Banner. Uses Type = "Info"',
 })
 
 local Cash = Status:Stat({
-    Title = "Cash (demo)",
+    Title = 'Cash. Uses Prefix = "$"',
     Value = 40000,
     Prefix = "$",
 })
@@ -654,14 +787,14 @@ local StatRow = Status:Group({
 })
 
 StatRow:Stat({
-    Title = "Health",
+    Title = "Health. Uses Source",
     Icon = "solar:heart-bold",
     Source = "Character.Humanoid.Health",
     Decimals = 0,
 })
 
 StatRow:Stat({
-    Title = "Ping",
+    Title = "Ping. Uses LowerIsBetter",
     Suffix = " ms",
     LowerIsBetter = true,
     Interval = 1,
@@ -675,6 +808,7 @@ local CashButtons = AddBox(Status)
 
 CashButtons:ButtonGroup({
     Title = "Change the cash",
+    Content = "This changes the Stat. Uses Cash:Add(5000)",
     Actions = {
         {
             Title = "Gain",
@@ -701,6 +835,7 @@ local Waiting = AddBox(Status, "Progress")
 
 local Bar = Waiting:Progress({
     Title = "Progress",
+    Content = "This is a bar. Uses Bar:Set(value)",
     Value = 40,
     Min = 0,
     Max = 100,
@@ -709,17 +844,19 @@ local Bar = Waiting:Progress({
 
 local Cooldown = Waiting:Ring({
     Title = "Ring",
-    Content = "Round progress or countdown.",
+    Content = "This is a round bar. Uses Cooldown:Countdown(5)",
     Value = 75,
 })
 
 local Teleport = Waiting:Steps({
     Title = "Steps",
+    Content = "This shows steps. Uses Teleport:Next()",
     Steps = { "Loading", "Teleporting", "Done" },
 })
 
 Waiting:Button({
     Title = "Run all three",
+    Content = "This runs the Progress, Ring and Steps.",
     AccentColor = AccentColor,
     TitleColor = AccentForegroundColor,
 
@@ -743,6 +880,7 @@ Waiting:Button({
 
 local Log = Status:Console({
     Title = "Console",
+    Content = 'This shows logs. Uses Log:Log("text")',
     Height = 150,
 })
 
@@ -754,7 +892,7 @@ Log:Error("This is an error")
 Data:Graph({
     Type = "Line",
     Title = "FPS",
-    Content = "Live. Touch the graph to read a value.",
+    Content = "This is live. Uses Source = function",
     Suffix = " fps",
     FromZero = true,
     MaxPoints = 30,
@@ -768,6 +906,7 @@ Data:Graph({
 Data:Graph({
     Type = "Line",
     Title = "Coins per hour",
+    Content = "This has two lines. Uses Series = { ... }",
     Labels = { "1h", "2h", "3h", "4h", "5h" },
     Series = {
         { Title = "Earned", Data = { 1200, 1900, 1700, 2600, 3100 } },
@@ -778,12 +917,14 @@ Data:Graph({
 local Kills = Data:Graph({
     Type = "Bar",
     Title = "Kills this week",
+    Content = 'This has bars. Uses Type = "Bar"',
     Labels = { "Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun" },
     Data = { 12, 25, 18, 30, 22, 41, 36 },
 })
 
 Data:Button({
     Title = "New random week",
+    Content = "This changes the bars. Uses Kills:Set(week)",
 
     OnClick = function()
         local week = {}
@@ -797,6 +938,7 @@ Data:Button({
 Data:Graph({
     Type = "Pie",
     Title = "Loot",
+    Content = 'This is a circle. Uses Type = "Pie"',
     TotalText = "Items",
     Data = {
         { Title = "Common", Value = 120 },
@@ -808,7 +950,7 @@ Data:Graph({
 
 local Players = Data:Table({
     Title = "Table",
-    Content = "Tap a column name to sort.",
+    Content = 'Tap a column to sort. Uses SortBy = "Level"',
     Height = 170,
     Columns = {
         { Title = "Name", Width = 1.6 },
@@ -831,6 +973,7 @@ local Players = Data:Table({
 
 Data:Button({
     Title = "Add player",
+    Content = "This adds a row. Uses Players:Add({ ... })",
 
     OnClick = function()
         Players:Add({ "Guest" .. math.random(100, 999), math.random(1, 99), math.random(100, 99999) })
@@ -841,7 +984,7 @@ local Manage = AddBox(Settings, "Hub tools")
 
 Manage:Button({
     Title = "Favorites",
-    Content = "Check what you like. #1 goes to the top.",
+    Content = "This pins what you like. Uses Window:OpenFavorites(Main)",
     OnClick = function()
         Window:OpenFavorites(Main)
     end,
@@ -849,7 +992,7 @@ Manage:Button({
 
 Manage:Button({
     Title = "Presets",
-    Content = "Save, load and share your settings.",
+    Content = "This saves and shares settings. Uses Window:OpenPresets()",
     OnClick = function()
         Window:OpenPresets()
     end,
@@ -857,7 +1000,7 @@ Manage:Button({
 
 Manage:Button({
     Title = "Keybinds",
-    Content = "See and change every key.",
+    Content = "This shows every key. Uses Window:OpenKeybinds()",
     OnClick = function()
         Window:OpenKeybinds()
     end,
@@ -865,7 +1008,7 @@ Manage:Button({
 
 Manage:Button({
     Title = "Theme editor",
-    Content = "Build your own theme.",
+    Content = "This makes your own theme. Uses Window:EditTheme()",
     OnClick = function()
         Window:EditTheme()
     end,
@@ -873,7 +1016,7 @@ Manage:Button({
 
 Manage:Button({
     Title = "Search",
-    Content = "Find a tab or a component.",
+    Content = "This finds anything. Uses Window:Search()",
     OnClick = function()
         Window:Search()
     end,
@@ -881,7 +1024,7 @@ Manage:Button({
 
 Manage:Button({
     Title = "Show tour",
-    Content = "See the tabs again.",
+    Content = "This shows the tabs again. Uses Window:Tour()",
     OnClick = function()
         Window:Tour()
     end,
@@ -889,9 +1032,21 @@ Manage:Button({
 
 local WindowBox = AddBox(Settings, "Window")
 
+WindowBox:Dropdown({
+    Title = "Theme",
+    Content = 'This changes the colors. Uses SetTheme("Burgundy iOS")',
+    Options = { "Gold", "Burgundy iOS", "Titanium iOS", "Midnight", "Dark", "Light" },
+    Selected = "Gold",
+    AllowNone = false,
+
+    OnChange = function(value)
+        WindUI.Creator.ThemeModule:SetTheme(value)
+    end,
+})
+
 WindowBox:Switch({
     Title = "Glass Refraction",
-    Content = "Enable or disable the glass refraction effect.",
+    Content = "This bends the glass. Uses Window.IsRefraction = value",
     Value = Window.IsRefraction,
     EnabledAccentColor = AccentColor,
     EnabledIconColor = AccentForegroundColor,
@@ -903,7 +1058,7 @@ WindowBox:Switch({
 
 WindowBox:Switch({
     Title = "Anonymous Profile",
-    Content = "Hide your profile information.",
+    Content = "This hides your profile. Uses Window.User.Anonymous = value",
     Value = false,
     EnabledAccentColor = AccentColor,
     EnabledIconColor = AccentForegroundColor,
@@ -915,6 +1070,7 @@ WindowBox:Switch({
 
 WindowBox:Button({
     Title = "Go to Main",
+    Content = "This opens a tab. Uses Main:Select()",
     Icon = "solar:home-2-bold",
 
     OnClick = function()
@@ -926,14 +1082,14 @@ local PremiumBox = AddBox(Premium)
 
 PremiumBox:Paragraph({
     Title = "Premium tools",
-    Content = "Auto farm boost and extra player tools.",
+    Content = "This is behind the Lock below.",
     Icon = "solar:star-bold",
     IconColor = AccentColor,
 })
 
 Premium:Lock({
     Title = "Locked",
-    Content = "This feature is for premium users.",
+    Content = 'This needs a key. Uses Key = "premium"',
     Icon = "solar:lock-bold",
     Prompt = "Have a premium? Type the key here",
     Key = "premium",
