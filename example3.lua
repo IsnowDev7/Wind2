@@ -1,5 +1,5 @@
 local WindUI = loadstring(game:HttpGet(
-    "https://raw.githubusercontent.com/IsnowDev7/Wind2/a13ba782aac287a03f769cc69f3fe87d9bfd9ae1/windUI3"
+    "https://raw.githubusercontent.com/IsnowDev7/Wind2/c7a20070fb71d211bde96310caf0c794653e50d3/windUI3"
 ))()
 
 local Players = game:GetService("Players")
@@ -818,6 +818,12 @@ Tools:Card({ Slot = "Middle", Title = "Community" }):Button({
             setclipboard("https://discord.gg/roblox")
         end
     end,
+})
+
+WindUI:StatOverlay({
+    Icon = "solar:bolt-bold",
+    IconColor = "Yellow",
+    Stats = { "FPS", "Ping" },
 })
 
 Window:Settings({
