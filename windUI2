@@ -1561,7 +1561,9 @@ ae.GlobalScale))})})}),ae:New('UIListLayout',{FillDirection='Vertical',Padding=U
 :New('UIPadding',{PaddingTop=UDim.new(0,math.round(6*ae.GlobalScale)),PaddingLeft=UDim.new(0,math.round(6*ae.GlobalScale
 )),PaddingRight=UDim.new(0,math.round(6*ae.GlobalScale)),PaddingBottom=UDim.new(0,math.round(6*ae.GlobalScale))})})or
 nil})})})local k=ae:New('Frame',{Size=UDim2.new(1,0,0,0),BackgroundTransparency=1,Parent=aj.Container,LayoutOrder=al.ID}
-,{j})if al.CanClose then local l=ai:New{Icon='lucide:x',Size=22,IconSize=13,AccentColor='StretchButton',Parent=j,Window=
+,{j})
+if g and ak.IconAnimation~=false then ac(ab.Parent.Kit).Animate(g,ak.IconAnimation or'wiggle')end
+if al.CanClose then local l=ai:New{Icon='lucide:x',Size=22,IconSize=13,AccentColor='StretchButton',Parent=j,Window=
 al,OnClick=function()al:Hide()end}l.HolderFrame.Position=UDim2.new(0,4,0,4)l.HolderFrame.AnchorPoint=Vector2.new(0.5,0.5
 )end ae:AddSignal(j:GetPropertyChangedSignal'AbsoluteSize',function()if b then return end k.Size=UDim2.new(1,0,0,j.AbsoluteSize.Y/ae.UIScale)end)local function l()if next(al.Actions)==nil then return end for m,n in next,j.Content.VStack.Buttons:
 GetChildren()do if not table.find({'UIListLayout','UIPadding'},n.ClassName)then n:Destroy()end end for m,n in next,al.
@@ -23007,6 +23009,40 @@ end
 function K.Dark()return C.ColorModule:GetPerceivedBrightness(K.ColorOf'Panel')<0.5 end
 local Dark,Light={'#338ced','#e76624','#00a888','#d28e05','#e24d8b','#0aac23','#9887ef'},{'#257de0','#f47230','#00b894','#f2a600','#ee7fac','#008a17','#6a4ce2'}
 function K.SeriesColor(N)local L=K.Dark()and Dark or Light return Color3.fromHex(L[(N-1)%#L+1])end
+local Motion={
+	pulse={1.6,function(Slot,Scale)
+		K.Tween(Scale,0.22,{Scale=1.22})
+		task.wait(0.22)
+		K.Tween(Scale,0.6,{Scale=1},Enum.EasingStyle.Back)
+	end},
+	wiggle={2.4,function(Slot)
+		for _,Angle in next,{-16,14,-10,7,0}do
+			K.Tween(Slot,0.1,{Rotation=Angle},Enum.EasingStyle.Sine)
+			task.wait(0.1)
+		end
+	end},
+	bounce={2.2,function(Slot)
+		K.Tween(Slot,0.2,{Position=UDim2.new(0.5,0,0.5,-Px(5))})
+		task.wait(0.2)
+		K.Tween(Slot,0.55,{Position=UDim2.new(0.5,0,0.5,0)},Enum.EasingStyle.Bounce)
+	end},
+	spin={2.8,function(Slot)
+		Slot.Rotation=0
+		K.Tween(Slot,1.1,{Rotation=360},Enum.EasingStyle.Quint,Enum.EasingDirection.InOut)
+	end},
+}
+function K.Animate(Object,Name)
+	local Move=Motion[Name]
+	if not Object or not Move then return end
+	local Scale=New('UIScale',{Scale=1,Parent=Object})
+	task.spawn(function()
+		task.wait(0.45)
+		while Object:IsDescendantOf(game)do
+			Move[2](Object,Scale)
+			task.wait(Move[1])
+		end
+	end)
+end
 return K
 end)()end,
 [126]=function()local b,c,d=a(126)local e return(function(...)
@@ -24530,34 +24566,11 @@ local function Ramp(Rotation,...)
 	return New('UIGradient',{Rotation=Rotation,Transparency=NumberSequence.new(Points)})
 end
 
-local Motion={
-	pulse={1.6,function(Slot,Scale)
-		K.Tween(Scale,0.22,{Scale=1.22})
-		task.wait(0.22)
-		K.Tween(Scale,0.6,{Scale=1},Style.Back)
-	end},
-	wiggle={2.4,function(Slot)
-		for _,Angle in next,{-16,14,-10,7,0}do
-			K.Tween(Slot,0.1,{Rotation=Angle},Style.Sine)
-			task.wait(0.1)
-		end
-	end},
-	bounce={2.2,function(Slot)
-		K.Tween(Slot,0.2,{Position=UDim2.new(0.5,0,0.5,-Px(5))})
-		task.wait(0.2)
-		K.Tween(Slot,0.55,{Position=UDim2.new(0.5,0,0.5,0)},Style.Bounce)
-	end},
-	spin={2.8,function(Slot)
-		Slot.Rotation=0
-		K.Tween(Slot,1.1,{Rotation=360},Style.Quint,Direction.InOut)
-	end},
-}
-
 function f.New(g,h)
-	local i={__type='Card',Title=h.Title or'Card',Content=h.Content,Image=h.Image,Icon=h.Icon,Locked=h.Locked==true,Animation=h.IconAnimation}
+	local i={__type='Card',Title=h.Title or'Card',Content=h.Content,Image=h.Image,Icon=h.Icon,Locked=h.Locked==true,Shiny=h.Shiny==true}
 	local Inset=K.InBox(h.Parent)and Px(5)or 0
 	local Radius=math.max(h.Window.ElementRadius-Inset,4)
-	local Pad,Tile,High=Px(11),Px(36),Px(22)
+	local Pad,Mark,High=Px(11),Px(14),Px(22)
 	local Accent,OnAccent=K.Accent(h)
 	local Hover,Pressed,Shown=false,false,false
 
@@ -24585,7 +24598,7 @@ function f.New(g,h)
 
 	local Glow=K.Glow(Face,Radius,{ZIndex=2,Fill=0.26})
 	local Tint=typeof(Accent)=='Color3'and Accent or nil
-	K.Edge(Face,Radius,3)
+	K.Edge(Face,Radius,3).ImageTransparency=0.95
 	local Hit=New('TextButton',{Name='Hit',Text='',AutoButtonColor=false,BackgroundTransparency=1,Size=UDim2.new(1,0,1,0),ZIndex=4,Parent=Face})
 
 	local Top=New('Frame',{Name='Top',Position=UDim2.fromOffset(Pad,Pad),Size=UDim2.new(1,-Pad*2,0,Px(15)),BackgroundTransparency=1,ClipsDescendants=true,ZIndex=5,Parent=Face},{
@@ -24599,25 +24612,21 @@ function f.New(g,h)
 	end
 
 	local Bottom=New('Frame',{Name='Bottom',AnchorPoint=Vector2.new(0,1),Position=UDim2.new(0,Pad,1,-Pad),Size=UDim2.new(1,-Pad*2,1,-Pad*2),BackgroundTransparency=1,ZIndex=5,Parent=Face})
-	local Badge=New('Frame',{Name='Icon',AnchorPoint=Vector2.new(0,1),Position=UDim2.new(0,0,1,0),Size=UDim2.fromOffset(Tile,Tile),BackgroundTransparency=1,Parent=Bottom})
-	C:DynamicShape(Px(11),'Squircle',{Name='Back',Size=UDim2.new(1,0,1,0),ThemeTag={ImageColor3=Accent},Parent=Badge})
-	K.Edge(Badge,Px(11),3)
-	local Pulse=New('UIScale',{Scale=1})
-	local Slot=New('Frame',{Name='Slot',AnchorPoint=Vector2.new(0.5,0.5),Position=UDim2.new(0.5,0,0.5,0),Size=UDim2.new(1,0,1,0),BackgroundTransparency=1,ZIndex=2,Parent=Badge},{Pulse})
-
 	local Info=New('Frame',{Name='Info',AnchorPoint=Vector2.new(0,1),Position=UDim2.new(0,0,1,0),BackgroundTransparency=1,Parent=Bottom},{
 		New('UIListLayout',{FillDirection='Vertical',VerticalAlignment='Center',Padding=UDim.new(0,Px(1))}),
 	})
 	local function Line(Name,Size,Weight,Fade,Order,Parent)
 		return New('TextLabel',{Name=Name,Text='',TextSize=Px(Size),FontFace=C:SetFont(Weight),TextColor3=White,TextTransparency=Fade,TextXAlignment='Left',TextYAlignment='Center',TextTruncate='AtEnd',BackgroundTransparency=1,Size=UDim2.new(1,0,0,Px(Size+4)),LayoutOrder=Order,Parent=Parent})
 	end
-	local Name=Line('Title',14.5,'SemiBold',0,1,Info)
+	local Head=New('Frame',{Name='Head',Size=UDim2.new(1,0,0,Px(18.5)),BackgroundTransparency=1,LayoutOrder=1,Parent=Info})
+	local Slot=New('Frame',{Name='Icon',Size=UDim2.new(0,Mark,1,0),BackgroundTransparency=1,Parent=Head})
+	local Name=Line('Title',14.5,'SemiBold',0,1,Head)
 	local Text=Line('Content',10,'Medium',0.25,2,Info)
 	Text.TextYAlignment='Top'
 	local Ruler=Line('Ruler',10,'Medium',1,1,Bottom)
 	Ruler.TextTruncate='None'
 
-	local Side=New('Frame',{Name='Action',AnchorPoint=Vector2.new(1,1),Position=UDim2.new(1,0,1,-(Tile-High)/2),Size=UDim2.new(0,0,0,High),AutomaticSize='X',BackgroundTransparency=1,ZIndex=2,Parent=Bottom})
+	local Side=New('Frame',{Name='Action',AnchorPoint=Vector2.new(1,1),Position=UDim2.new(1,0,1,0),Size=UDim2.new(0,0,0,High),AutomaticSize='X',BackgroundTransparency=1,ZIndex=2,Parent=Bottom})
 	local Arrow
 	local function Run(Callback)
 		if i.Locked then
@@ -24630,7 +24639,7 @@ function f.New(g,h)
 			end)
 			return
 		end
-		i:Shine()
+		if i.Shiny then i:Shine()end
 		if Callback then task.spawn(Callback,i)end
 	end
 	if h.ButtonTitle then
@@ -24644,16 +24653,19 @@ function f.New(g,h)
 	local function Fit()
 		local Total=Base.AbsoluteSize.X/C.UIScale-Inset*2
 		Side.Visible=not i.Locked and(i.Button~=nil or Total>=Px(170))
-		local Lead=Badge.Visible and Tile+Px(9)or 0
+		local Lead=Slot.Visible and Mark+Px(5)or 0
 		local Wide=0
 		if Side.Visible then Wide=Side.AbsoluteSize.X/C.UIScale+Px(9)end
-		local Room=math.max(Total-Pad*2-Lead-Wide,0)
+		local Room=math.max(Total-Pad*2-Wide,0)
 		local Lines=Text.Visible and(Ruler.TextBounds.X/C.UIScale>Room and 2 or 1)or 0
 		local Tall=Lines*Px(12.5)
 		Text.TextWrapped=Lines==2
 		Text.Size=UDim2.new(1,0,0,Tall)
-		Info.Position=UDim2.new(0,Lead,1,0)
-		Info.Size=UDim2.new(0,Room,0,math.max(Tile,Px(18.5)+Px(1)+Tall))
+		Name.Position=UDim2.fromOffset(Lead,0)
+		Name.Size=UDim2.new(1,-Lead,1,0)
+		local Block=Px(18.5)+(Tall>0 and Px(1)+Tall or 0)
+		Info.Size=UDim2.new(0,Room,0,math.max(High,Block))
+		Side.Position=UDim2.new(1,0,1,-math.max(math.floor((math.min(Block,Px(32))-High)/2),0))
 	end
 	for _,Object in next,{Base,Side}do C:AddSignal(Object:GetPropertyChangedSignal'AbsoluteSize',Fit)end
 	C:AddSignal(Ruler:GetPropertyChangedSignal'TextBounds',Fit)
@@ -24691,8 +24703,8 @@ function f.New(g,h)
 	local function Draw()
 		for _,Old in next,Slot:GetChildren()do if Old:IsA'GuiObject'then Old:Destroy()end end
 		local Use=i.Locked and'solar:lock-keyhole-bold'or i.Icon
-		Badge.Visible=Use~=nil
-		if Use then K.Icon(Use,Px(19),OnAccent).Parent=Slot end
+		Slot.Visible=Use~=nil
+		if Use then K.Icon(Use,Mark,h.IconColor or'White').Parent=Slot end
 		K.Tween(Dim,0.35,{BackgroundTransparency=i.Locked and 0.45 or 1})
 		Fit()
 	end
@@ -24704,8 +24716,8 @@ function f.New(g,h)
 		Fit()
 		return i
 	end
-	function i.SetImage(j,Value)i.Image=Value Photo:Set(Value)Zoom.Scale=1.14 Feel()return i:Shine()end
-	function i.SetIcon(j,Value,Animation)i.Icon=Value i.Animation=Animation or i.Animation Draw()return i end
+	function i.SetImage(j,Value)i.Image=Value Photo:Set(Value)Zoom.Scale=1.14 Feel()if i.Shiny then i:Shine()end return i end
+	function i.SetIcon(j,Value)i.Icon=Value Draw()return i end
 	function i.SetLocked(j,Value)i.Locked=Value==true Draw()Feel()return i end
 	function i.SetTags(j,Tags,New)
 		for _,Old in next,Top:GetChildren()do if Old:IsA'GuiObject'then Old:Destroy()end end
@@ -24718,19 +24730,6 @@ function f.New(g,h)
 	function i.SetBadge(j,Value)return i:SetTags(h.Tags,Value or false)end
 	function i.SetVisible(j,Value)Holder.Visible=Value==true return i end
 
-	local Playing=false
-	local function Animate()
-		if Playing then return end
-		Playing=true
-		task.spawn(function()
-			while Holder.Parent and K.Seen(Face)do
-				local Move=not i.Locked and i.Icon and Motion[i.Animation]
-				if Move then Move[2](Slot,Pulse)end
-				task.wait(Move and Move[1]or 1.5)
-			end
-			Playing=false
-		end)
-	end
 	K.OnSeen(Face,function()
 		if not Shown then
 			Shown=true
@@ -24738,9 +24737,8 @@ function f.New(g,h)
 			K.Tween(Zoom,1.1,{Scale=1})
 			Bottom.Position=UDim2.new(0,Pad,1,Px(4))
 			K.Tween(Bottom,0.7,{Position=UDim2.new(0,Pad,1,-Pad)})
-			task.delay(0.35,function()if Holder.Parent then i:Shine()end end)
+			if i.Shiny then task.delay(0.35,function()if Holder.Parent then i:Shine()end end)end
 		end
-		Animate()
 	end)
 
 	i.Holder,i.Frame,i.Creator=Holder,Base,C
