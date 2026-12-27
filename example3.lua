@@ -1,5 +1,5 @@
 local WindUI = loadstring(game:HttpGet(
-    "https://raw.githubusercontent.com/IsnowDev7/Wind2/5f3b5e8928d2cdfe5fc95583d39346f9adc185ae/windUI3"
+    "https://raw.githubusercontent.com/IsnowDev7/Wind2/7e7d4a8f9c14b6b66fcd32bbebd5cf3a5eb80374/windUI3"
 ))()
 
 local Players = game:GetService("Players")
@@ -44,7 +44,7 @@ end
 local Window = WindUI:Window({
     Title = "Wind UI 3",
     Subtitle = "Prototype",
-    Icon = "solar:bolt-bold",
+    Icon = Picture,
     ToggleKey = Enum.KeyCode.RightShift,
 
     Profile = {
@@ -73,6 +73,15 @@ local Window = WindUI:Window({
     end,
 })
 
+local Tag = Window:Tag({
+    Title = "Tag",
+    Icon = "solar:star-bold",
+
+    AccentColor = "Yellow",
+    TitleColor = "Black",
+    IconColor = "Black",
+})
+
 local Main = Window:Tab({
     Title = "Main",
     Icon = "solar:home-2-bold",
@@ -98,7 +107,7 @@ local Places = Window:Tab({
 local Combat = Window:Folder({
     Title = "Combat",
     Icon = "solar:folder-bold",
-    Opened = true,
+    Opened = false,
 })
 
 local Aimbot = Combat:Tab({
@@ -256,6 +265,43 @@ PlayerTab:Card({ Slot = "Left", Title = "Loot" }):Graph({
         { Title = "Epic", Value = 21 },
         { Title = "Legendary", Value = 5 },
     },
+})
+
+local Colors = PlayerTab:Card({ Slot = "Small", Title = "Colors" })
+
+Colors:Colorpicker({
+    Title = "ESP color",
+    Color = Color3.fromHex("#30D158"),
+    Transparency = 0,
+    IsTransparent = true,
+    OnChange = function(color, transparency)
+        print("ESP color:", color:ToHex(), transparency)
+    end,
+})
+
+PlayerTab:Card({ Slot = "Middle", Title = "Map" }):Image({
+    Image = Picture,
+})
+
+PlayerTab:Card({ Slot = "Right", Title = "Tag" }):Button({
+    Title = "Rename tag",
+    OnClick = function()
+        Tag:SetTitle("VIP")
+    end,
+})
+
+local Level = PlayerTab:Card({ Slot = "Wide", Title = "Level" }):Progress({
+    Title = "XP",
+    Value = 65,
+    Min = 0,
+    Max = 100,
+})
+
+PlayerTab:Card({ Slot = "Bottom", Title = "Boost" }):Button({
+    Title = "Get 10 XP",
+    OnClick = function()
+        Level:Set(math.min(Level.Value + 10, 100))
+    end,
 })
 
 Visuals:Card({ Slot = "Small", Title = "Status" }):Text({
