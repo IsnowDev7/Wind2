@@ -415,12 +415,15 @@ Enum.UserInputType.MouseButton1 or o.UserInputType==Enum.UserInputType.MouseButt
 KeyCode~=Enum.KeyCode.None then q=o.KeyCode end if l then if q then if table.find(k.IgnoreKeyCodes,q)then return end l=
 false k:Set(q)end elseif q==k.KeyCode and k.OnKeyCode and k.Enabled then k.OnKeyCode(q)end end)end return k end return f
 end)()end,[26]=function()local b,c,d=a(26)local e return(function(...)local f,g=d(c.Parent.Parent.Parent.types),{}
-function g.New(h,i)local InGroup=(function(p)for _=1,6 do if not p then break end if p:GetAttribute('WindUIBoxGroup')then return true end p=p.Parent end return false end)(i.Parent)local j:f.LabelType={Text=i.Text or'Label',TextSize=i.TextSize or(InGroup and 13 or 16),TextColor=i.TextColor or
+function g.New(h,i)local InGroup=(function(p)for _=1,6 do if not p then break end if p:GetAttribute('WindUIBoxGroup')then return true end p=p.Parent end return false end)(i.Parent)local j:f.LabelType={Text=i.Text or'Label',
+TextSize=i.TextSize or(InGroup and 15 or 16)
+,TextColor=i.TextColor or
 'Foreground',TextXAlignment=i.TextXAlignment or'Left',Weight=i.Weight or'Regular',IsPadding=i.IsPadding or false,
 LabelFrame=nil,Set=nil}local k=i.Creator:New('TextLabel',{Size=UDim2.new(1,0,0,0),AutomaticSize='Y',
 BackgroundTransparency=1,Text=j.Text,TextSize=j.TextSize,TextWrapped=true,FontFace=i.Creator:SetFont(j.Weight),ThemeTag=
-{TextColor3=j.TextColor},Parent=i.Parent,TextXAlignment=j.TextXAlignment},{j.IsPadding and i.Creator:New('UIPadding',{
-PaddingLeft=UDim.new(0,9*i.Creator.GlobalScale),PaddingRight=UDim.new(0,9*i.Creator.GlobalScale)})or nil})j.LabelFrame=k
+{TextColor3=j.TextColor},Parent=i.Parent,
+TextXAlignment=j.TextXAlignment},{(j.IsPadding or InGroup)and i.Creator:New('UIPadding',{PaddingTop=UDim.new(0,InGroup and math.round(7*i.Creator.GlobalScale)or 0),PaddingBottom=UDim.new(0,InGroup and math.round(6*i.Creator.GlobalScale)or 0),PaddingLeft=UDim.new(0,9*i.Creator.GlobalScale),PaddingRight=UDim.new(0,9*i.Creator.GlobalScale)})
+or nil})j.LabelFrame=k
 function j.Set(l,m)l.Text=m k.Text=m return l end return j end return g end)()end,[27]=function()local b,c,d=a(27)local
 e return(function(...)local f={}function f.New(g,h)local i=d(c.Parent).Element:New(h)return i end return f end)()end,[28
 ]=function()local b,c,d=a(28)local e return(function(...)local f={}function f.New(g,h)local i=d(c.Parent).Element:New(h)
@@ -25317,10 +25320,28 @@ function f.Attach(g,k,Props,Library,Card,HeaderHeight)
 			local Y=Scroll.CanvasPosition.Y+Root.AbsolutePosition.Y-Scroll.AbsolutePosition.Y-60*C.UIScale
 			K.Tween(Scroll,0.4,{CanvasPosition=Vector2.new(0,math.max(Y,0))})
 			if Root:FindFirstChildOfClass'UIListLayout'or not Root:IsA'Frame'then return end
-			local Shine,Fade=Outline(Root,k.ElementRadius,k.AccentColor)
+			if k.Flash then k.Flash:Destroy()end
+			local Layer=New('Frame',{Name='Flash',Size=UDim2.new(1,0,1,0),BackgroundTransparency=1,ClipsDescendants=true,ZIndex=500,Parent=Tab.ContentFrame})
+			k.Flash=Layer
+			local Shine,Fade=Outline(Layer,k.ElementRadius,k.AccentColor)
 			Shine.Name='Shine'
-			task.delay(1,function()if Shine.Parent then Fade(0.6)end end)
-			task.delay(1.7,function()Shine:Destroy()end)
+			local Beat
+			local function Follow()
+				if not Root.Parent or not Layer.Parent then
+					if Beat then Beat:Disconnect()end
+					Layer:Destroy()
+					if k.Flash==Layer then k.Flash=nil end
+					return
+				end
+				local At=(Root.AbsolutePosition-Layer.AbsolutePosition)/C.UIScale
+				local Size=Root.AbsoluteSize/C.UIScale
+				Shine.Position=UDim2.fromOffset(At.X,At.Y)
+				Shine.Size=UDim2.fromOffset(Size.X,Size.Y)
+			end
+			Follow()
+			Beat=C.Services.RunService.Heartbeat:Connect(Follow)
+			task.delay(1,function()if Layer.Parent then Fade(0.6)end end)
+			task.delay(1.7,function()Layer:Destroy()end)
 		end)
 		return k
 	end
