@@ -9028,10 +9028,9 @@ function f.New(g,Library)
 		local Object=New('TextButton',{Name=Name,Text='',AutoButtonColor=false,BackgroundTransparency=1,AnchorPoint=Vector2.new(0.5,Name=='Bell'and 0.5 or 0),Size=Size,ZIndex=ZIndex,Parent=Root},{
 			Press,
 			New('UICorner',{CornerRadius=UDim.new(0,HIGH/2)}),
-			New('UIShadow',{BlurRadius=UDim.new(0,30),ThemeTag={Color='IslandShadow'}}),
 			New('Frame',{Name='Solid',AnchorPoint=Vector2.new(0.5,0.5),Position=UDim2.new(0.5,0,0.5,0),Size=Name=='Bell'and UDim2.new(1,0,1,0)or UDim2.new(1,-1,1,-1),BorderSizePixel=0,ThemeTag={BackgroundColor3='Island'}},{New('UICorner',{CornerRadius=Name=='Bell'and UDim.new(1,0)or UDim.new(0,HIGH/2)})}),
 			Name~='Bell'and C:DynamicShape(HIGH/2,'Squircle',{Name='Fill',Size=UDim2.new(1,0,1,0),ThemeTag={ImageColor3='Island'}})or nil,
-			Border:Glass{Radius=HIGH/2,Name='GlassRim',ZIndex=6},
+			Border:Glass{Radius=HIGH/2,Name='GlassRim',Light=true,ZIndex=6},
 		})
 		local function To(Value,Time,Style)K.Tween(Press,Time,{Scale=Value},Style)end
 		C:AddSignal(Object.MouseButton1Down,function()if i.State~='Panel'then To(0.93,0.12)end end)
