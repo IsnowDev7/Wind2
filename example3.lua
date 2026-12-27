@@ -1,5 +1,5 @@
 local WindUI = loadstring(game:HttpGet(
-    "https://raw.githubusercontent.com/IsnowDev7/Wind2/feca3e54f5324987ef5ab7abda53926727a216ba/windUI3"
+    "https://raw.githubusercontent.com/IsnowDev7/Wind2/ea17ff77db3bedb2c48ddd64c39f674aec7f0749/windUI3"
 ))()
 
 local Players = game:GetService("Players")
@@ -48,8 +48,6 @@ local Window = WindUI:Window({
     ToggleKey = Enum.KeyCode.RightShift,
 
     Profile = {
-        Icon = "solar:user-bold",
-
         Buttons = {
             {
                 Title = "Rejoin",
