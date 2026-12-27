@@ -1,5 +1,5 @@
 local WindUI = loadstring(game:HttpGet(
-    "https://raw.githubusercontent.com/IsnowDev7/Wind2/fe9c9b80008cd8a1a1acc71c97e1f3058a336806/windUI3"
+    "https://raw.githubusercontent.com/IsnowDev7/Wind2/fdae38b6a3d9a91ab0c37ba5931c06ae3b886a75/windUI3"
 ))()
 
 local Players = game:GetService("Players")
@@ -212,6 +212,136 @@ PlayerTab:Card({ Slot = "Left", Title = "Loot" }):Graph({
         { Title = "Epic", Value = 21 },
         { Title = "Legendary", Value = 5 },
     },
+})
+
+Visuals:Card({ Slot = "Small", Title = "Status" }):Text({
+    Effect = "Typing",
+    Text = {
+        "Welcome back, get ready",
+        "All features are working",
+    },
+})
+
+local Quick = Visuals:Card({ Slot = "Left", Title = "Quick buttons" })
+
+Quick:Buttons({
+    Columns = 2,
+    Options = {
+        {
+            Title = "Speed",
+            Icon = "solar:running-bold",
+            Value = true,
+            OnSwitch = function(value)
+                print("Speed:", value)
+            end,
+        },
+        {
+            Title = "ESP",
+            Icon = "solar:eye-bold",
+            Value = true,
+            OnSwitch = function(value)
+                print("ESP:", value)
+            end,
+        },
+        {
+            Title = "Farm",
+            Icon = "solar:bolt-bold",
+            OnSwitch = function(value)
+                print("Farm:", value)
+            end,
+        },
+        {
+            Title = "God",
+            Icon = "solar:shield-bold",
+            OnSwitch = function(value)
+                print("God:", value)
+            end,
+        },
+    },
+})
+
+Quick:Choice({
+    Title = "Auto farm",
+    Options = {
+        "Off",
+        "Auto",
+        "On",
+    },
+    Selected = "Auto",
+    OnChange = function(value)
+        print("Auto farm:", value)
+    end,
+})
+
+Visuals:Card({ Slot = "Top", Title = "Time of day" }):Wheel({
+    Title = "Scroll to pick the hour",
+    Min = 0,
+    Max = 23,
+    Value = 16,
+    Suffix = ":00",
+    Height = "Full",
+    OnChange = function(value)
+        game:GetService("Lighting").ClockTime = value
+    end,
+})
+
+Visuals:Card({ Slot = "Right", Title = "Secret" }):Text({
+    Effect = "Reveal",
+    Text = "Code: WIND3",
+    Height = "Full",
+})
+
+Visuals:Card({ Slot = "Middle", Title = "Hub" }):Text({
+    Effect = "Gradient",
+    Text = "Isnow Hub",
+    Height = "Full",
+})
+
+local Balance = Visuals:Card({ Slot = "Wide", Title = "Balance" }):Roll({
+    Icon = "solar:wallet-bold",
+    Value = 1248500,
+    Height = "Full",
+})
+
+Visuals:Card({ Slot = "Bottom", Title = "Radio" }):Text({
+    Effect = "Moving",
+    Icon = "solar:music-notes-bold",
+    Text = "Playing now on the Isnow Hub radio, stay for the next song",
+})
+
+task.spawn(function()
+    while task.wait(3) and not Window.Destroyed do
+        Balance:Add(math.random(100, 9000))
+    end
+end)
+
+local Saved = Places:Card({ Slot = "Left", Title = "Saved places" })
+
+local Total = Saved:Roll({
+    Title = "Places",
+    Value = 12,
+})
+
+Saved:Button({
+    Title = "Delete a place",
+    OnClick = function()
+        if Total.Value <= 0 then
+            return
+        end
+
+        Total:Add(-1)
+
+        Window:Undo({
+            Title = "Place deleted",
+            Duration = 5,
+            OnUndo = function()
+                Total:Add(1)
+            end,
+            OnDone = function()
+                print("Place is gone")
+            end,
+        })
+    end,
 })
 
 Settings:Card({ Slot = "Top", Title = "Community" }):Discord({
