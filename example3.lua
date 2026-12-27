@@ -1,10 +1,11 @@
 local WindUI = loadstring(game:HttpGet(
-    "https://raw.githubusercontent.com/IsnowDev7/Wind2/0451e8a7b8f46128b272cae79b61a7d5e60fe69d/windUI3"
+    "https://raw.githubusercontent.com/IsnowDev7/Wind2/6cef7fe2eebeb21c33fca46c1ab9e5ce45c6f4f5/windUI3"
 ))()
 
 local Players = game:GetService("Players")
 local TeleportService = game:GetService("TeleportService")
 local LocalPlayer = Players.LocalPlayer
+local Picture = "https://i.imgur.com/kd65fBV.jpeg"
 
 local Window = WindUI:Window({
     Title = "Wind UI 3",
@@ -66,9 +67,23 @@ local Settings = Window:Tab({
     Pinned = true,
 })
 
-local Left = Main:Card({ Slot = "Left" })
+local Actions = Main:Card({ Slot = "Small", Title = "Actions" })
 
-Left:Toggle({
+Actions:Button({
+    Title = "Teleport to spawn",
+    OnClick = function()
+        local Character = LocalPlayer.Character
+        local Spawn = workspace:FindFirstChildWhichIsA("SpawnLocation", true)
+
+        if Character and Spawn then
+            Character:PivotTo(Spawn.CFrame + Vector3.new(0, 5, 0))
+        end
+    end,
+})
+
+local Farming = Main:Card({ Slot = "Left", Title = "Farming" })
+
+Farming:Toggle({
     Title = "Auto farm",
     Value = true,
     OnSwitch = function(value)
@@ -76,7 +91,7 @@ Left:Toggle({
     end,
 })
 
-Left:Toggle({
+Farming:Toggle({
     Title = "Kill aura",
     Value = false,
     OnSwitch = function(value)
@@ -84,7 +99,7 @@ Left:Toggle({
     end,
 })
 
-Left:Slider({
+Farming:Slider({
     Title = "Walk speed",
     Value = 50,
     Min = 16,
@@ -95,7 +110,7 @@ Left:Slider({
     end,
 })
 
-Left:Dropdown({
+Farming:Dropdown({
     Title = "Weapon",
     Options = {
         "Sword",
@@ -109,19 +124,93 @@ Left:Dropdown({
     end,
 })
 
-Main:Card("Small"):Button({
-    Title = "Teleport to spawn",
-    OnClick = function()
-        local Character = LocalPlayer.Character
-        local Spawn = workspace:FindFirstChildWhichIsA("SpawnLocation", true)
-
-        if Character and Spawn then
-            Character:PivotTo(Spawn.CFrame + Vector3.new(0, 5, 0))
-        end
+Main:Card({ Slot = "Top", Title = "Performance" }):Graph({
+    Type = "Line",
+    Suffix = " fps",
+    FromZero = true,
+    MaxPoints = 30,
+    Interval = 1,
+    Source = function()
+        return math.floor(1 / task.wait())
     end,
 })
 
-Settings:Card("Left"):Dropdown({
+local Status = Main:Card({ Slot = "Right", Title = "Status" })
+
+Status:Stat({
+    Title = "Health",
+    Icon = "solar:heart-bold",
+    Source = "Character.Humanoid.Health",
+    Decimals = 0,
+})
+
+local Cooldown = Status:Ring({
+    Title = "Dash",
+    Value = 75,
+})
+
+Main:Card({ Slot = "Middle", Title = "Featured" }):Card({
+    Title = "Boss raid",
+    Content = "Starts now",
+    Image = Picture,
+    Badge = "NEW",
+    ButtonIcon = "lucide:chevron-right",
+    Shiny = true,
+    OnClick = function()
+        print("Boss raid")
+    end,
+    OnButton = function()
+        Cooldown:Countdown(5)
+    end,
+})
+
+local Cash = Main:Card({ Slot = "Wide", Title = "Earnings" }):Stat({
+    Title = "Cash",
+    Icon = "solar:wallet-money-bold",
+    Value = 40000,
+    Prefix = "$",
+})
+
+local Quest = Main:Card({ Slot = "Bottom", Title = "Quest" }):Progress({
+    Title = "Coins",
+    Value = 40,
+    Min = 0,
+    Max = 100,
+})
+
+task.spawn(function()
+    while task.wait(3) and not Window.Destroyed do
+        Cash:Add(math.random(-1500, 4000))
+        Quest:Set((Quest.Value + 5) % 105)
+    end
+end)
+
+PlayerTab:Card({ Slot = "Top", Title = "Kills this week" }):Graph({
+    Type = "Bar",
+    Labels = { "Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun" },
+    Data = { 12, 25, 18, 30, 22, 41, 36 },
+})
+
+PlayerTab:Card({ Slot = "Left", Title = "Loot" }):Graph({
+    Type = "Pie",
+    TotalText = "Items",
+    Data = {
+        { Title = "Common", Value = 120 },
+        { Title = "Rare", Value = 54 },
+        { Title = "Epic", Value = 21 },
+        { Title = "Legendary", Value = 5 },
+    },
+})
+
+Settings:Card({ Slot = "Top", Title = "Community" }):Discord({
+    Invite = "https://discord.gg/roblox",
+    Banner = Picture,
+    ButtonTitle = "Join server",
+})
+
+local Interface = Settings:Card({ Slot = "Left", Title = "Interface" })
+
+Interface:Dropdown({
     Title = "Theme",
     Options = {
         "Wind",
@@ -135,6 +224,28 @@ Settings:Card("Left"):Dropdown({
     OnChange = function(value)
         if value and value ~= "" then
             WindUI:SetTheme(value)
+        end
+    end,
+})
+
+local Sizes = {
+    Small = 0.85,
+    Auto = 1,
+    Big = 1.2,
+}
+
+Interface:Dropdown({
+    Title = "Window size",
+    Options = {
+        "Small",
+        "Auto",
+        "Big",
+    },
+    Selected = "Auto",
+    AllowNone = false,
+    OnChange = function(value)
+        if Sizes[value] then
+            Window:SetSize(Sizes[value])
         end
     end,
 })
