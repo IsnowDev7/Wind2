@@ -1,5 +1,5 @@
 local WindUI = loadstring(game:HttpGet(
-    "https://raw.githubusercontent.com/IsnowDev7/Wind2/ccdf4dc52040d6046597bcc45144c0879901cc32/windUI2"
+    "https://raw.githubusercontent.com/IsnowDev7/Wind2/ed6bb588fa9b05e24140b204cbe761404f936486/windUI2"
 ))()
 
 WindUI.Creator.ThemeModule:SetTheme("Gold")
@@ -499,6 +499,20 @@ Lists:Dropdown({
 
     OnChange = function(list)
         print("Multi Dropdown:", table.concat(list, ", "))
+    end,
+})
+
+Lists:Dropdown({
+    Title = "Search Dropdown",
+    Content = "This has a search bar in the list. Uses IsSearchBar = true",
+    Options = { "Katana", "Dagger", "Spear", "Hammer", "Scythe", "Crossbow", "Wand", "Shield", "Axe", "Trident" },
+    Selected = "Katana",
+    AllowNone = false,
+    IsSearchBar = true,
+    Flag = "SearchWeapon",
+
+    OnChange = function(value)
+        print("Search Dropdown:", value)
     end,
 })
 
