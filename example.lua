@@ -1,5 +1,5 @@
 local WindUI = loadstring(game:HttpGet(
-    "https://raw.githubusercontent.com/IsnowDev7/Wind2/ba03745fd0c0c838913188264265d3319e5d972c/windUI2"
+    "https://raw.githubusercontent.com/IsnowDev7/Wind2/972e4a71cc90b6ad5646f1a541801a0c8afdc614/windUI2"
 ))()
 
 WindUI.Creator.ThemeModule:SetTheme("Gold")
@@ -204,10 +204,10 @@ FarmCard = Main:Card({
     Content = "Collects coins, gems and chests while you are away.",
     Image = ScriptImage,
     Icon = "solar:bolt-bold",
-    IconAnimation = "pulse",
     Badge = "NEW",
     Tags = { "Farm", "Safe" },
     ButtonTitle = "Start",
+    Shiny = true,
     AccentColor = AccentColor,
     TitleColor = AccentForegroundColor,
 
@@ -224,7 +224,6 @@ Cards:Card({
     Content = "Go anywhere",
     Image = ScriptImage,
     Icon = "solar:rocket-2-bold",
-    IconAnimation = "bounce",
     AccentColor = AccentColor,
     TitleColor = AccentForegroundColor,
 
@@ -239,14 +238,13 @@ PremiumCard = Cards:Card({
     Content = "Tap to unlock",
     Image = ScriptImage,
     Icon = "solar:crown-bold",
-    IconAnimation = "wiggle",
     Locked = true,
     AccentColor = AccentColor,
     TitleColor = AccentForegroundColor,
 
     OnLocked = function()
         task.wait(0.4)
-        PremiumCard:SetLocked(false):SetContent("Unlocked"):Shine()
+        PremiumCard:SetLocked(false):SetContent("Unlocked")
     end,
 })
 
