@@ -8711,6 +8711,7 @@ local f={}
 local Back,Quint,Sine=Enum.EasingStyle.Back,Enum.EasingStyle.Quint,Enum.EasingStyle.Sine
 local In,Out=Enum.EasingDirection.In,Enum.EasingDirection.Out
 local WIDTH,HEIGHT=980,604
+local SPEED=430
 local TOP,BAR,GAP,RADIUS,GRID,BLEED=60,54,12,30,470,60
 local CELL,SPACE,INSET=42,4,6
 local HEAD,EDGE=40,12
@@ -9527,6 +9528,30 @@ function f.New(g,h,Library)
 			if Item.Cover then Item.Cover.Holder:Destroy()Item.Cover=nil end
 		end
 	end
+	local function Shine(Frame,Top,High)
+		local Half=math.min(95/High,0.49)
+		local function Layer(Shape,Color,Peak)
+			local Fall=NumberSequence.new{
+				NumberSequenceKeypoint.new(0,1),
+				NumberSequenceKeypoint.new(0.5-Half,1),
+				NumberSequenceKeypoint.new(0.5,Peak),
+				NumberSequenceKeypoint.new(0.5+Half,1),
+				NumberSequenceKeypoint.new(1,1),
+			}
+			local Band=New('UIGradient',{Rotation=90,Offset=Vector2.new(0,-1),Transparency=Fall})
+			local Light=C:DynamicShape(RADIUS,Shape,{Name='Shine',Size=UDim2.new(1,0,1,0),ImageColor3=Color,ImageTransparency=0,ZIndex=9,Parent=Frame},{Band})
+			task.delay(math.max(Top-High/2,0)/SPEED,function()
+				local From=math.max(-1,-0.5-Top/High)
+				Band.Offset=Vector2.new(0,From)
+				local Time=(1-From)*High/SPEED
+				K.Tween(Band,Time,{Offset=Vector2.new(0,1)},Enum.EasingStyle.Linear)
+				task.wait(Time+0.05)
+				Light:Destroy()
+			end)
+		end
+		Layer('Squircle',Color3.new(1,1,1),0.72)
+		Layer('SquircleStroke_Inner_2',K.ColorOf(w.AccentColor),0)
+	end
 	local function Intro(Gate)
 		w.Opened,w.Entering,w.Veiled,w.Landing=true,true,true,true
 		Turn+=1
@@ -9598,38 +9623,24 @@ function f.New(g,h,Library)
 		end)
 		task.delay(Ready+1.25,function()
 			if w.Destroyed then return end
-			local Accent=K.ColorOf(w.AccentColor)
 			Label.Text='Ready'
 			K.Tween(Grow,0.2,{Scale=1.14},Quint)
 			task.delay(0.2,function()K.Tween(Grow,0.24,{Scale=0},Quint,In)end)
 			task.delay(0.46,function()Pill:Destroy()end)
 			task.wait(0.2)
 			if w.Destroyed then return end
-			for Order=1,2 do
-				local Stroke=New('UIStroke',{Thickness=Order==1 and 7 or 3,Color=Accent,Transparency=0.15})
-				local Wave=New('Frame',{Name='Wave',AnchorPoint=Vector2.new(0.5,0.5),Position=At(Lean+WIDTH/2,TOP+GRID/2),Size=At(50,50),BackgroundTransparency=1,ZIndex=59,Parent=Static},{New('UICorner',{CornerRadius=UDim.new(1,0)}),Stroke})
-				task.delay((Order-1)*0.1,function()
-					K.Tween(Wave,0.95,{Size=At(1300,1300)},Enum.EasingStyle.Cubic)
-					K.Tween(Stroke,0.8,{Transparency=1},Sine)
-					task.wait(1)
-					Wave:Destroy()
-				end)
-			end
 			if Gate and Gate.Sound~=false or h.Sound then Language:Chime(h.Sound or Gate.Sound)end
 			w.Veiled=false
+			if Side then Shine(Side.Panel,0,HEIGHT)end
 			local Mine=Flip
 			for _,Item in next,Deck do
-				local Wait=Away(Item)/1000*0.42
+				local Spot,Size=Home(Item)
+				Shine(Item.Frame,TOP+Spot.Y.Offset,Size.Y.Offset)
+				local Wait=(TOP+Spot.Y.Offset+Size.Y.Offset*0.35)/SPEED
 				task.delay(Wait,function()
 					if w.Destroyed then return end
 					local Spot,Size=Home(Item)
 					Item.Frame.Position,Item.Frame.Size=Spot,Size
-					Item.Motion.Pop(0.92,0.75)
-					local Flash=C:DynamicShape(RADIUS,'SquircleStroke_Inner_2',{Name='Flash',Size=UDim2.new(1,0,1,0),ImageColor3=Accent,ImageTransparency=0,ZIndex=8,Parent=Item.Frame})
-					local Tint=C:DynamicShape(RADIUS,'Squircle',{Name='Tint',Size=UDim2.new(1,0,1,0),ImageColor3=Accent,ImageTransparency=0.8,ZIndex=7,Parent=Item.Frame})
-					K.Tween(Flash,0.9,{ImageTransparency=1},Sine)
-					K.Tween(Tint,0.5,{ImageTransparency=1},Sine)
-					task.delay(0.95,function()Flash:Destroy()Tint:Destroy()end)
 					if Item.Cover then Item.Cover:Set(false)end
 					local Card=w.Current and w.Current.Cards[Item.Order]
 					if not Card or Mine~=Flip then return end
@@ -9646,7 +9657,7 @@ function f.New(g,h,Library)
 			Spin()
 			Island:SetWindow(w)
 			Island:Hold(false)
-			task.wait(1.25)
+			task.wait(2)
 			if w.Destroyed then return end
 			Land()
 			Body.Parent=Static
@@ -9730,10 +9741,8 @@ function f.New(g,h,Library)
 		K.Tween(w.CloseButton.IconFrame,0.3,{Rotation=180},Back)
 		if w.Landing then
 			Land()
-			for _,Name in next,{'Loader','Wave'}do
-				local Left=Static:FindFirstChild(Name)
-				if Left then Left:Destroy()end
-			end
+			local Left=Static:FindFirstChild'Loader'
+			if Left then Left:Destroy()end
 		end
 		if w.Opened then Show(false)end
 		w.Destroyed=true
