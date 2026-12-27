@@ -1,5 +1,5 @@
 local WindUI = loadstring(game:HttpGet(
-    "https://raw.githubusercontent.com/IsnowDev7/Wind2/6cef7fe2eebeb21c33fca46c1ab9e5ce45c6f4f5/windUI3"
+    "https://raw.githubusercontent.com/IsnowDev7/Wind2/4edc9113dc6e7bc52a168de64b5333bf1e2bcd86/windUI3"
 ))()
 
 local Players = game:GetService("Players")
@@ -77,6 +77,12 @@ Actions:Button({
 
         if Character and Spawn then
             Character:PivotTo(Spawn.CFrame + Vector3.new(0, 5, 0))
+
+            WindUI:Notify({
+                Title = "Teleported",
+                Content = "You are at spawn",
+                Icon = "solar:map-point-bold",
+            })
         end
     end,
 })
@@ -157,7 +163,13 @@ Main:Card({ Slot = "Middle", Title = "Featured" }):Card({
     ButtonIcon = "lucide:chevron-right",
     Shiny = true,
     OnClick = function()
-        print("Boss raid")
+        WindUI:Notify({
+            Title = "Boss raid",
+            Content = "The boss spawned, go fight it now",
+            Icon = "solar:bolt-bold",
+            IconColor = "Primary",
+            Duration = 4,
+        })
     end,
     OnButton = function()
         Cooldown:Countdown(5)
@@ -208,6 +220,17 @@ Settings:Card({ Slot = "Top", Title = "Community" }):Discord({
     ButtonTitle = "Join server",
 })
 
+Settings:Card({ Slot = "Small", Title = "Notifications" }):Button({
+    Title = "Send a notification",
+    OnClick = function()
+        WindUI:Notify({
+            Title = "Hello",
+            Content = "Tap the bell to see me again",
+            Icon = "solar:bell-bold-duotone",
+        })
+    end,
+})
+
 local Interface = Settings:Card({ Slot = "Left", Title = "Interface" })
 
 Interface:Dropdown({
@@ -248,4 +271,12 @@ Interface:Dropdown({
             Window:SetSize(Sizes[value])
         end
     end,
+})
+
+WindUI:Notify({
+    Title = "Wind UI 3",
+    Content = "Loaded, tap the island to hide the window",
+    Icon = "solar:check-circle-bold",
+    IconColor = "Green",
+    Duration = 4,
 })
