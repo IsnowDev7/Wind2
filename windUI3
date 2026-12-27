@@ -9713,6 +9713,8 @@ local function Tap(Object,Run,Target)
 	return Button
 end
 
+local Paints={'#2F8CFF','#2FCB6B','#FF8A2B','#9B5CFF','#F5458F','#17C3DD','#FFC727'}
+
 function f.New(g,h,Library)
 	local w={
 		Title=h.Title or'Wind UI 3',Tabs={},Current=nil,Opened=false,Destroyed=false,Collapsed=false,
@@ -10370,11 +10372,13 @@ function f.New(g,h,Library)
 		local Pinned=Props.Pinned==true and not Folder
 		local Key=Pinned and 90 or Folder and Folder.Key or math.clamp(math.floor(Props.Group or 1),1,80)
 		local Home=Group(Key)
+		local Paint=Props.IconColor or Color3.fromHex(Paints[#w.Tabs%#Paints+1])
 		local Tab=Manager:New{
 			Title=Props.Title or'Tab',Icon=Props.Icon or'solar:widget-bold',IconSize=22,Library=Library,Parent=Home.Mask,IsTopbar=false,IgnoreFrames={},
 			Window=setmetatable({Radius=999+w.Padding,SidebarOnlyIcon=true},{__index=w}),
-			IconColor='DockIcon',SelectedAccentColor='TabHidden',SelectedTitleColor='Foreground',SelectedIconColor=Props.IconColor or'Foreground',
+			IconColor=Paint,SelectedAccentColor='TabHidden',SelectedTitleColor='Foreground',SelectedIconColor=Paint,
 		}
+		if Tab.IconFrame and not C.IconsModule:IsPhoto(Props.Icon or'')then K.Paint(Tab.IconFrame,'ImageColor3',Paint,0.01)end
 		local Shown=New('UIScale',{Name='Shown',Scale=1,Parent=Tab.TabFrame.Left})
 		local Caption=K.Text{Name='Text',Text=Props.Title or'Tab',TextSize=16,Weight='SemiBold',Color='Foreground',TextTransparency=1,AutomaticSize='X',Size=UDim2.new(0,0,1,0)}
 		local Named=New('Frame',{Name='Name',Size=At(0,CELL),Position=At(INSET+CELL,INSET),BackgroundTransparency=1,ClipsDescendants=true,ZIndex=2,Parent=Home.Mask},{Caption})
