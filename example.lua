@@ -1,5 +1,5 @@
 local WindUI = loadstring(game:HttpGet(
-    "https://raw.githubusercontent.com/IsnowDev7/Wind2/26d9b6135e57e6c68f2f6cff22e72cfbe42656ee/windUI2"
+    "https://raw.githubusercontent.com/IsnowDev7/Wind2/9e6474446fe71869f6be3d6a2bb88e2ca5865b36/windUI2"
 ))()
 
 WindUI.Creator.ThemeModule:SetTheme("Gold")
