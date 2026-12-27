@@ -1253,7 +1253,9 @@ math.round(13*af.GlobalScale)*2,Radius=math.round(13*af.GlobalScale),HoldingElem
 ae.ElementDefaultType={Index=af:GenerateGUID(),Title='Title',IsClick=false,IsHover=false,BackgroundColor='Element',
 IconColor='SecondaryForeground',IconSize=20,TitleColor='ElementTitle',ContentColor='ElementContent',IsTextFullWidth=true
 ,Radius=ai.Window.ElementRadius,SetShape=nil,SetIcon=nil,SetTitle=nil,SetContent=nil,Holder=nil,Frame=nil,TitleFrame=nil
-,ContentFrame=nil}for ak,al in next,ai or{}do aj[ak]=al end local ak=aj.Icon and af.IconsModule:GetImage{Icon=aj.Icon,
+,ContentFrame=nil}for ak,al in next,ai or{}do aj[ak]=al end
+if ai.TitleColor and aj.BackgroundColor~='Element'then aj.ContentColor=ai.ContentColor or ai.TitleColor aj.IconColor=ai.IconColor or ai.TitleColor end
+ local ak=aj.Icon and af.IconsModule:GetImage{Icon=aj.Icon,
 IconTheme=aj.IconColor,IconSize=aj.IconSize}or nil if ak then ak.AnchorPoint=Vector2.new(0.5,0.5)ak.Position=UDim2.new(
 0.5,0,0.5,0)end local al,b=af:New('TextLabel',{Text=aj.Title,TextSize=12*af.GlobalScale,FontFace=af:SetFont'Medium',
 ThemeTag={TextColor3=aj.TitleColor or'ElementTitle'},AutomaticSize=not aj.IsTextFullWidth and'XY'or'Y',TextWrapped=true,
@@ -1742,7 +1744,14 @@ local At=j.AbsolutePosition-Root.AbsolutePosition
 local Below=c.IsTooltipOnBottom
 local Gap=math.round(12*ae.GlobalScale)
 k.HolderFrame.AnchorPoint=Vector2.new(0.5,Below and 0 or 1)
-k.HolderFrame.Position=UDim2.fromOffset(At.X+j.AbsoluteSize.X/2,Below and At.Y+j.AbsoluteSize.Y+Gap or At.Y-Gap)
+
+if not b.TooltipTitleColor then
+local Fill=typeof(c.TooltipAccentColor)=='Color3'and c.TooltipAccentColor or ac(ab.Parent.Kit).ColorOf(c.TooltipAccentColor)
+local Ink=Fill.R*0.299+Fill.G*0.587+Fill.B*0.114>0.6 and Color3.new(0.07,0.07,0.07)or Color3.new(1,1,1)
+k.TooltipFrame.Title.TextColor3=Ink
+end
+k.HolderFrame.Position=UDim2.fromOffset(At.X+j
+.AbsoluteSize.X/2,Below and At.Y+j.AbsoluteSize.Y+Gap or At.Y-Gap)
 end
 ae:AddSignal(j:GetPropertyChangedSignal'AbsoluteSize',Place)
 
@@ -22743,6 +22752,9 @@ for _,T in next,{
 	{'Dracula','#21222C','#282A36','#3A3D4E','#F8F8F2','#BD93F9','#1B1426'},
 	{'Nord','#242933','#2E3440','#3B4252','#ECEFF4','#88C0D0','#1C2530'},
 	{'Cyberpunk','#0B0714','#150E24','#221736','#F2F7FF','#00F0D8','#04110F'},
+
+	{'Burgundy iOS','#12060A','#1D0C12','#2C131C','#FFF0F3','#C42D55','#FFFFFF'},
+	{'Titanium iOS','#131211','#1D1C1A','#2B2926','#F5F2ED','#C9BFB0','#1B1814'},
 }do
 	local function Hex(Value,Transparency)return af:SetColor(Color3.fromHex(Value),Transparency or 0)end
 	ag[T[1]]={
@@ -24555,7 +24567,7 @@ return f
 end)()end,
 [142]=function()local b,c,d=a(142)local e return(function(...)
 local K=d(c.Parent.Parent.ui.Kit)
-local Picture,Action=d(c.Parent.Parent.ui.Image),d(c.Parent.Parent.ui.Button)
+local Picture,Action,Stretch=d(c.Parent.Parent.ui.Image),d(c.Parent.Parent.ui.Button),d(c.Parent.Parent.ui.StretchButton)
 local C,Px=K.C,K.Px
 local New=function(...)return C:New(...)end
 local Black,White=Color3.new(0,0,0),Color3.new(1,1,1)
@@ -24628,7 +24640,7 @@ function f.New(g,h)
 	local Ruler=Line('Ruler',10,'Medium',1,1,Bottom)
 	Ruler.TextTruncate='None'
 
-	local Side=New('Frame',{Name='Action',AnchorPoint=Vector2.new(1,1),Position=UDim2.new(1,0,1,0),Size=UDim2.new(0,0,0,High),AutomaticSize='X',BackgroundTransparency=1,ZIndex=2,Parent=Bottom})
+	local Side=New('Frame',{Name='Action',AnchorPoint=Vector2.new(1,1),Position=UDim2.new(1,0,1,0),Size=UDim2.new(0,0,0,High),AutomaticSize='X',BackgroundTransparency=1,ZIndex=2,Parent=Bottom},{New('UIListLayout',{FillDirection='Horizontal',VerticalAlignment='Center',SortOrder='LayoutOrder',Padding=UDim.new(0,Px(5))})})
 	local Arrow
 	local function Run(Callback)
 		if i.Locked then
@@ -24644,9 +24656,21 @@ function f.New(g,h)
 		if i.Shiny then i:Shine()end
 		if Callback then task.spawn(Callback,i)end
 	end
-	if h.ButtonTitle then
-		i.Button=Action:New{Title=h.ButtonTitle,AccentColor=h.ButtonColor or Accent,TitleColor=h.ButtonTitleColor or(h.ButtonColor and'White'or OnAccent),IsTitleBold=true,AutoTitleSize=false,PaddingX=Px(8),Radius=Px(9),Window=h.Window,Library=h.Library,Parent=Side,OnClick=function()Run(h.OnButton or h.OnClick)end}
-	else
+	local List=h.Buttons or(h.ButtonTitle or h.ButtonIcon)and{{Title=h.ButtonTitle,Icon=h.ButtonIcon,Color=h.ButtonColor,TitleColor=h.ButtonTitleColor,OnClick=h.OnButton or h.OnClick}}or{}
+	i.Buttons={}
+	for N,One in next,List do
+		local function Tap()Run(One.OnClick)end
+		local Made
+		if One.Title then
+			Made=Action:New{Title=One.Title,Icon=One.Icon,IconColor=One.Icon and(One.TitleColor or(One.Color and'White'or OnAccent))or nil,AccentColor=One.Color or Accent,TitleColor=One.TitleColor or(One.Color and'White'or OnAccent),IsTitleBold=true,AutoTitleSize=false,PaddingX=Px(8),Radius=Px(9),Window=h.Window,Library=h.Library,Parent=Side,OnClick=Tap}
+		else
+			Made=Stretch:New{Icon=One.Icon or'lucide:x',Size=High,IconSize=Px(12),AccentColor=One.Color,IconColor=One.TitleColor or(One.Color and'White'or nil),Window=h.Window,Parent=Side,OnClick=Tap}
+		end
+		Made.HolderFrame.LayoutOrder=N
+		i.Buttons[N]=Made
+	end
+	i.Button=i.Buttons[1]
+	if not i.Button then
 		local Round=New('Frame',{Name='Go',Size=UDim2.fromOffset(High,High),BackgroundColor3=White,BackgroundTransparency=0.84,Parent=Side},{New('UICorner',{CornerRadius=UDim.new(1,0)})})
 		Arrow=K.Icon('solar:alt-arrow-right-linear',Px(12),'White')
 		Arrow.Parent=Round
