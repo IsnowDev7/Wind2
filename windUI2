@@ -573,16 +573,18 @@ new(0,Color3.fromHex'#ffffff'),ColorSequenceKeypoint.new(0.5,Color3.fromHex'#fff
 .fromHex'#ffffff')},Transparency=NumberSequence.new{NumberSequenceKeypoint.new(0,0.65),NumberSequenceKeypoint.new(0.5,0)
 ,NumberSequenceKeypoint.new(1,0.65)},Rotation=90})},nil,i.IsSlice or false,nil,i.Size,i.IsChange or false)})end
 function g.Glass(h,i)
-	local Power=(i.Strength or 0.6)/0.6
+
 	local j=f:New('Frame',{Name='Glass',Size=UDim2.new(1,0,1,0),BackgroundTransparency=1},{
 		f:New('UICorner',{CornerRadius=UDim.new(0,i.Radius)}),
 
 not i.Light and f:New('UIShadow',{BlurRadius=UDim.new(0,i.Blur or 12),ShowBehindParent=false,Color=Color3.fromHex'#000000',Transparency=0.4})or nil,
 	})
 	for _,Layer in next,
-i.Light and{{1.4,0.098}}or{{1.4,0.119},{5,0.021}}
+{{1.4,0.05}}
 do
-		f:DynamicShape(i.Radius,'SquircleStroke_Inner_'..Layer[1],{Name='Glow',Size=UDim2.new(1,0,1,0),ImageColor3=Color3.fromHex'#ffffff',ImageTransparency=1-math.min(Layer[2]*Power,1),Parent=j},{
+		f:DynamicShape(i.Radius,'SquircleStroke_Inner_'..Layer[1],{Name='Glow',Size=UDim2.new(1,0,1,0),ImageColor3=Color3.fromHex'#ffffff',
+ImageTransparency=1-Layer[2]
+,Parent=j},{
 			f:New('UIGradient',{Rotation=90,Transparency=NumberSequence.new{NumberSequenceKeypoint.new(0,0),NumberSequenceKeypoint.new(0.5,0.5),NumberSequenceKeypoint.new(1,0.15)}}),
 		})
 	end
@@ -1098,7 +1100,7 @@ GlassFrame.Position=UDim2.fromOffset(GlassCur.X+GlassCur.W/2,GlassCur.Y+GlassCur
 ae.TweenModule:Tween(GlassFill,0.2,{ImageTransparency=Hold and 0.8 or 0.86}):Play()
 		if Hold then ae.TweenModule:CustomTween(GlassScale,0.55,{Scale=1.1},'Spring')
 		else ae.TweenModule:Tween(GlassScale,0.54,{Scale=1},Enum.EasingStyle.Quint,Enum.EasingDirection.Out):Play()end
-		for Name,Fade in next,{BlackBorder=0.9,WhiteBorder=0.8,BlackShade=0.78,WhiteShade=0.78}do
+		for Name,Fade in next,{BlackBorder=0.9,WhiteBorder=0.95,BlackShade=0.78,WhiteShade=0.78}do
 			ae.TweenModule:Tween(GlassEdge[Name],0.2,{ImageTransparency=Hold and Fade or 1}):Play()
 		end
 		GlassShadow.Visible=Hold
@@ -22837,7 +22839,7 @@ function K.Fit(Box,Content,Extra,Least)
 	Fit()
 end
 function K.Edge(Parent,Radius,ZIndex)
-	return C:DynamicShape(Radius,'SquircleStroke_Inner_2',{Name='Edge',Size=UDim2.new(1,0,1,0),ImageColor3=Color3.new(1,1,1),ImageTransparency=0.56,ZIndex=ZIndex,Parent=Parent},{
+	return C:DynamicShape(Radius,'SquircleStroke_Inner_2',{Name='Edge',Size=UDim2.new(1,0,1,0),ImageColor3=Color3.new(1,1,1),ImageTransparency=0.95,ZIndex=ZIndex,Parent=Parent},{
 		New('UIGradient',{Rotation=60,Transparency=NumberSequence.new{NumberSequenceKeypoint.new(0,0),NumberSequenceKeypoint.new(0.5,0.5),NumberSequenceKeypoint.new(1,0.1)}}),
 	})
 end
@@ -24598,7 +24600,7 @@ function f.New(g,h)
 
 	local Glow=K.Glow(Face,Radius,{ZIndex=2,Fill=0.26})
 	local Tint=typeof(Accent)=='Color3'and Accent or nil
-	K.Edge(Face,Radius,3).ImageTransparency=0.95
+	K.Edge(Face,Radius,3)
 	local Hit=New('TextButton',{Name='Hit',Text='',AutoButtonColor=false,BackgroundTransparency=1,Size=UDim2.new(1,0,1,0),ZIndex=4,Parent=Face})
 
 	local Top=New('Frame',{Name='Top',Position=UDim2.fromOffset(Pad,Pad),Size=UDim2.new(1,-Pad*2,0,Px(15)),BackgroundTransparency=1,ClipsDescendants=true,ZIndex=5,Parent=Face},{
@@ -27252,7 +27254,9 @@ SetColor('Hover',0.35),TabHoverIcon='Icon',TabHoverTitle='TabHoverForeground',He
 },[1]={Color='White'}},{[0]=1,[0.5]=1,[0.75]=0.4,[1]=0.1}),HeaderHalfGradient2=af:SetGradient({[0]={Color='White'},[0.5]
 ={Color='White'},[1]={Color='White'}},{[0]=1,[0.5]=1,[0.75]=0.45,[0.91]=0,[1]=0}),HeaderHalfHalfHalfGradient=af:
 SetGradient({[0]={Color='White'},[0.5]={Color='White'},[1]={Color='White'}},{[0]=1,[0.75]=1,[0.875]=0.4,[0.9375]=0,[1]=0
-}),WindowTitle='Foreground',WindowIcon='TertiaryForeground',GlassWhiteBorder=af:SetColor('White',0.85),GlassBlackBorder=
+}),WindowTitle='Foreground',WindowIcon='TertiaryForeground',
+GlassWhiteBorder=af:SetColor('White',0.95)
+,GlassBlackBorder=
 af:SetColor('Black',0.7),GlassBlackBorderTransparent=af:SetColor('GlassBlackBorder',1),GlassWhiteBorderTransparent=af:
 SetColor('GlassWhiteBorder',1),ElementForeground=af:SetColor('Foreground',0),ElementTitle='ElementForeground',
 ElementContent=af:SetColor('ElementForeground',0.4),Element2='Element',SwitchEnabled=af:SetColor('Green',0),
@@ -27309,8 +27313,9 @@ Color3.fromHex'#F38BA8',CatpucciniMocha_Call=Color3.fromHex'#89B4FA',CatpucciniM
 CatpucciniMocha_LocalProperty=Color3.fromHex'#CBA6F7',Island=Color3.fromHex'#ffffff',IslandStroke=af:SetColor('White',
 0.96),IslandShadow=af:SetColor('Shadow',0.55),IslandForeground=af:SetColor(Color3.fromHex'#000000',0.05),IslandTitle=
 'IslandForeground',IslandContent=af:SetColor('IslandForeground',0.35),IslandIcon=af:SetColor('IslandForeground',0.35),
-StretchButton=af:SetColor('White',0.55),StretchButton2=af:SetColor('White',0.55),KeySystemInput=af:SetColor('Black',0.9),Button=af:SetColor('White',0.55),Button2=af:SetColor('Foreground',0.55),StretchButtonShadow=af:SetColor(Color3.fromHex'#000000',0.94),GlassWhiteBorder=af
-:SetColor('White',0),GlassBlackBorder=af:SetColor('Black',0.87),SwitchLabelDisabled=af:SetColor(Color3.fromHex'#A4A4AB',
+StretchButton=af:SetColor('White',0.55),StretchButton2=af:SetColor('White',0.55),KeySystemInput=af:SetColor('Black',0.9),Button=af:SetColor('White',0.55),Button2=af:SetColor('Foreground',0.55),StretchButtonShadow=af:SetColor(Color3.fromHex'#000000',0.94),
+GlassWhiteBorder=af:SetColor('White',0.95),
+GlassBlackBorder=af:SetColor('Black',0.87),SwitchLabelDisabled=af:SetColor(Color3.fromHex'#A4A4AB',
 0),Tab='Panel',Placeholder=af:SetColor('Foreground',0.3),Placeholder2=af:SetColor(Color3.fromRGB(105,105,105),0),Select=
 'Panel',SelectBar='Background',BottomButtonIcon=af:SetColor('Icon',0.3),BottomButtonTitle=af:SetColor('White',1),
 BottomButtonHoverIcon='White',BottomButtonHoverTitle='White',BottomButtonHiddenIcon=af:SetColor('Icon',1)}end end)()end,
