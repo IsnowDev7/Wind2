@@ -42,6 +42,12 @@ function f.Notify(g,Props)
 	return d(c.components.ui.Notification):New(Props)
 end
 f.Notification=f.Notify
+function f.StatOverlay(g,Props)
+	if g.Stats and not Props then return g.Stats end
+	if g.Stats then g.Stats:Destroy()end
+	g.Stats=d(c.components.ui.StatOverlay):New(Props or{},g)
+	return g.Stats
+end
 function f.IslandProgress(g,Props)
 	if not g.Island then warn'[WindUI 3] Create a window before showing progress in the island.'return end
 	return g.Island:Progress(Props)
@@ -10678,7 +10684,10 @@ function f.New(g,h,Library)
 		w.Destroyed=true
 		local Index=table.find(Library.Windows,w)
 		if Index then table.remove(Library.Windows,Index)end
-		if#Library.Windows==0 then Island:Destroy()else Island:SetWindow(Library.Windows[#Library.Windows])end
+		if#Library.Windows==0 then
+			Island:Destroy()
+			if Library.Stats then Library.Stats:Destroy()end
+		else Island:SetWindow(Library.Windows[#Library.Windows])end
 		task.delay(0.34,function()
 			for _,Link in next,Links do Link:Disconnect()end
 			Root:Destroy()
@@ -10779,6 +10788,7 @@ function f.New(g,h,Library)
 	end
 	function w.Notify(_,Props)return Library:Notify(Props)end
 	function w.IslandProgress(_,Props)return Library:IslandProgress(Props)end
+	function w.StatOverlay(_,Props)return Library:StatOverlay(Props)end
 	w.Notification=w.Notify
 	Island:SetWindow(w,h.Icon or'solar:bolt-bold',h.IconColor or w.AccentColor)
 	w.Waiting=true
@@ -12166,7 +12176,7 @@ local f={}
 function f.New(g,h)
 	local Size=h.TextSize or(h.Title and 24 or 32)
 	local High=math.round(Size*1.25)
-	local i,Holder=Box:New(h,'Roll',h.Height or(h.Title and 50 or 62))
+	local i,Holder=Box:New(h,'Roll',h.Height or(h.Title and 50 or 62),h.Plain)
 	local Accent=h.AccentColor or h.Window.AccentColor
 	local Group=C:New('Frame',{Name='Group',AnchorPoint=Vector2.new(h.Title and 1 or 0.5,0.5),Position=h.Title and UDim2.new(1,-14,0.5,0)or UDim2.new(0.5,0,0.5,0),Size=UDim2.fromOffset(0,High),BackgroundTransparency=1,Parent=Holder})
 	local Left=0
@@ -12257,6 +12267,7 @@ function f.New(g,h)
 				Slots[Name]=nil
 			end
 		end
+		Box:Call(h.OnWidth,X)
 		if Now then Group.Size=UDim2.fromOffset(X,High)else K.Tween(Group,0.45,{Size=UDim2.fromOffset(X,High)})end
 	end
 	function i.Set(_,Value)
@@ -13460,11 +13471,11 @@ end
 return f
 end)()end,
 [223]=function()local b,c,d=a(223)local e return(function(...)
-local Language=d(c.Parent.Language)
+local Language,StatOverlay=d(c.Parent.Language),d(c.Parent.StatOverlay)
 local f={}
 local Sizes={Small=0.85,Auto=1,Big=1.2}
 f.Layout={
-	Left={0,0,330,308},Small={0,320,330,150},Top={342,0,308,274},Middle={342,286,308,184},
+	Left={0,0,330,308},Small={0,320,330,150},Top={342,0,308,228},Middle={342,240,308,230},
 	Right={662,0,318,92},Wide={662,104,318,206},Bottom={662,322,318,148},
 }
 function f.New(g,w,Library,o)
@@ -13504,6 +13515,18 @@ function f.New(g,w,Library,o)
 		Hub:SetLook('Clock',State)
 		w:SetClock(State)
 	end}
+	local Saved=StatOverlay.Saved().Shown
+	local Stat=Look:Toggle{Title='Stat overlay',Value=Library.Stats~=nil and Library.Stats.Shown or Saved==true,OnSwitch=function(State)
+		if State==(Library.Stats~=nil and Library.Stats.Shown)then return end
+		local Stats=Library:StatOverlay():Save(State)
+		if State and Stats:IsCovered()then
+			Library:Notify{Title='Stat overlay is on',Content='Hide the window to see it',Icon='solar:chart-2-bold',Duration=3,History=false}
+		end
+	end}
+	task.defer(function()
+		if Saved==true and not Library.Stats and not w.Destroyed then Library:StatOverlay()end
+		if Library.Stats and Stat.Value~=Library.Stats.Shown then Stat:Set(Library.Stats.Shown)end
+	end)
 
 	local List,Pick=Language:Setup(o.Language or{},Library)
 	if not Language.Active()then Language:Load(Library,Pick.Code,true)end
@@ -13616,10 +13639,306 @@ function f.New(g,o)
 end
 return f
 end)()end,
+[225]=function()local b,c,d=a(225)local e return(function(...)
+local K,Box,Border,Store=d(c.Parent.Kit),d(c.Parent.Box),d(c.Parent.Border),d(c.Parent.Store)
+local Roll=d(c.Parent.Parent.elements.Roll)
+local C=K.C
+local Back,Quint=Enum.EasingStyle.Back,Enum.EasingStyle.Quint
+local In=Enum.EasingDirection.In
+local HIGH,EDGE,WIDE,TALL=42,14,46,24
+local POINTS,PARTS=11,3
+local f={}
+local function New(...)return C:New(...)end
+local function At(X,Y)return UDim2.fromOffset(X,Y)end
+local function Service(Name)return C:CloneRef(game:GetService(Name))end
+local function Ping()
+	local Ok,Value=pcall(function()return Service'Stats'.Network.ServerStatsItem['Data Ping']:GetValue()end)
+	if Ok and type(Value)=='number'then return Value end
+	return C.Services.Players.LocalPlayer:GetNetworkPing()*2000
+end
+local Ready={
+	FPS={Unit='fps',Color='Green',Span=12,Warn=30,Bad=15,Low=true},
+	Ping={Unit='ms',Color='Yellow',Span=30,Warn=150,Bad=250,Source=Ping},
+	Memory={Unit='MB',Color='Blue',Span=60,Source=function()return Service'Stats':GetTotalMemoryUsageMb()end},
+	Players={Unit='players',Color='Blue',Span=4,Source=function()return#C.Services.Players:GetPlayers()end},
+}
+function f.Saved()return Store:Read'StatOverlay'end
+function f.New(g,h,Library)
+	local Data=f.Saved()
+	local i={Shown=h.Visible~=false and Data.Shown~=false,Seen=false,Gone=false,Stats={}}
+	local Gui=Library.ScreenGui
+	local Scale,Width,Usual,Turn,Frames,Since=1,HIGH,HIGH,0,0,os.clock()
+	local Links,Cells={},{}
+	local function On(Signal,Run)table.insert(Links,C:AddSignal(Signal,Run))end
+	local Root=New('Frame',{Name='StatOverlay',AnchorPoint=Vector2.new(0,0.5),Size=At(HIGH,HIGH),BackgroundTransparency=1,Visible=false,ZIndex=899990,Parent=Gui.Overlay})
+	local Zoom=New('UIScale',{Name='Zoom',Scale=1,Parent=Root})
+	local Pop=New('UIScale',{Name='Pop',Scale=0.6})
+	local Pill=New('TextButton',{Name='Pill',Text='',AutoButtonColor=false,Active=true,AnchorPoint=Vector2.new(0.5,0.5),Position=UDim2.new(0.5,0,0.5,0),Size=UDim2.new(1,0,1,0),BackgroundTransparency=1,Parent=Root},{
+		Pop,
+		C:DynamicShape(HIGH/2,'Squircle',{Name='Face',Size=UDim2.new(1,0,1,0),ZIndex=1,ThemeTag={ImageColor3='WindowSolid'}}),
+		Border:Glass{Radius=HIGH/2,Name='GlassRim',Power=0.2,ZIndex=2},
+	})
+	local Mask=New('Frame',{Name='Mask',Size=UDim2.new(1,0,1,0),BackgroundTransparency=1,ClipsDescendants=true,ZIndex=3,Parent=Pill})
+
+	local function Place()
+		local Screen=Gui.AbsoluteSize
+		if Screen.X<=0 or Screen.Y<=0 then return end
+		local Bar=C.Services.GuiService:GetGuiInset().Y
+		Scale=math.clamp(Screen.Y/720,0.8,1)
+		Zoom.Scale=Scale/C.UIScale
+		local Long,High=Width*Scale,HIGH*Scale
+		local X,Y,Right
+		if Data.X and Data.Y then
+			X,Y=Data.X*Screen.X,Data.Y*Screen.Y
+		else
+			local Ok,Free=pcall(function()return C.Services.GuiService.TopbarInset.Max.X end)
+			Free=Ok and type(Free)=='number'and Free>Screen.X/2 and Free or Screen.X
+			X,Y=Free-Long-12,math.max(Bar/2,High/2+8)
+			Right=Free-Usual*Scale-12>Screen.X/2+150*Scale
+			if not Right then X,Y=12,Bar+High/2+8 end
+		end
+		X=math.clamp(X,6,math.max(Screen.X-Long-6,6))
+		Y=math.clamp(Y,High/2+6,math.max(Screen.Y-High/2-6,High/2+6))
+		Root.AnchorPoint=Vector2.new(Right and 1 or 0,0.5)
+		Root.Position=At((Right and X+Long or X)/C.UIScale,Y/C.UIScale)
+		return X,Y,Long,High
+	end
+	local function Fit(Now)
+		local X=EDGE+(h.Icon~=false and 20+10 or 0)
+		Usual=X+EDGE-14
+		for Index,Cell in next,Cells do
+			if Index>1 then
+				Cell.Line.Position=UDim2.new(0,X,0.5,0)
+				X+=15
+			end
+			local Goal=At(X,0)
+			if Now then Cell.Frame.Position=Goal else K.Tween(Cell.Frame,0.45,{Position=Goal})end
+			local Unit=math.ceil(Cell.Ruler.TextBounds.X/(Scale*Pop.Scale))
+			if Pop.Scale>0.99 and Unit>0 then Cell.Long=Unit end
+			K.Tween(Cell.Unit,Now and 0.01 or 0.45,{Position=UDim2.new(0,WIDE+10+Cell.Wide+4,0,1)})
+			X+=WIDE+10+Cell.Wide+4+Cell.Long+14
+			Usual+=WIDE+10+22+4+Cell.Long+14+(Index>1 and 15 or 0)
+		end
+		Width=X+EDGE-14
+		if Now then Root.Size=At(Width,HIGH)else K.Tween(Root,0.45,{Size=At(Width,HIGH)})end
+		Place()
+	end
+
+	local function Make(Stat,Index)
+		local Cell={Wide=22,Long=#Stat.Unit*8,Data={},Lines={},Unders={},Tag=Stat.Color or'Accent'}
+		Cell.Frame=New('Frame',{Name='Cell',Size=At(260,HIGH),BackgroundTransparency=1,Parent=Mask})
+		if Index>1 then
+			Cell.Line=New('Frame',{Name='Line',AnchorPoint=Vector2.new(0,0.5),Size=At(1,16),BorderSizePixel=0,BackgroundTransparency=0.8,ThemeTag={BackgroundColor3='Foreground'},Parent=Mask})
+			Cell.Line.BackgroundTransparency=0.8
+		end
+		local Field=New('Frame',{Name='Graph',AnchorPoint=Vector2.new(0,0.5),Position=UDim2.new(0,0,0.5,0),Size=At(WIDE,TALL),BackgroundTransparency=1,Parent=Cell.Frame})
+		local Glow=New('CanvasGroup',{Name='Fill',Size=UDim2.new(1,0,1,0),BackgroundTransparency=1,ZIndex=1,Parent=Field},{New('UIGradient',{Rotation=90,Transparency=NumberSequence.new{NumberSequenceKeypoint.new(0,0.5),NumberSequenceKeypoint.new(1,1)}})})
+		local function Round(Name,Size)
+			return New('Frame',{Name=Name,AnchorPoint=Vector2.new(0.5,0.5),Size=Size,BorderSizePixel=0,ZIndex=3,Parent=Field},{New('UICorner',{CornerRadius=UDim.new(1,0)})})
+		end
+		for N=1,(POINTS-1)*PARTS do
+			Cell.Lines[N]=Round('Curve',At(2,2))
+			Cell.Unders[N]=New('Frame',{Name='Under',BackgroundColor3=Color3.new(1,1,1),BorderSizePixel=0,Parent=Glow})
+		end
+		local Dot=Round('Dot',At(6,6))
+		local Slot=New('Frame',{Name='Slot',Position=At(WIDE+10,0),Size=At(22,HIGH),BackgroundTransparency=1,Parent=Cell.Frame})
+		Cell.Number=Roll:New{Plain=true,Parent=Slot,TextSize=17,Height=HIGH,AccentColor='Foreground',Value=0,OnWidth=function(Long)
+			Cell.Wide=Long
+			Slot.Size=At(Long,HIGH)
+			if Cell.Unit then Fit()end
+		end}
+		Cell.Ruler=New('TextLabel',{Name='Raw',Text=Stat.Unit,TextSize=14,FontFace=C:SetFont'Medium',TextTransparency=1,BackgroundTransparency=1,Position=At(0,-400),Size=At(400,20),Parent=Pill})
+		Cell.Unit=K.Text{Name='Raw',Text=Stat.Unit,TextSize=14,Color='Faint',Size=At(120,HIGH),Parent=Cell.Frame}
+		local Blend=New('NumberValue',{Name='Blend',Value=1,Parent=Field})
+		local Old,Drawn={},0
+		local function Draw()
+			local Now,Low,High={},math.huge,-math.huge
+			for N,Value in next,Cell.Data do
+				local From=Old[N]or Value
+				Now[N]=From+(Value-From)*Blend.Value
+				Low,High=math.min(Low,Now[N]),math.max(High,Now[N])
+			end
+			if#Now<POINTS then return end
+			local Room=math.max((Stat.Span or 1)-(High-Low),0)/2
+			Low,High=Low-Room,High+Room
+			if High<=Low then Low,High=Low-1,High+1 end
+			local Points=Box:Curve(Now,PARTS)
+			local Tint=K.ColorOf(Cell.Tag)
+			local Step=(WIDE-6)/(#Points-1)
+			local function Y(Value)return 3+(1-(Value-Low)/(High-Low))*(TALL-6)end
+			for N,Line in next,Cell.Lines do
+				local X1,X2,Y1,Y2=(N-1)*Step+2,N*Step+2,Y(Points[N]),Y(Points[N+1])
+				local Middle=(Y1+Y2)/2
+				Line.Position=At((X1+X2)/2,Middle)
+				Line.Size=At(math.sqrt((X2-X1)^2+(Y2-Y1)^2)+1.5,2)
+				Line.Rotation=math.deg(math.atan2(Y2-Y1,X2-X1))
+				Line.BackgroundColor3=Tint
+				Cell.Unders[N].Position=At(X1,Middle)
+				Cell.Unders[N].Size=At(Step+0.3,TALL-Middle)
+			end
+			Dot.Position=At(WIDE-4,Y(Points[#Points]))
+			Dot.BackgroundColor3,Glow.GroupColor3=Tint,Tint
+		end
+		On(Blend:GetPropertyChangedSignal'Value',function()
+			if Blend.Value<1 and os.clock()-Drawn<1/30 then return end
+			Drawn=os.clock()
+			Draw()
+		end)
+		On(Cell.Ruler:GetPropertyChangedSignal'TextBounds',function()Fit(true)end)
+		Box:Themed(Field,Draw)
+		function Cell.Push(Value)
+			Value=math.max(Value,0)
+			local Worse=Stat.Low and function(Limit)return Limit and Value<Limit end or function(Limit)return Limit and Value>Limit end
+			Cell.Tag=Worse(Stat.Bad)and'Red'or Worse(Stat.Warn)and'Orange'or Stat.Color or'Accent'
+			if#Cell.Data==0 then
+				for N=1,POINTS do Cell.Data[N]=Value end
+			end
+			Old=table.clone(Cell.Data)
+			table.insert(Cell.Data,Value)
+			table.remove(Cell.Data,1)
+			Cell.Number:Set(math.round(Value))
+			C.TweenModule:StopTween(Blend,'Value')
+			Blend.Value=0
+			K.Tween(Blend,0.5,{Value=1})
+		end
+		Cell.Stat=Stat
+		Cells[Index]=Cell
+	end
+	for _,Item in next,h.Stats or{'FPS','Ping'}do
+		local Stat=type(Item)=='table'and table.clone(Item)or Ready[Item]
+		if Stat then
+			Stat.Unit=tostring(Stat.Unit or'')
+			table.insert(i.Stats,Stat)
+			Make(Stat,#i.Stats)
+		else
+			warn('[WindUI 3] "'..tostring(Item)..'" is not a stat. Use FPS, Ping, Memory, Players or your own table.')
+		end
+	end
+	if h.Icon~=false then
+		local Icon=K.Icon(h.Icon or'solar:bolt-bold',20,h.IconColor or'Accent')
+		Icon.Position=UDim2.new(0,EDGE+10,0.5,0)
+		Icon.Parent=Mask
+	end
+
+	local function Covered()
+		if Data.X then return false end
+		Place()
+		local A,B=Root.AbsolutePosition,Root.AbsoluteSize
+		for _,w in next,Library.Windows do
+			if w.Opened and w.Holder then
+				local P,S=w.Holder.AbsolutePosition,w.Holder.AbsoluteSize
+				if A.X<P.X+S.X and A.X+B.X>P.X and A.Y<P.Y+S.Y and A.Y+B.Y>P.Y then return true end
+			end
+		end
+		return false
+	end
+	local function Show(State)
+		if State==i.Seen then return end
+		i.Seen=State
+		Turn+=1
+		local Mine=Turn
+		if State then
+			Fit(true)
+			Root.Visible=true
+			Pop.Scale=0.5
+			K.Tween(Pop,0.7,{Scale=1},Back)
+			task.delay(0.72,function()if Mine==Turn and not i.Gone then Fit()end end)
+		else
+			K.Tween(Pop,0.25,{Scale=0.01},Quint,In)
+			task.delay(0.26,function()if Mine==Turn then Root.Visible=false end end)
+		end
+	end
+	local function Check()
+		local Island=Library.Island
+		Show(i.Shown and not(Island and Island.Hush)and not Covered())
+	end
+	local function Read()
+		local Now=os.clock()
+		local Rate=Frames/math.max(Now-Since,0.001)
+		Frames,Since=0,Now
+		for _,Cell in next,Cells do
+			local Ok,Value
+			if Cell.Stat.Source~=nil then Ok,Value=pcall(K.Read,Cell.Stat.Source,i)else Ok,Value=true,Rate end
+			Value=Ok and K.ToNumber(Value)
+			if Value then Cell.Push(Value)end
+		end
+	end
+	function i.Show()i.Shown=true Check()return i end
+	function i.Hide()i.Shown=false Check()return i end
+	function i.Toggle()return i.Shown and i:Hide()or i:Show()end
+	function i.Save(_,State)
+		Data.Shown=State
+		Store:Write('StatOverlay',Data)
+		return State and i:Show()or i:Hide()
+	end
+	function i.IsCovered()return Covered()end
+	function i.ResetPosition()
+		Data.X,Data.Y=nil,nil
+		Store:Write('StatOverlay',Data)
+		Place()
+		return i
+	end
+	function i.Destroy()
+		if i.Gone then return end
+		Show(false)
+		i.Gone=true
+		if Library.Stats==i then Library.Stats=nil end
+		for _,Link in next,Links do Link:Disconnect()end
+		task.delay(0.3,function()Root:Destroy()end)
+	end
+
+	local Press,From,Rest,Moved
+	On(Pill.InputBegan,function(Input)
+		if Press or not C:IsInputClick(Input)then return end
+		local X,Y=Place()
+		Press,From,Rest,Moved=Input,Input.Position,Vector2.new(X,Y),false
+	end)
+	On(C.Services.UserInputService.InputChanged,function(Input)
+		if not Press or not C:IsInputMove(Input)or not C:CompareInputs(Press,Input)then return end
+		local X,Y=Input.Position.X-From.X,Input.Position.Y-From.Y
+		if not Moved then
+			if math.abs(X)+math.abs(Y)<6 then return end
+			Moved=true
+			K.Tween(Pop,0.25,{Scale=1.05},Back)
+		end
+		local Screen=Gui.AbsoluteSize
+		Data.X,Data.Y=(Rest.X+X)/Screen.X,(Rest.Y+Y)/Screen.Y
+		Place()
+	end)
+	On(C.Services.UserInputService.InputEnded,function(Input)
+		if not Press or not C:IsInputClick(Input)or not C:CompareInputs(Press,Input)then return end
+		Press=nil
+		if not Moved then return end
+		K.Tween(Pop,0.4,{Scale=1},Back)
+		local Screen=Gui.AbsoluteSize
+		local X,Y=Place()
+		Data.X,Data.Y=X/Screen.X,Y/Screen.Y
+		Store:Write('StatOverlay',Data)
+	end)
+	On(C.Services.RunService.RenderStepped,function()Frames+=1 end)
+	On(Gui:GetPropertyChangedSignal'AbsoluteSize',Place)
+	Fit(true)
+	i.Root,i.Pill,i.Cells=Root,Pill,Cells
+	task.spawn(function()
+		local Beat=0
+		while not i.Gone and Root:IsDescendantOf(game)do
+			Check()
+			Beat+=1
+			if Beat>=4 then
+				Beat=0
+				if i.Seen then Read()else Frames,Since=0,os.clock()end
+			end
+			task.wait(0.25)
+		end
+	end)
+	return i
+end
+return f
+end)()end,
 [62]=function()local b,c,d=a(62)local e return(function(...)
 return{IconsType='lucide',Icons={lucide=d(c.Parent.lucide.dist.Icons),solar=d(c.Parent.solar.dist.Icons)}}
 end)()end,
-[108]=function()return{}end},{{1,2,{'windui-3'},{{103,2,{'themes'},{{107,2,{'Light'}},{105,2,{'Emerald'}},{104,2,{'Dark'}},{106,2,{'Fallbacks'}}}},{60,1,{'modules'},{{61,1,{'Icons'},{{80,1,{'solar'},{{81,1,{'dist'},{{82,2,{'Icons'}}}}}},{74,1,{'lucide'},{{75,1,{'dist'},{{76,2,{'Icons'}}}}}},{62,2,{'Main-v2'}}}},{85,2,{'creator'},{{97,2,{'Signal'}},{91,2,{'FileSystem'}},{89,2,{'Drag'}},{94,2,{'Language'}},{95,2,{'New'}},{96,2,{'Services'}},{87,2,{'Color'}},{88,2,{'DefaultProperties'}},{90,2,{'DynamicShape'}},{93,2,{'Icons'}},{100,2,{'Tween'}},{92,2,{'Highlighter'}},{98,2,{'Text'}},{99,2,{'Theme'}},{86,2,{'CloneRef'}}}},{101,2,{'refraction'}}}},{108,2,{'types'}},{2,1,{'components'},{{12,2,{'elements'},{{20,2,{'Dropdown'}},{29,2,{'Slider'}},{31,2,{'Switch'}},{14,2,{'Button'}},{18,2,{'Colorpicker'}},{28,2,{'Progress'}},{126,2,{'Stat'}},{135,2,{'Ring'}},{138,2,{'Graph'}},{141,2,{'Discord'}},{142,2,{'Card'}},{202,2,{'Wheel'}},{203,2,{'Buttons'}},{204,2,{'Choice'}},{205,2,{'Text'}},{206,2,{'Roll'}},{207,2,{'Stepper'}},{208,2,{'SlideConfirm'}},{209,2,{'MiniLine'}},{210,2,{'Skeleton'}},{211,2,{'Status'}},{212,2,{'Swipe'}},{213,2,{'Confirm'}},{214,2,{'LoadButton'}},{215,2,{'Link'}},{216,2,{'Search'}},{217,2,{'Alert'}},{218,2,{'Configs'}},{219,2,{'Themes'}}}},{34,1,{'ui'},{{54,2,{'Switch'}},{44,2,{'Element'}},{125,2,{'Kit'}},{39,2,{'Button'}},{38,2,{'BottomButton'}},{53,2,{'StretchButton'}},{55,2,{'Tab'}},{56,2,{'Tag'}},{59,2,{'Window'}},{4,2,{'Island'}},{201,2,{'Box'}},{151,2,{'Words'}},{152,2,{'Auto'}},{153,2,{'Language'}},{222,2,{'Hub'}},{223,2,{'Settings'}},{224,2,{'Suggest'}},{42,2,{'Colorpicker'}},{51,2,{'Select'}},{49,2,{'Notification'}},{46,2,{'Input'}},{47,2,{'KeySystem'}},{48,2,{'Modal'}},{145,2,{'Store'}},{37,2,{'Border'}},{57,2,{'Tooltip'}},{52,2,{'Slider'}},{43,2,{'Dropdown'}},{45,2,{'Image'}}}}}}}}},'3.0.0','windui_runtime',string,task,setmetatable,error,next,table,unpack,
+[108]=function()return{}end},{{1,2,{'windui-3'},{{103,2,{'themes'},{{107,2,{'Light'}},{105,2,{'Emerald'}},{104,2,{'Dark'}},{106,2,{'Fallbacks'}}}},{60,1,{'modules'},{{61,1,{'Icons'},{{80,1,{'solar'},{{81,1,{'dist'},{{82,2,{'Icons'}}}}}},{74,1,{'lucide'},{{75,1,{'dist'},{{76,2,{'Icons'}}}}}},{62,2,{'Main-v2'}}}},{85,2,{'creator'},{{97,2,{'Signal'}},{91,2,{'FileSystem'}},{89,2,{'Drag'}},{94,2,{'Language'}},{95,2,{'New'}},{96,2,{'Services'}},{87,2,{'Color'}},{88,2,{'DefaultProperties'}},{90,2,{'DynamicShape'}},{93,2,{'Icons'}},{100,2,{'Tween'}},{92,2,{'Highlighter'}},{98,2,{'Text'}},{99,2,{'Theme'}},{86,2,{'CloneRef'}}}},{101,2,{'refraction'}}}},{108,2,{'types'}},{2,1,{'components'},{{12,2,{'elements'},{{20,2,{'Dropdown'}},{29,2,{'Slider'}},{31,2,{'Switch'}},{14,2,{'Button'}},{18,2,{'Colorpicker'}},{28,2,{'Progress'}},{126,2,{'Stat'}},{135,2,{'Ring'}},{138,2,{'Graph'}},{141,2,{'Discord'}},{142,2,{'Card'}},{202,2,{'Wheel'}},{203,2,{'Buttons'}},{204,2,{'Choice'}},{205,2,{'Text'}},{206,2,{'Roll'}},{207,2,{'Stepper'}},{208,2,{'SlideConfirm'}},{209,2,{'MiniLine'}},{210,2,{'Skeleton'}},{211,2,{'Status'}},{212,2,{'Swipe'}},{213,2,{'Confirm'}},{214,2,{'LoadButton'}},{215,2,{'Link'}},{216,2,{'Search'}},{217,2,{'Alert'}},{218,2,{'Configs'}},{219,2,{'Themes'}}}},{34,1,{'ui'},{{54,2,{'Switch'}},{44,2,{'Element'}},{125,2,{'Kit'}},{39,2,{'Button'}},{38,2,{'BottomButton'}},{53,2,{'StretchButton'}},{55,2,{'Tab'}},{56,2,{'Tag'}},{59,2,{'Window'}},{4,2,{'Island'}},{201,2,{'Box'}},{151,2,{'Words'}},{152,2,{'Auto'}},{153,2,{'Language'}},{222,2,{'Hub'}},{223,2,{'Settings'}},{224,2,{'Suggest'}},{225,2,{'StatOverlay'}},{42,2,{'Colorpicker'}},{51,2,{'Select'}},{49,2,{'Notification'}},{46,2,{'Input'}},{47,2,{'KeySystem'}},{48,2,{'Modal'}},{145,2,{'Store'}},{37,2,{'Border'}},{57,2,{'Tooltip'}},{52,2,{'Slider'}},{43,2,{'Dropdown'}},{45,2,{'Image'}}}}}}}}},'3.0.0','windui_runtime',string,task,setmetatable,error,next,table,unpack,
 coroutine,script,type,require,pcall,tostring,tonumber,_VERSION local av,aw,ax,ay,az,aA,aB=aj.insert,aj.remove,aj.freeze
 or function(av)return av end,am.wrap,ae.sub,ae.match,ae.gmatch if at and az(at,1,4)=='Lune'then local aC,aD=aq(ap,
 '@lune/task')if aC and aD then af=aD end end local aC=af and af.defer local aD,aE,aF,aG,aH,aI,aJ,aK,aL=aC or function(aD
