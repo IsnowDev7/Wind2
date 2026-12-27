@@ -8578,6 +8578,14 @@ function f.New(g,h,Library)
 				return d(Elements.Dropdown):New(p)
 			end,Props)
 		end
+		for _,Kind in next,{'Wheel','Buttons','Choice','Text','Roll'}do
+			Card[Kind]=function(_,Props)
+				return Add(function(p)
+					if p.Height=='Full'then p.Height=Free end
+					return d(Elements[Kind]):New(p)
+				end,Props)
+			end
+		end
 		return Card
 	end
 
@@ -8660,7 +8668,7 @@ function f.New(g,h,Library)
 			if type(Slot)=='table'and Slot.Title then Card:SetTitle(Slot.Title)end
 			return Card
 		end
-		for _,Kind in next,{'Button','Toggle','Switch','Slider','Dropdown','Progress','Ring','Stat','Graph','Discord'}do
+		for _,Kind in next,{'Button','Toggle','Switch','Slider','Dropdown','Progress','Ring','Stat','Graph','Discord','Wheel','Buttons','Choice','Text','Roll'}do
 			Tab[Kind]=function(_,p)return Tab.Left[Kind](Tab.Left,p)end
 		end
 		Manager.OnSelectFuncs[Tab.Index]=function(State)if State then Enter(Tab)end end
@@ -8740,6 +8748,7 @@ function f.New(g,h,Library)
 	function w.Toggle()return w.Opened and w:Close()or w:Open()end
 	function w.Destroy()
 		if w.Destroyed then return end
+		if w.Toast then w.Toast:Close()end
 		CloseDialogs()
 		w:ShowProfile(false)
 		K.Tween(w.CloseButton.IconFrame,0.3,{Rotation=180},Back)
@@ -8765,6 +8774,52 @@ function f.New(g,h,Library)
 		On(C.Services.UserInputService.InputBegan,function(Input,Busy)
 			if not Busy and Input.KeyCode==h.ToggleKey then w:Toggle()end
 		end)
+	end
+	function w.Undo(_,Props)
+		Props=Props or{}
+		if w.Toast then w.Toast:Close()end
+		local Accent=Props.AccentColor or w.AccentColor
+		local Toast={}
+		local Label=K.Text{Name='Title',Text=Props.Title or'Deleted',TextSize=18,Weight='SemiBold',Color='Foreground',AutomaticSize='X',Position=At(58,0),Size=UDim2.new(0,0,1,0)}
+		local Ring=K.Ring{Size=36,Thickness=3,Color=Accent}
+		Ring.Frame.Position=At(10,9)
+		local Mark=Icon(Props.Icon or'solar:trash-bin-trash-bold',17,Accent)
+		Mark.Parent=Ring.Frame
+		local Action=New('Frame',{Name='Undo',AnchorPoint=Vector2.new(1,0.5),Position=UDim2.new(1,-8,0.5,0),Size=At(78,38),BackgroundTransparency=1})
+		C:DynamicShape(19,'Squircle',{Name='Face',Size=UDim2.new(1,0,1,0),ThemeTag={ImageColor3='Soft'},Parent=Action})
+		K.Text{Name='Title',Text=Props.ButtonTitle or'Undo',TextSize=17,Weight='SemiBold',Color='Foreground',TextXAlignment='Center',Size=UDim2.new(1,0,1,0),ZIndex=2,Parent=Action}
+		local Shell,Motion=Glass(999,{Name='UndoBar',Size=At(260,BAR),AnchorPoint=Vector2.new(0.5,1),Position=UDim2.new(0.5,0,1,0),ZIndex=60,Parent=Root},{Ring.Frame,Label,Action},'MarkerSolid')
+		local function Measure()Shell.Size=At(58+math.ceil(Label.AbsoluteSize.X/C.UIScale)+22+78+8,BAR)end
+		C:AddSignal(Label:GetPropertyChangedSignal'AbsoluteSize',Measure)
+		Measure()
+		K.Tween(Shell,0.6,{Position=UDim2.new(0.5,0,1,-BAR-GAP)},Back)
+		Motion.Pop(0.6,0.6)
+		local Seconds=Props.Duration or 5
+		Ring:Set(1,0)
+		Ring:Set(0,Seconds,Enum.EasingStyle.Linear)
+		local function Finish(Undone)
+			if Toast.Finished then return end
+			Toast.Finished=true
+			if w.Toast==Toast then w.Toast=nil end
+			local Run=Undone and Props.OnUndo or not Undone and Props.OnDone
+			if Run then task.spawn(Run)end
+			if Undone then
+				Ring:Set(1,0.3)
+				K.Tween(Mark,0.35,{Rotation=-360},Quint)
+			end
+			task.delay(Undone and 0.3 or 0,function()
+				K.Tween(Shell,0.3,{Position=UDim2.new(0.5,0,1,70)},Quint,In)
+				Motion.Shrink(0.7,0.3)
+				task.wait(0.31)
+				Shell:Destroy()
+			end)
+		end
+		function Toast.Undo()Finish(true)return Toast end
+		function Toast.Close()Finish(false)return Toast end
+		Tap(Action,Toast.Undo,Action)
+		w.Toast=Toast
+		task.delay(Seconds,Finish,false)
+		return Toast
 	end
 	function w.Notify(_,Props)return Island:Notify(Props)end
 	w.Notification=w.Notify
@@ -9317,10 +9372,591 @@ function f.New(g,Library)
 end
 return f
 end)()end,
+[201]=function()local b,c,d=a(201)local e return(function(...)
+local K=d(c.Parent.Kit)
+local C=K.C
+local f={}
+function f.New(g,h,Name,Height,Plain)
+	local i={__type=Name,Title=h.Title,Content=h.Content}
+	local Holder=C:New('Frame',{Name=Name,Size=UDim2.new(1,0,0,Height),BackgroundTransparency=1,Parent=h.Parent})
+	if not Plain then
+		C:DynamicShape(h.Window.ElementRadius,'Squircle',{Name='Back',Size=UDim2.new(1,0,1,0),ZIndex=0,ThemeTag={ImageColor3='Soft'},Parent=Holder})
+	end
+	i.Holder,i.Frame=Holder,Holder
+	return i,Holder
+end
+function f.Live(g,Object,Run)
+	task.spawn(function()
+		local Fresh=true
+		while Object:IsDescendantOf(game)do
+			if K.Seen(Object)then
+				task.wait(math.max(Run(Fresh)or 0.5,0.03))
+				Fresh=false
+			else
+				Fresh=true
+				task.wait(0.3)
+			end
+		end
+	end)
+end
+function f.Themed(g,Object,Run)
+	C.ThemeModule.OnThemeChange:Connect(function()if Object.Parent then Run()end end)
+end
+function f.Tap(g,Object,Scaled,Run)
+	local Press=C:New('UIScale',{Name='Press',Scale=1,Parent=Scaled})
+	local Button=C:New('TextButton',{Name='Tap',Text='',BackgroundTransparency=1,Size=UDim2.new(1,0,1,0),ZIndex=20,Parent=Object})
+	C:AddSignal(Button.MouseButton1Down,function()K.Tween(Press,0.12,{Scale=0.93})end)
+	C:AddSignal(Button.MouseButton1Up,function()K.Tween(Press,0.45,{Scale=1},Enum.EasingStyle.Back)end)
+	C:AddSignal(Button.MouseLeave,function()K.Tween(Press,0.3,{Scale=1})end)
+	C:AddSignal(Button.MouseButton1Click,Run)
+	return Button
+end
+function f.Call(g,Run,...)if Run then task.spawn(Run,...)end end
+return f
+end)()end,
+[202]=function()local b,c,d=a(202)local e return(function(...)
+local K,Box=d(c.Parent.Parent.ui.Kit),d(c.Parent.Parent.ui.Box)
+local C=K.C
+local ROW,BEND,SLOTS=30,0.5,7
+local f={}
+function f.New(g,h)
+	local Height=h.Height or 132
+	local i,Holder=Box:New(h,'Wheel',Height)
+	local Accent=h.AccentColor or h.Window.AccentColor
+	local Options=h.Options
+	if not Options then
+		Options={}
+		local Step=h.Step or 1
+		for Value=h.Min or 0,h.Max or 100,Step do table.insert(Options,Value)end
+	end
+	local Side=h.Title and UDim2.new(0,h.Width or 118,1,-12)or UDim2.new(1,-12,1,-12)
+	if h.Title then
+		K.Text{Name='Title',Text=h.Title,TextSize=18,Position=UDim2.fromOffset(14,0),Size=UDim2.new(1,-(h.Width or 118)-28,1,0),TextWrapped=true,Parent=Holder}
+	end
+	local Drum=C:New('Frame',{Name='Drum',Active=true,AnchorPoint=Vector2.new(1,0.5),Position=UDim2.new(1,-6,0.5,0),Size=Side,BackgroundTransparency=1,ClipsDescendants=true,Parent=Holder})
+	C:DynamicShape(14,'Squircle',{Name='Middle',AnchorPoint=Vector2.new(0.5,0.5),Position=UDim2.new(0.5,0,0.5,0),Size=UDim2.new(1,0,0,38),ZIndex=1,ThemeTag={ImageColor3='Soft'},Parent=Drum})
+	local Labels,Shown={},{}
+	for Slot=1,SLOTS do
+		Labels[Slot]=K.Text{Name='Row',Text='',TextXAlignment='Center',Weight='SemiBold',AnchorPoint=Vector2.new(0.5,0.5),Size=UDim2.new(1,0,0,ROW),ZIndex=2,Parent=Drum}
+		C.ThemeModule:RemoveObject(Labels[Slot])
+	end
+	local Spot=Instance.new'NumberValue'
+	Spot.Value=1
+	Spot.Parent=Holder
+	local Plain,Bright
+	local function Draw()
+		local Near=math.round(Spot.Value)
+		for Index=Near-3,Near+3 do
+			local Slot=Index%SLOTS+1
+			local Label=Labels[Slot]
+			local Option=Options[Index]
+			Label.Visible=Option~=nil
+			if Option~=nil then
+				if Shown[Slot]~=Index then
+					Shown[Slot]=Index
+					Label.Text=(h.Prefix or'')..tostring(Option)..(h.Suffix or'')
+				end
+				local Away=Index-Spot.Value
+				local Far=math.abs(Away)
+				Label.Position=UDim2.new(0.5,0,0.5,math.sin(math.clamp(Away*BEND,-1.5,1.5))*ROW/BEND)
+				Label.TextSize=math.round(math.max(25-math.min(Far,1)*7-math.max(Far-1,0)*3,8))
+				Label.TextTransparency=math.clamp(Far*0.36,0,1)
+				Label.TextColor3=Plain:Lerp(Bright,math.clamp(1-Far*1.6,0,1))
+			end
+		end
+	end
+	local function Color()
+		Plain,Bright=K.ColorOf'Foreground',K.ColorOf(Accent)
+		Draw()
+	end
+	local Goal=1
+	local function Go(Index,Time)
+		Index=math.clamp(math.round(Index),1,math.max(#Options,1))
+		local Changed=Index~=Goal
+		local Far=math.abs(Index-Spot.Value)
+		Goal,i.Index,i.Value=Index,Index,Options[Index]
+		if Time==0 then
+			C.TweenModule:StopTween(Spot,'Value')
+			Spot.Value=Index
+			Draw()
+		else
+			K.Tween(Spot,Time or math.min(0.4+Far*0.05,1),{Value=Index})
+		end
+		return Changed
+	end
+	C:AddSignal(Spot:GetPropertyChangedSignal'Value',Draw)
+	local Press,Last,Clock,Speed,Moved,Start
+	local function Drop()
+		if not Press then return end
+		Press=nil
+		K.Scroll(Drum,true)
+		local Aim=Spot.Value+(os.clock()-Clock<0.08 and Speed*0.22 or 0)
+		if Moved<6 then
+			local Off=(Start-Drum.AbsolutePosition.Y-Drum.AbsoluteSize.Y/2)/C.UIScale
+			Aim=Goal+math.round(math.asin(math.clamp(Off*BEND/ROW,-1,1))/BEND)
+		end
+		if Go(Aim)then Box:Call(h.OnChange,i.Value)end
+	end
+	C:AddSignal(Drum.InputBegan,function(Input)
+		if Press or not C:IsInputClick(Input)then return end
+		Press,Last,Clock,Speed,Moved=Input,Input.Position.Y,os.clock(),0,0
+		Start=C:GetCursor(Input).Y
+		C.TweenModule:StopTween(Spot,'Value')
+		K.Scroll(Drum,false)
+	end)
+	C:AddSignal(C.Services.UserInputService.InputChanged,function(Input)
+		if not Press or not C:IsInputMove(Input)or not C:CompareInputs(Press,Input)then return end
+		local Now,Y=os.clock(),Input.Position.Y
+		local Step=(Last-Y)/C.UIScale/ROW
+		local Free=Spot.Value+Step
+		if Free<1 or Free>#Options then Step*=0.35 end
+		Moved+=math.abs(Last-Y)
+		Speed=Speed*0.5+Step/math.max(Now-Clock,1/120)*0.5
+		Last,Clock=Y,Now
+		Spot.Value=math.clamp(Spot.Value+Step,0.2,#Options+0.8)
+	end)
+	C:AddSignal(C.Services.UserInputService.InputEnded,function(Input)
+		if Press and C:IsInputClick(Input)and C:CompareInputs(Press,Input)then Drop()end
+	end)
+	C:AddSignal(Drum.InputChanged,function(Input)
+		if Input.UserInputType==Enum.UserInputType.MouseWheel and Go(Goal-math.sign(Input.Position.Z))then Box:Call(h.OnChange,i.Value)end
+	end)
+	C:AddSignal(Drum.MouseEnter,function()if C.Services.UserInputService.MouseEnabled then K.Scroll(Drum,false)end end)
+	C:AddSignal(Drum.MouseLeave,function()if not Press then K.Scroll(Drum,true)end end)
+	local function Find(Value)return table.find(Options,Value)or table.find(Options,tonumber(Value))end
+	function i.Set(_,Value)
+		local Index=Find(Value)
+		if Index and Go(Index)then Box:Call(h.OnChange,i.Value)end
+		return i
+	end
+	function i.SetOptions(_,New,Value)
+		Options=New
+		table.clear(Shown)
+		Go(Value~=nil and Find(Value)or Goal,0)
+		return i
+	end
+	Plain,Bright=K.ColorOf'Foreground',K.ColorOf(Accent)
+	Go(h.Value~=nil and Find(h.Value)or 1,0)
+	Box:Themed(Holder,Color)
+	return i
+end
+return f
+end)()end,
+[203]=function()local b,c,d=a(203)local e return(function(...)
+local K,Box=d(c.Parent.Parent.ui.Kit),d(c.Parent.Parent.ui.Box)
+local C=K.C
+local Back=Enum.EasingStyle.Back
+local CELL,GAP=44,6
+local f={}
+function f.New(g,h)
+	local List=h.Options or{}
+	local Across=math.max(h.Columns or 2,1)
+	local Rows=math.ceil(#List/Across)
+	local i,Holder=Box:New(h,'Buttons',math.max(Rows*(CELL+GAP)-GAP,0),true)
+	local Accent,Ink=h.AccentColor or h.Window.AccentColor,h.TitleColor or h.Window.AccentForegroundColor
+	local Names={}
+	i.Values={}
+	i.Cells={}
+	for Index,Item in next,List do
+		Names[Index]=Item.Title
+		local X,Y=(Index-1)%Across,(Index-1)//Across
+		local Shell=C:New('Frame',{Name='Cell',AnchorPoint=Vector2.new(0.5,0.5),Position=UDim2.new((X+0.5)/Across,GAP*(X-(Across-1)/2)/Across,0,Y*(CELL+GAP)+CELL/2),Size=UDim2.new(1/Across,-GAP*(Across-1)/Across,0,CELL),BackgroundTransparency=1,Parent=Holder})
+		local Face=C:DynamicShape(h.Window.ElementRadius,'Squircle',{Name='Face',Size=UDim2.new(1,0,1,0),ThemeTag={ImageColor3='Soft'},Parent=Shell})
+		local Icon
+		if Item.Icon then
+			Icon=K.Icon(Item.Icon,19,'DockIcon')
+			Icon.Position=UDim2.new(0,24,0.5,0)
+			Icon.ZIndex=2
+			Icon.Parent=Shell
+		end
+		local Label=K.Text{Name='Title',Text=Item.Title or'',TextSize=16,Weight='SemiBold',Color='DockIcon',TextXAlignment=Icon and'Left'or'Center',Position=UDim2.fromOffset(Icon and 42 or 10,0),Size=UDim2.new(1,Icon and-50 or-20,1,0),TextTruncate='AtEnd',ZIndex=2,Parent=Shell}
+		local Cell={Title=Item.Title,Value=false}
+		function Cell.Paint(State,Time)
+			K.Paint(Face,'ImageColor3',State and Accent or'Soft',Time)
+			K.Paint(Label,'TextColor3',State and Ink or'DockIcon',Time)
+			if Icon then
+				K.Paint(Icon,'ImageColor3',State and Ink or'DockIcon',Time)
+				if State and Time>0.1 then
+					Icon.Rotation=-24
+					K.Tween(Icon,0.55,{Rotation=0},Back)
+				end
+			end
+		end
+		function Cell.Set(_,State,Quiet)
+			State=State==true
+			if State==Cell.Value then return Cell end
+			Cell.Value=State
+			i.Values[Item.Title or Index]=State
+			Cell.Paint(State,Quiet and 0.01 or 0.25)
+			if not Quiet then
+				Box:Call(Item.OnSwitch,State)
+				Box:Call(h.OnChange,Item.Title,State)
+			end
+			return Cell
+		end
+		i.Cells[Index]=Cell
+		i.Values[Item.Title or Index]=false
+		Cell:Set(Item.Value,true)
+		Box:Tap(Shell,Shell,function()
+			if Item.OnClick then
+				Cell.Paint(true,0.12)
+				task.delay(0.16,Cell.Paint,false,0.35)
+				Box:Call(Item.OnClick)
+			else
+				Cell:Set(not Cell.Value)
+			end
+		end)
+	end
+	i.Title=h.Title or table.concat(Names,' ')
+	function i.Set(_,Name,State)
+		local Cell=i.Cells[Name]or i.Cells[table.find(Names,Name)]
+		if Cell then Cell:Set(State)end
+		return i
+	end
+	return i
+end
+return f
+end)()end,
+[204]=function()local b,c,d=a(204)local e return(function(...)
+local K,Box=d(c.Parent.Parent.ui.Kit),d(c.Parent.Parent.ui.Box)
+local C=K.C
+local Back=Enum.EasingStyle.Back
+local f={}
+function f.New(g,h)
+	local Options=h.Options or{'Off','Auto','On'}
+	local Count=#Options
+	local Top=h.Title and 34 or 5
+	local i,Holder=Box:New(h,'Choice',Top+42)
+	local Accent,Ink=h.AccentColor or h.Window.AccentColor,h.TitleColor or h.Window.AccentForegroundColor
+	local State
+	if h.Title then
+		K.Text{Name='Title',Text=h.Title,TextSize=18,Position=UDim2.fromOffset(14,8),Size=UDim2.new(1,-100,0,22),TextTruncate='AtEnd',Parent=Holder}
+		State=K.Text{Name='State',Text='',TextSize=15,Color='Faint',TextXAlignment='Right',AnchorPoint=Vector2.new(1,0),Position=UDim2.new(1,-14,0,8),Size=UDim2.fromOffset(80,22),Parent=Holder}
+	end
+	local Track=C:New('Frame',{Name='Track',Position=UDim2.fromOffset(5,Top),Size=UDim2.new(1,-10,0,37),BackgroundTransparency=1,Parent=Holder})
+	C:DynamicShape(14,'Squircle',{Name='Rail',Size=UDim2.new(1,0,1,0),ThemeTag={ImageColor3='Soft'},Parent=Track})
+	local Marker=C:DynamicShape(12,'Squircle',{Name='Marker',Position=UDim2.new(0,3,0,3),Size=UDim2.new(1/Count,-6,1,-6),ZIndex=2,ThemeTag={ImageColor3=Accent},Parent=Track})
+	local Labels={}
+	local Turn=0
+	local function Pick(Index,Quiet)
+		local Old=i.Index
+		if Old==Index or not Options[Index]then return end
+		i.Index,i.Value=Index,Options[Index]
+		Turn+=1
+		local Mine=Turn
+		local Goal={Position=UDim2.new((Index-1)/Count,3,0,3),Size=UDim2.new(1/Count,-6,1,-6)}
+		if Quiet then
+			Marker.Position=Goal.Position
+		else
+			local First,Last=math.min(Old,Index),math.max(Old,Index)
+			K.Tween(Marker,0.18,{Position=UDim2.new((First-1)/Count,3,0,4),Size=UDim2.new((Last-First+1)/Count,-6,1,-8)})
+			task.delay(0.11,function()if Mine==Turn then K.Tween(Marker,0.42,Goal,Back)end end)
+		end
+		for Order,Label in next,Labels do K.Paint(Label,'TextColor3',Order==Index and Ink or'DockIcon',Quiet and 0.01 or 0.25)end
+		if State then State.Text=tostring(i.Value)end
+		if not Quiet then Box:Call(h.OnChange,i.Value)end
+	end
+	for Index,Option in next,Options do
+		local Cell=C:New('Frame',{Name='Option',Position=UDim2.new((Index-1)/Count,0,0,0),Size=UDim2.new(1/Count,0,1,0),BackgroundTransparency=1,ZIndex=3,Parent=Track})
+		local Label=K.Text{Name='Title',Text=tostring(Option),TextSize=16,Weight='SemiBold',Color='DockIcon',TextXAlignment='Center',AnchorPoint=Vector2.new(0.5,0.5),Position=UDim2.new(0.5,0,0.5,0),Size=UDim2.new(1,-8,1,0),TextTruncate='AtEnd',Parent=Cell}
+		Labels[Index]=Label
+		Box:Tap(Cell,Label,function()Pick(Index)end)
+	end
+	function i.Set(_,Value)
+		Pick(table.find(Options,Value)or 0)
+		return i
+	end
+	Pick(table.find(Options,h.Selected or h.Value)or 1,true)
+	return i
+end
+return f
+end)()end,
+[205]=function()local b,c,d=a(205)local e return(function(...)
+local K,Box=d(c.Parent.Parent.ui.Kit),d(c.Parent.Parent.ui.Box)
+local C=K.C
+local Sine,Linear,Back,Both=Enum.EasingStyle.Sine,Enum.EasingStyle.Linear,Enum.EasingStyle.Back,Enum.EasingDirection.InOut
+local Key,Hue=NumberSequenceKeypoint.new,ColorSequenceKeypoint.new
+local f={}
+local function Icon(h,Parent)
+	if not h.Icon then return 0 end
+	local Made=K.Icon(h.Icon,20,h.IconColor or h.Window.AccentColor)
+	Made.Position=UDim2.new(0,24,0.5,0)
+	Made.Parent=Parent
+	return 30
+end
+local Effects={}
+function Effects.Gradient(i,h,Holder)
+	local Colors=h.Colors or{Color3.fromHex'#FFD34D',Color3.fromHex'#FF9A2E',Color3.fromHex'#FF5F7A'}
+	local Points={}
+	for Index,Color in next,Colors do table.insert(Points,Hue((Index-1)/math.max(#Colors-1,1),Color))end
+	if #Points==1 then table.insert(Points,Hue(1,Colors[1]))end
+	local Label=C:New('TextLabel',{Name='Text',Text='',BackgroundTransparency=1,TextColor3=Color3.new(1,1,1),FontFace=C:SetFont'Bold',TextSize=h.TextSize or 28,AutomaticSize='X',AnchorPoint=Vector2.new(0.5,0.5),Position=UDim2.new(0.5,0,0.5,0),Size=UDim2.new(0,0,1,0),Parent=Holder})
+	local Fill=C:New('UIGradient',{Color=ColorSequence.new(Points),Rotation=h.Rotation or 0,Offset=Vector2.new(-0.45,0),Parent=Label})
+	local Side=1
+	Box:Live(Label,function()
+		K.Tween(Fill,1.8,{Offset=Vector2.new(0.45*Side,0)},Sine,Both)
+		Side=-Side
+		return 1.8
+	end)
+	return function(Text)Label.Text=Text end
+end
+function Effects.Moving(i,h,Holder)
+	local Inset=Icon(h,Holder)
+	local Mask=C:New('CanvasGroup',{Name='Mask',Position=UDim2.fromOffset(12+Inset,0),Size=UDim2.new(1,-24-Inset,1,0),BackgroundTransparency=1,Parent=Holder},{
+		C:New('UIGradient',{Transparency=NumberSequence.new{Key(0,1),Key(0.14,0),Key(0.86,0),Key(1,1)}}),
+	})
+	local Strip=C:New('Frame',{Name='Strip',Size=UDim2.new(0,0,1,0),BackgroundTransparency=1,Parent=Mask})
+	local Pair={}
+	for Index=1,2 do Pair[Index]=K.Text{Name='Text',Text='',TextSize=h.TextSize or 18,Weight='SemiBold',Color=h.TextColor or'Foreground',AutomaticSize='X',Size=UDim2.new(0,0,1,0),Parent=Strip}end
+	local Finish=0
+	Box:Live(Strip,function(Fresh)
+		if Fresh or os.clock()>=Finish then
+			local Gap=h.Gap or 48
+			local Long=math.max(Pair[1].AbsoluteSize.X/C.UIScale,(Mask.AbsoluteSize.X/C.UIScale)-Gap)+Gap
+			Pair[2].Position=UDim2.fromOffset(Long,0)
+			Strip.Position=UDim2.fromOffset(0,0)
+			local Time=Long/(h.Speed or 55)
+			Finish=os.clock()+Time
+			K.Tween(Strip,Time,{Position=UDim2.fromOffset(-Long,0)},Linear)
+		end
+		return math.min(Finish-os.clock(),0.5)
+	end)
+	return function(Text)
+		Pair[1].Text,Pair[2].Text=Text,Text
+		Finish=0
+	end
+end
+function Effects.Typing(i,h,Holder)
+	local Hold=C:New('Frame',{Name='Hold',Size=UDim2.new(1,0,1,0),BackgroundTransparency=1,Parent=Holder},{
+		C:New('UIListLayout',{FillDirection='Horizontal',HorizontalAlignment='Center',VerticalAlignment='Center',Padding=UDim.new(0,3)}),
+	})
+	local Label=K.Text{Name='Text',Text='',TextSize=h.TextSize or 18,Weight='SemiBold',Color=h.TextColor or'Foreground',AutomaticSize='X',Size=UDim2.new(0,0,1,0),LayoutOrder=1,Parent=Hold}
+	local Bar=C:New('Frame',{Name='Cursor',Size=UDim2.fromOffset(2,20),BorderSizePixel=0,LayoutOrder=2,ThemeTag={BackgroundColor3=h.AccentColor or h.Window.AccentColor},Parent=Hold},{C:New('UICorner',{CornerRadius=UDim.new(1,0)})})
+	local Lines,Line,Shown,Way,Blink={},1,0,1,false
+	Box:Live(Label,function(Fresh)
+		if Fresh then Line,Shown,Way=1,0,1 end
+		local Text=Lines[Line]or''
+		local Long=utf8.len(Text)or #Text
+		local Done=Way==1 and Shown>=Long
+		if Done then
+			if #Lines>1 and Blink=='turn'then
+				Blink,Way=false,-1
+				return 0.03
+			end
+			local Dim=Bar.BackgroundTransparency<0.5
+			K.Tween(Bar,0.18,{BackgroundTransparency=Dim and 1 or 0},Sine)
+			i.Blinks=(i.Blinks or 0)+1
+			if i.Blinks>=(h.Wait or 1.6)/0.4 and not Dim then Blink='turn'end
+			return 0.4
+		end
+		i.Blinks,Blink=0,false
+		if Bar.BackgroundTransparency>0 then K.Tween(Bar,0.05,{BackgroundTransparency=0},Sine)end
+		Shown+=Way
+		Label.Text=Shown<=0 and''or string.sub(Text,1,(utf8.offset(Text,Shown+1)or #Text+1)-1)
+		if Way==-1 and Shown<=0 then
+			Way,Shown=1,0
+			Line=Line%#Lines+1
+			return 0.3
+		end
+		return(h.Speed or 0.05)*(Way==1 and math.random(70,140)/100 or 0.45)
+	end)
+	return function(Text,All)
+		Lines=type(All)=='table'and All or{Text}
+		Line,Shown,Way=1,0,1
+	end
+end
+function Effects.Reveal(i,h,Holder)
+	local Wipe=C:New('UIGradient',{Offset=Vector2.new(-0.65,0),Transparency=NumberSequence.new{Key(0,0),Key(0.4,0),Key(0.6,1),Key(1,1)}})
+	local Label=K.Text{Name='Text',Text='',TextSize=h.TextSize or 18,Weight='SemiBold',Color=h.TextColor or'Foreground',TextXAlignment='Center',TextWrapped=true,Position=UDim2.fromOffset(12,0),Size=UDim2.new(1,-24,1,0),ZIndex=2,Visible=false,Parent=Holder}
+	Wipe.Parent=Label
+	local Dust=C:New('CanvasGroup',{Name='Dust',Size=UDim2.new(1,0,1,0),BackgroundTransparency=1,Parent=Holder})
+	local Cover=C:New('CanvasGroup',{Name='Cover',AnchorPoint=Vector2.new(0.5,0.5),Position=UDim2.new(0.5,0,0.5,0),Size=UDim2.new(1,0,1,0),BackgroundTransparency=1,ZIndex=3,Parent=Holder})
+	local Row=C:New('Frame',{Name='Row',Size=UDim2.new(1,0,1,0),BackgroundTransparency=1,Parent=Cover},{C:New('UIListLayout',{FillDirection='Horizontal',HorizontalAlignment='Center',VerticalAlignment='Center',Padding=UDim.new(0,8)})})
+	local Eye=K.Icon(h.Icon or'solar:eye-closed-bold',20,'Foreground')
+	Eye.LayoutOrder=1
+	Eye.Parent=Row
+	K.Text{Name='Hint',Text=h.Hint or'Tap to show',TextSize=17,Weight='SemiBold',Color='Foreground',AutomaticSize='X',Size=UDim2.new(0,0,1,0),LayoutOrder=2,Parent=Row}
+	local Dots={}
+	for Index=1,26 do
+		local Size=math.random(2,4)
+		Dots[Index]=C:New('Frame',{Name='Dot',AnchorPoint=Vector2.new(0.5,0.5),Position=UDim2.new((Index-0.5)/26,0,math.random(15,85)/100,0),Size=UDim2.fromOffset(Size,Size),BackgroundColor3=K.ColorOf'Foreground',BackgroundTransparency=1,BorderSizePixel=0,Parent=Dust},{C:New('UICorner',{CornerRadius=UDim.new(1,0)})})
+	end
+	Box:Themed(Holder,function()for _,Dot in next,Dots do Dot.BackgroundColor3=K.ColorOf'Foreground'end end)
+	i.Shown=false
+	Box:Live(Dust,function()
+		if i.Shown then return 0.4 end
+		for Index,Dot in next,Dots do
+			K.Tween(Dot,0.9,{Position=UDim2.new((Index-0.5)/26+math.random(-25,25)/1000,0,math.random(15,85)/100,0),BackgroundTransparency=math.random(45,95)/100},Sine,Both)
+		end
+		return 0.9
+	end)
+	local Turn=0
+	function i.Show(_,State)
+		State=State~=false
+		if State==i.Shown then return i end
+		i.Shown=State
+		Turn+=1
+		local Mine=Turn
+		if State then
+			Label.Visible=true
+			K.Tween(Wipe,0.85,{Offset=Vector2.new(0.65,0)},Sine)
+			K.Tween(Cover,0.2,{GroupTransparency=1},Sine)
+			for _,Dot in next,Dots do
+				K.Tween(Dot,0.6,{Position=Dot.Position+UDim2.fromOffset(math.random(-26,26),math.random(-22,22)),BackgroundTransparency=1})
+			end
+			if h.HideAfter then
+				task.delay(h.HideAfter,function()if Mine==Turn then i:Show(false)end end)
+			end
+		else
+			K.Tween(Wipe,0.45,{Offset=Vector2.new(-0.65,0)},Sine)
+			K.Tween(Cover,0.4,{GroupTransparency=0},Sine)
+			task.delay(0.46,function()if Mine==Turn then Label.Visible=false end end)
+		end
+		Box:Call(h.OnShow,State)
+		return i
+	end
+	Box:Tap(Holder,Row,function()i:Show(not i.Shown)end)
+	return function(Text)Label.Text=Text end
+end
+function f.New(g,h)
+	local Effect=Effects[h.Effect]and h.Effect or'Gradient'
+	local i,Holder=Box:New(h,'Text',h.Height or(Effect=='Gradient'and 60 or 46))
+	i.Effect=Effect
+	local Put=Effects[Effect](i,h,Holder)
+	function i.Set(_,Text)
+		i.Value=Text
+		local First=type(Text)=='table'and tostring(Text[1]or'')or tostring(Text or'')
+		i.Content=type(Text)=='table'and table.concat(Text,' ')or First
+		if Effect=='Reveal'then i.Content=h.Hint or'Tap to show'end
+		Put(First,Text)
+		return i
+	end
+	i:Set(h.Text or h.Title or'Text')
+	return i
+end
+return f
+end)()end,
+[206]=function()local b,c,d=a(206)local e return(function(...)
+local K,Box=d(c.Parent.Parent.ui.Kit),d(c.Parent.Parent.ui.Box)
+local C=K.C
+local f={}
+function f.New(g,h)
+	local Size=h.TextSize or(h.Title and 24 or 32)
+	local High=math.round(Size*1.25)
+	local i,Holder=Box:New(h,'Roll',h.Height or(h.Title and 50 or 62))
+	local Accent=h.AccentColor or h.Window.AccentColor
+	local Group=C:New('Frame',{Name='Group',AnchorPoint=Vector2.new(h.Title and 1 or 0.5,0.5),Position=h.Title and UDim2.new(1,-14,0.5,0)or UDim2.new(0.5,0,0.5,0),Size=UDim2.fromOffset(0,High),BackgroundTransparency=1,Parent=Holder})
+	local Left=0
+	if h.Icon then
+		local Icon=K.Icon(h.Icon,math.round(Size*0.85),h.IconColor or Accent)
+		Icon.AnchorPoint=Vector2.new(0,0.5)
+		Icon.Position=UDim2.new(0,0,0.5,0)
+		Icon.Parent=Group
+		Left=math.round(Size*0.85)+12
+	end
+	if h.Title then K.Text{Name='Title',Text=h.Title,TextSize=18,Position=UDim2.fromOffset(14,0),Size=UDim2.new(0.5,-14,1,0),TextTruncate='AtEnd',Parent=Holder}end
+	local Slots={}
+	local Digit,Mark=math.ceil(Size*0.64),math.ceil(Size*0.29)
+	local Slim={['1']=math.ceil(Size*0.45),['7']=math.ceil(Size*0.58)}
+	local function Label(Text,Parent)
+		return C:New('TextLabel',{Name='Digit',Text=Text,TextSize=Size,FontFace=C:SetFont'SemiBold',TextColor3=K.ColorOf'Foreground',BackgroundTransparency=1,AnchorPoint=Vector2.new(0.5,0),Position=UDim2.new(0.5,0,0,0),Size=UDim2.new(1,12,1,0),Parent=Parent})
+	end
+	local function Tint(Slot,Tag,Time)
+		Slot.Tag=Tag
+		for _,Object in next,{Slot.One,Slot.Two}do K.Tween(Object,Time,{TextColor3=K.ColorOf(Tag)})end
+	end
+	local function Make(Name,Char,Width,X)
+		local Slot={Width=Width,Goal=0,Turn=0,Tag='Foreground',IsDigit=string.find(Char,'^%d$')~=nil}
+		Slot.Frame=C:New('Frame',{Name=Name,Position=UDim2.fromOffset(X,0),Size=UDim2.fromOffset(Width,High),BackgroundTransparency=1,Parent=Group})
+		Slot.One=Label(Slot.IsDigit and'0'or Char,Slot.Frame)
+		if Slot.IsDigit then
+			Slot.Two=Label('1',Slot.Frame)
+			Slot.Spin=Instance.new'NumberValue'
+			Slot.Spin.Value=0
+			Slot.Spin.Parent=Slot.Frame
+			function Slot.Draw()
+				local Whole=math.floor(Slot.Spin.Value)
+				local Part=Slot.Spin.Value-Whole
+				Slot.One.Text,Slot.Two.Text=string.format('%d',Whole%10),string.format('%d',(Whole+1)%10)
+				Slot.One.Position,Slot.Two.Position=UDim2.new(0.5,0,0,-Part*High),UDim2.new(0.5,0,0,(1-Part)*High)
+				Slot.One.TextTransparency,Slot.Two.TextTransparency=math.clamp(Part*1.4,0,1),math.clamp((1-Part)*1.4,0,1)
+			end
+			C:AddSignal(Slot.Spin:GetPropertyChangedSignal'Value',Slot.Draw)
+			Slot.Draw()
+		end
+		return Slot
+	end
+	local function Turn(Slot,Number,Up,Order,Now)
+		if Slot.Goal%10==Number then return end
+		Slot.Goal+=Up and(Number-Slot.Goal)%10 or-((Slot.Goal-Number)%10)
+		Slot.Turn+=1
+		local Mine=Slot.Turn
+		if Now then
+			Slot.Spin.Value=Slot.Goal
+			return Slot.Draw()
+		end
+		local Time=0.75+math.min(Order,8)*0.09
+		Tint(Slot,Accent,0.12)
+		K.Tween(Slot.Spin,Time,{Value=Slot.Goal})
+		task.delay(Time*0.7,function()if Mine==Slot.Turn and Slot.Frame.Parent then Tint(Slot,'Foreground',0.35)end end)
+	end
+	local function Render(Value,Up,Now)
+		local Text=K.Commas(Value,h.Decimals or 0)
+		local Whole,Rest=string.match(Text,'^([^%.]*)(.*)$')
+		local Parts={}
+		for Place=1,#Whole do table.insert(Parts,1,{'w'..Place,string.sub(Whole,-Place,-Place)})end
+		for Place=1,#Rest do table.insert(Parts,{'r'..Place,string.sub(Rest,Place,Place)})end
+		if h.Prefix then table.insert(Parts,Value<0 and 2 or 1,{'prefix',h.Prefix})end
+		if h.Suffix then table.insert(Parts,{'suffix',h.Suffix})end
+		local Used,X={},Left
+		for Index,Part in next,Parts do
+			local Name,Char=Part[1],Part[2]
+			local IsDigit=string.find(Char,'^%d$')~=nil
+			local Slot=Slots[Name]
+			if Slot and(Slot.IsDigit~=IsDigit or not IsDigit and Slot.One.Text~=Char)then
+				Slot.Frame:Destroy()
+				Slot=nil
+			end
+			local Width=IsDigit and(Slim[Char]or Digit)or(Name=='prefix'or Name=='suffix')and math.ceil(Digit*(utf8.len(Char)or #Char))or Char=='-'and Digit or Mark
+			if not Slot then
+				Slot=Make(Name,Char,Width,X)
+				Slots[Name]=Slot
+			end
+			Used[Name]=true
+			local Goal={Position=UDim2.fromOffset(X,0),Size=UDim2.fromOffset(Width,High)}
+			if Now then Slot.Frame.Position,Slot.Frame.Size=Goal.Position,Goal.Size else K.Tween(Slot.Frame,0.45,Goal)end
+			if IsDigit then Turn(Slot,tonumber(Char),Up,#Parts-Index,Now)end
+			X+=Width
+		end
+		for Name,Slot in next,Slots do
+			if not Used[Name]then
+				Slot.Frame:Destroy()
+				Slots[Name]=nil
+			end
+		end
+		if Now then Group.Size=UDim2.fromOffset(X,High)else K.Tween(Group,0.45,{Size=UDim2.fromOffset(X,High)})end
+	end
+	function i.Set(_,Value)
+		Value=K.ToNumber(Value)
+		if not Value or Value==i.Value then return i end
+		local Old=i.Value
+		i.Value=Value
+		Render(Value,Value>Old)
+		Box:Call(h.OnChange,Value)
+		return i
+	end
+	function i.Add(_,Value)return i:Set(i.Value+(K.ToNumber(Value)or 0))end
+	i.Value=K.ToNumber(h.Value)or 0
+	Render(i.Value,true,true)
+	Box:Themed(Holder,function()for _,Slot in next,Slots do Tint(Slot,Slot.Tag,0.45)end end)
+	return i
+end
+return f
+end)()end,
 [62]=function()local b,c,d=a(62)local e return(function(...)
 return{IconsType='lucide',Icons={lucide=d(c.Parent.lucide.dist.Icons),solar=d(c.Parent.solar.dist.Icons)}}
 end)()end,
-[108]=function()return{}end},{{1,2,{'windui-3'},{{103,2,{'themes'},{{107,2,{'Light'}},{105,2,{'Emerald'}},{104,2,{'Dark'}},{106,2,{'Fallbacks'}}}},{60,1,{'modules'},{{61,1,{'Icons'},{{80,1,{'solar'},{{81,1,{'dist'},{{82,2,{'Icons'}}}}}},{74,1,{'lucide'},{{75,1,{'dist'},{{76,2,{'Icons'}}}}}},{62,2,{'Main-v2'}}}},{85,2,{'creator'},{{97,2,{'Signal'}},{91,2,{'FileSystem'}},{89,2,{'Drag'}},{94,2,{'Language'}},{95,2,{'New'}},{96,2,{'Services'}},{87,2,{'Color'}},{88,2,{'DefaultProperties'}},{90,2,{'DynamicShape'}},{93,2,{'Icons'}},{100,2,{'Tween'}},{92,2,{'Highlighter'}},{98,2,{'Text'}},{99,2,{'Theme'}},{86,2,{'CloneRef'}}}},{101,2,{'refraction'}}}},{108,2,{'types'}},{2,1,{'components'},{{12,2,{'elements'},{{20,2,{'Dropdown'}},{29,2,{'Slider'}},{31,2,{'Switch'}},{14,2,{'Button'}},{126,2,{'Stat'}},{135,2,{'Ring'}},{138,2,{'Graph'}},{141,2,{'Discord'}},{142,2,{'Card'}}}},{34,1,{'ui'},{{54,2,{'Switch'}},{44,2,{'Element'}},{125,2,{'Kit'}},{39,2,{'Button'}},{38,2,{'BottomButton'}},{53,2,{'StretchButton'}},{55,2,{'Tab'}},{56,2,{'Tag'}},{59,2,{'Window'}},{4,2,{'Island'}},{145,2,{'Store'}},{37,2,{'Border'}},{57,2,{'Tooltip'}},{52,2,{'Slider'}},{43,2,{'Dropdown'}},{45,2,{'Image'}}}}}}}}},'3.0.0','windui_runtime',string,task,setmetatable,error,next,table,unpack,
+[108]=function()return{}end},{{1,2,{'windui-3'},{{103,2,{'themes'},{{107,2,{'Light'}},{105,2,{'Emerald'}},{104,2,{'Dark'}},{106,2,{'Fallbacks'}}}},{60,1,{'modules'},{{61,1,{'Icons'},{{80,1,{'solar'},{{81,1,{'dist'},{{82,2,{'Icons'}}}}}},{74,1,{'lucide'},{{75,1,{'dist'},{{76,2,{'Icons'}}}}}},{62,2,{'Main-v2'}}}},{85,2,{'creator'},{{97,2,{'Signal'}},{91,2,{'FileSystem'}},{89,2,{'Drag'}},{94,2,{'Language'}},{95,2,{'New'}},{96,2,{'Services'}},{87,2,{'Color'}},{88,2,{'DefaultProperties'}},{90,2,{'DynamicShape'}},{93,2,{'Icons'}},{100,2,{'Tween'}},{92,2,{'Highlighter'}},{98,2,{'Text'}},{99,2,{'Theme'}},{86,2,{'CloneRef'}}}},{101,2,{'refraction'}}}},{108,2,{'types'}},{2,1,{'components'},{{12,2,{'elements'},{{20,2,{'Dropdown'}},{29,2,{'Slider'}},{31,2,{'Switch'}},{14,2,{'Button'}},{126,2,{'Stat'}},{135,2,{'Ring'}},{138,2,{'Graph'}},{141,2,{'Discord'}},{142,2,{'Card'}},{202,2,{'Wheel'}},{203,2,{'Buttons'}},{204,2,{'Choice'}},{205,2,{'Text'}},{206,2,{'Roll'}}}},{34,1,{'ui'},{{54,2,{'Switch'}},{44,2,{'Element'}},{125,2,{'Kit'}},{39,2,{'Button'}},{38,2,{'BottomButton'}},{53,2,{'StretchButton'}},{55,2,{'Tab'}},{56,2,{'Tag'}},{59,2,{'Window'}},{4,2,{'Island'}},{201,2,{'Box'}},{145,2,{'Store'}},{37,2,{'Border'}},{57,2,{'Tooltip'}},{52,2,{'Slider'}},{43,2,{'Dropdown'}},{45,2,{'Image'}}}}}}}}},'3.0.0','windui_runtime',string,task,setmetatable,error,next,table,unpack,
 coroutine,script,type,require,pcall,tostring,tonumber,_VERSION local av,aw,ax,ay,az,aA,aB=aj.insert,aj.remove,aj.freeze
 or function(av)return av end,am.wrap,ae.sub,ae.match,ae.gmatch if at and az(at,1,4)=='Lune'then local aC,aD=aq(ap,
 '@lune/task')if aC and aD then af=aD end end local aC=af and af.defer local aD,aE,aF,aG,aH,aI,aJ,aK,aL=aC or function(aD
