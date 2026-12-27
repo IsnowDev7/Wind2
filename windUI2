@@ -8,8 +8,9 @@ ScreenGui=h.Creator:New('ScreenGui',{Name='WindUI',Parent=i,ScreenInsets='None',
 new(1,0),Position=UDim2.new(1,0,0,0)})})h.Creator:SetUIScale(h.Creator.UIScale)d(c.components.ui.Notification):Init(h.
 ScreenGui)h.Island=d(c.components.core.island):New{Parent=h.ScreenGui.Overlay,Draggable=true}return h end function g.
 AddLanguage(h,i,j)h.Creator.LanguageModule.Localizations[i]=j return h end function g.SetLanguage(h,i)h.Creator.
-LanguageModule:SetLanguage(i)return h end function g.LoadAsset(h,...)return h.Creator:LoadAsset(...)end function g.
-Window(h,i)return d(c.components.ui.Window):New(i,h)end function g.Notification(h,i)return d(c.components.ui.
+LanguageModule:SetLanguage(i)return h end function g.LoadAsset(h,...)return h.Creator:LoadAsset(...)end
+function g.Window(h,i)local From=d(c.components.ui.Localization).Take()if From then From:Finish()end return d(c.components.ui.Window):New(i,h)end
+ function g.Notification(h,i)return d(c.components.ui.
 Notification):New(i)end
 function g.SetNotificationLimit(h,i)d(c.components.ui.Notification).Limit=math.max(math.floor(i),1)return h end
  function g.KeySystem(h,i)return d(c.components.ui.KeySystem):New(i,h)end
@@ -1411,11 +1412,14 @@ end)ae:AddSignal(al.ButtonFrame.Highlight.TextBox.FocusLost,function(b)al:HideSt
 ]=function()local aa,ab,ac=a(47)local ad return(function(...)local ae,af,ag,ah,ai,aj,ak=ac(ab.Parent.Parent.Parent.
 modules.creator),ac(ab.Parent.Parent.Parent.types),ac(ab.Parent.StretchButton),ac(ab.Parent.Button),ac(ab.Parent.Input),
 ac(ab.Parent.Modal),ac(ab.Parent.Image)type KeySystemModuleType={New:(self:KeySystemModuleType,Properties:af.
-KeySystemPropertiesType,Library:af.LibraryType)->af.KeySystemType}local al:KeySystemModuleType={New=nil}function al.New(b,c,d)if c.Image then ae.IconsModule:SetPhoto(c.Image,c.Icon)end local e:af.KeySystemType,f,g={Icon=c.Image or c.Icon,Title=c.Title or'Key System',Author=c.Author,Body=c.Body,GetKey=c.GetKey
+KeySystemPropertiesType,Library:af.LibraryType)->af.KeySystemType}local al:KeySystemModuleType={New=nil}
+function al.New(b,c,d)local From=ac(ab.Parent.Localization).Take()if c.Image then
+ ae.IconsModule:SetPhoto(c.Image,c.Icon)end local e:af.KeySystemType,f,g={Icon=c.Image or c.Icon,Title=c.Title or'Key System',Author=c.Author,Body=c.Body,GetKey=c.GetKey
 ,OnKey=c.OnKey,IsFlat=c.IsFlat or false,Thumbnail=c.Thumbnail or nil,Size=c.Size or Vector2.new(math.round(360*ae.
 GlobalScale),math.round(230*ae.GlobalScale)),ButtonAccentColor=c.ButtonAccentColor or'Red',ButtonTitleColor=c.
-ButtonTitleColor or'White',IconColor=c.IconColor or'Red',IconSize=c.IconSize or ae.IconsModule:IsPhoto(c.Image or c.Icon)and 36 or 22,Radius=c.Radius or math.round(19*ae.
-GlobalScale),Padding=4*ae.GlobalScale,Closed=false},math.round(19*ae.GlobalScale)*2,math.round(7.8*ae.GlobalScale)+1
+ButtonTitleColor or'White',IconColor=c.IconColor or'Red',IconSize=c.IconSize or ae.IconsModule:IsPhoto(c.Image or c.Icon)and 36 or 22,
+Radius=c.Radius or math.round(25*ae.GlobalScale)
+,Padding=4*ae.GlobalScale,Closed=false},math.round(19*ae.GlobalScale)*2,math.round(7.8*ae.GlobalScale)+1
 local h=e.Thumbnail and e.Thumbnail.Enabled or false local i,j,k,l,m,n,o,p=h and e.Thumbnail and e.Thumbnail.Width or e.
 Size.X/2-e.Padding-16,e.Thumbnail and e.Thumbnail.Side and e.Thumbnail.Side=='Right',d.ScreenGui.KeySystem,e.Icon and ae
 .IconsModule:GetImage{Icon=e.Icon,IconSize=e.IconSize,IconTheme=e.IconColor}or nil,ae:New('TextLabel',{Size=UDim2.new(1,
@@ -1472,7 +1476,9 @@ round(6*ae.GlobalScale),AccentColor=e.ButtonAccentColor,TitleColor=e.ButtonTitle
 function()t(u.InputFrame.Highlight.TextBox.Text)end}if e.GetKey then ah:New{Title='Get key',Parent=r.Content.Left,
 PaddingX=math.round(6*ae.GlobalScale),AccentColor='Button',Window=e,IsBlur=true,OnClick=function()if ae:IsExploit()then
 setclipboard(e.GetKey)end end}end ae.DragModule:New(s.HolderFrame,{q,s.ModalFrame:FindFirstChild'Left'},function(v:
-Instance)end,function(v:Instance)end,function(v:Instance)end)s:Open()return e end return al end)()end,[48]=function()
+Instance)end,function(v:Instance)end,
+function(v:Instance)end)if From then From:Morph(s,e.Size)else s:Open()end return e end return al
+ end)()end,[48]=function()
 local aa,ab,ac=a(48)local ad return(function(...)local ae,af=ac(ab.Parent.Parent.Parent.modules.creator),ac(ab.Parent.
 Parent.Parent.types)type ModalModuleType={New:(self:ModalModuleType,Properties:af.ModalPropertiesType)->af.ModalType}
 local ag:ModalModuleType={New=nil}function ag.New(ah,ai)local aj:af.ModalType={Index=ae:GenerateGUID(),Size=ai.Size or
@@ -2182,7 +2188,8 @@ local n=math.max(m.X,m.Y,m.Z)local o,p=n*2,l:GetPivot().Position if k then ak.Ca
 Exponential,Enum.EasingDirection.Out):Play()end end if ak.Focused then ak:Focus()end return ak end return ah end)()end,[
 59]=function()local aa,ab,ac=a(59)local ad return(function(...)local ae,af=ac(ab.Parent.Parent.Parent.types),ac(ab.
 Parent.Parent.Parent.modules.creator)local ag,ah,ai,aj,ak,al,b,c,d,e,f,g={
-DefaultRadius=math.round(18*af.GlobalScale)
+
+DefaultRadius=math.round(24*af.GlobalScale)
 ,
 DefaultSize=Vector2.new(460*af.GlobalScale,260*af.GlobalScale),DefaultMinSize=Vector2.new(360*af.GlobalScale,200*af.
 GlobalScale),DefaultMaxSize=Vector2.new(620*af.GlobalScale,480*af.GlobalScale)},ac(ab.Parent.Tab),ac(ab.Parent.
@@ -2198,7 +2205,9 @@ IconColor=i.IconColor or'WindowIcon',IconSize=i.IconSize or 18,IsRefraction=i.Is
 ShowingSomething=false,ShowSomething=nil,HideSomething=nil,BottomButton=nil,IsFlat=i.IsFlat or false,AccentColor=i.
 AccentColor or'Blue',AccentForegroundColor=i.AccentForegroundColor or'White',Holder=nil,Open=nil,Close=nil,Destroy=nil,
 SetTitle=nil,Tab=nil,Tag=nil,Dialog=nil,DarkeningFrame=nil,ActiveDialogs={},Config=i.Config,Flags={},AllElementsWithFlag
-={},AllElements={},OnValueChange=nil,OnValueChangeFuncs={}}k.ElementRadius=k.Radius-(k.IsFlat and 9 or 4)local l,m,n,o=
+={},AllElements={},OnValueChange=nil,OnValueChangeFuncs={}}
+k.ElementRadius=(i.Radius or math.round(18*af.GlobalScale))-(k.IsFlat and 9 or 4)
+local l,m,n,o=
 false,false,math.round(16*af.GlobalScale)*2,0.1 k.OnValueChange=af.SignalModule:New(k.OnValueChangeFuncs)local sizeX=typeof(k.Size)=='UDim2' and k.Size.X.Offset or k.Size.X local sizeY=typeof(k.Size)=='UDim2' and k.Size.Y.Offset or k.Size.Y k.Size=Vector2.new(math.clamp(sizeX,k.MinSize.X,k.MaxSize.X),math.clamp(sizeY,k.MinSize.Y,k.MaxSize.Y))k.Flags=setmetatable({},{
 __index=function(p,q:string):any return k.AllElementsWithFlag[q].Value end,__newindex=function(p,q:string,r:any)task.
 spawn(function()repeat task.wait()until k.AllElementsWithFlag[q]and k.AllElementsWithFlag[q].Set k.AllElementsWithFlag[q
@@ -27036,6 +27045,11 @@ local function Apply(Library,Item)
 	end
 	Refresh()
 end
+function f.Take()
+	local Hold=f.Ready
+	f.Ready=nil
+	return Hold
+end
 function f.Name()return(Active or ByCode['en-us']).Name end
 function f.Load(g,Library,Code)
 	local Item=Find(Code)
@@ -27141,14 +27155,41 @@ function f.New(g,o,Library)
 		if o.OnChange then task.spawn(o.OnChange,Item.Code)end
 		return i
 	end
+	local Done
+	local Hold
+	local function Clean()
+		Shade:Destroy()
+		for _,Child in next,Library.ScreenGui.Overlay:GetChildren()do if Child.Name=='LocalizationList'then Child:Destroy()end end
+	end
 	local function Finish()
-		i.Closed=true
+		if f.Ready==Hold then f.Ready=nil end
 		K.Tween(Shade,0.25,{BackgroundTransparency=1}):Play()
 		K.Tween(Holder.UIScale,0.22,{Scale=0.92}):Play()
 		m:Close(true)
-		task.delay(0.8,function()
-			Shade:Destroy()
-			for _,Child in next,Library.ScreenGui.Overlay:GetChildren()do if Child.Name=='LocalizationList'then Child:Destroy()end end
+		task.delay(0.8,Clean)
+	end
+	Hold={Finish=Finish}
+	function Hold.Morph(_,To,Size)
+		local Fade=New('CanvasGroup',{Name='Fade',Size=UDim2.new(1,0,1,0),BackgroundTransparency=1,Parent=Card})
+		Done.Parent=Fade
+		K.Tween(Fade,0.18,{GroupTransparency=1}):Play()
+		K.Tween(Shade,0.6,{BackgroundTransparency=1}):Play()
+		K.Tween(Holder,0.55,{Size=UDim2.fromOffset(Size.X,Size.Y),Position=UDim2.new(0.5,0,0.5,0)}):Play()
+		local Parts={}
+		for _,Part in next,To.ModalFrame:GetChildren()do
+			if Part.Name=='Left'or Part.Name=='Right'then
+				Parts[Part]=Part.Position
+				Part.Position+=UDim2.fromOffset(0,Px(5))
+			end
+		end
+		task.delay(0.34,function()
+			if not To.HolderFrame.Parent then return Finish()end
+			To:Open()
+			for Part,Rest in next,Parts do K.Tween(Part,0.5,{Position=Rest}):Play()end
+			task.delay(0.3,function()
+				Holder:Destroy()
+				Clean()
+			end)
 		end)
 	end
 	function i.Continue(_)
@@ -27163,7 +27204,7 @@ function f.New(g,o,Library)
 		K.Tween(Page,0.24,{Position=UDim2.fromOffset(-Px(18),0)},Enum.EasingStyle.Quint,Enum.EasingDirection.In):Play()
 		task.delay(0.2,function()
 			Fade.Visible=false
-			local Done=New('Frame',{Name='Done',Size=UDim2.new(1,0,1,0),BackgroundTransparency=1,Parent=Card})
+			Done=New('Frame',{Name='Done',Size=UDim2.new(1,0,1,0),BackgroundTransparency=1,Parent=Card})
 			local Spot=New('Frame',{Name='Check',AnchorPoint=Vector2.new(0.5,0.5),Position=UDim2.new(0.5,0,0.5,-Px(12)),Size=UDim2.fromOffset(Px(30),Px(30)),BackgroundTransparency=1,Rotation=-30,Parent=Done},{K.Icon('solar:check-circle-bold',Px(28),Accent)})
 			local Pop=New('UIScale',{Scale=0.3,Parent=Spot})
 			local Hello=K.Text{Name='Welcome',Text=Pick.Welcome,Color='Foreground',TextSize=Px(12),TextXAlignment='Center',TextTransparency=1,AnchorPoint=Vector2.new(0.5,0.5),Position=UDim2.new(0.5,0,0.5,Px(26)),Size=UDim2.new(1,-Px(16),0,Px(18)),TextTruncate='AtEnd',Parent=Done}
@@ -27171,7 +27212,11 @@ function f.New(g,o,Library)
 			K.Tween(Pop,0.5,{Scale=1},Enum.EasingStyle.Back):Play()
 			K.Tween(Spot,0.5,{Rotation=0},Enum.EasingStyle.Back):Play()
 			K.Tween(Hello,0.4,{TextTransparency=0,Position=UDim2.new(0.5,0,0.5,Px(18))}):Play()
-			task.delay(1,Finish)
+			task.delay(1,function()
+				f.Ready=Hold
+				i.Closed=true
+				task.delay(0.9,function()if f.Ready==Hold then Finish()end end)
+			end)
 		end)
 		return i
 	end
