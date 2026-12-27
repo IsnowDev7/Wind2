@@ -1,5 +1,5 @@
 local WindUI = loadstring(game:HttpGet(
-    "https://raw.githubusercontent.com/IsnowDev7/Wind2/ed6bb588fa9b05e24140b204cbe761404f936486/windUI2"
+    "https://raw.githubusercontent.com/IsnowDev7/Wind2/80c6b837d0d822ab9af1696d499290b0effc92b8/windUI2"
 ))()
 
 WindUI.Creator.ThemeModule:SetTheme("Gold")
@@ -879,6 +879,23 @@ local Cooldown = Waiting:Ring({
     Title = "Ring",
     Content = "This is a round bar. Uses Cooldown:Countdown(5)",
     Value = 75,
+})
+
+Waiting:Timer({
+    Title = "Timer",
+    Content = "This counts down. It also shows in the island",
+    Time = 60,
+    AddTime = 60,
+
+    OnEnd = function()
+        Notify("Timer", "The time is up.", "solar:alarm-bold")
+    end,
+})
+
+Waiting:Timer({
+    Title = "Farm time",
+    Compact = true,
+    CountUp = true,
 })
 
 local Teleport = Waiting:Steps({
