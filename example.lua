@@ -1,5 +1,5 @@
 local WindUI = loadstring(game:HttpGet(
-    "https://raw.githubusercontent.com/IsnowDev7/Wind2/80c6b837d0d822ab9af1696d499290b0effc92b8/windUI2"
+    "https://raw.githubusercontent.com/IsnowDev7/Wind2/b8111ca5365888b59dd846c9871b61ed8afa2ba0/windUI2"
 ))()
 
 WindUI.Creator.ThemeModule:SetTheme("Gold")
@@ -703,6 +703,32 @@ Messages:Button({
 })
 
 Messages:Button({
+    Title = "Island alert",
+    Content = "This shows in the island. Uses WindUI:Alert({ ... })",
+    Icon = "solar:bell-bing-bold",
+
+    OnClick = function()
+        WindUI:Alert({
+            Title = "Boss",
+            Content = "Spawned",
+            Icon = "solar:bolt-bold",
+            IconColor = AccentColor,
+            Duration = 3,
+        })
+    end,
+})
+
+Messages:Button({
+    Title = "Notification history",
+    Content = "This opens the list. You can also tap the bell in the island.",
+    Icon = "solar:history-bold",
+
+    OnClick = function()
+        WindUI:OpenHistory()
+    end,
+})
+
+Messages:Button({
     Title = "Dialog",
     Content = "This asks a question. Uses Window:Dialog({ ... })",
     Icon = "solar:info-circle-bold",
@@ -873,6 +899,25 @@ local Bar = Waiting:Progress({
     Min = 0,
     Max = 100,
     AccentColor = AccentColor,
+})
+
+Waiting:Button({
+    Title = "Island progress",
+    Content = "This fills in the island. Uses WindUI:IslandProgress({ ... })",
+    Icon = "solar:download-minimalistic-bold",
+
+    OnClick = function()
+        local Farm = WindUI:IslandProgress({
+            Title = "Farming coins",
+            Icon = "solar:bolt-bold",
+            Color = AccentColor,
+        })
+
+        for value = 5, 100, 5 do
+            task.wait(0.25)
+            Farm:Set(value)
+        end
+    end,
 })
 
 local Cooldown = Waiting:Ring({
