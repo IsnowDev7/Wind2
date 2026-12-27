@@ -1,5 +1,5 @@
 local WindUI = loadstring(game:HttpGet(
-    "https://raw.githubusercontent.com/IsnowDev7/Wind2/6bad5bf387303ff927272b776df6816b1e25e27f/windUI3"
+    "https://raw.githubusercontent.com/IsnowDev7/Wind2/548bf9b3ce3bd5ac224ed0a5cd39874c43140e02/windUI3"
 ))()
 
 local Players = game:GetService("Players")
@@ -319,28 +319,124 @@ local Saved = Places:Card({ Slot = "Left", Title = "Saved places" })
 
 local Total = Saved:Roll({
     Title = "Places",
-    Value = 12,
+    Value = 3,
 })
 
-Saved:Button({
-    Title = "Delete a place",
+for _, Place in {
+    { "Spawn", "Saved today", "solar:home-2-bold" },
+    { "Boss island", "Saved today", "solar:fire-bold" },
+    { "Secret shop", "Saved yesterday", "solar:star-bold" },
+} do
+    Saved:Swipe({
+        Title = Place[1],
+        Content = Place[2],
+        Icon = Place[3],
+        OnClick = function()
+            print("Teleport to", Place[1])
+        end,
+        Actions = {
+            {
+                Icon = "solar:pin-bold",
+                Color = "Primary",
+                IconColor = "PrimaryForeground",
+                OnClick = function(row)
+                    row:SetContent("Pinned")
+                end,
+            },
+            {
+                Icon = "solar:trash-bin-trash-bold",
+                Color = "Red",
+                OnClick = function(row)
+                    row:Remove()
+                    Total:Add(-1)
+
+                    Window:Undo({
+                        Title = "Place deleted",
+                        Duration = 5,
+                        OnUndo = function()
+                            row:Restore()
+                            Total:Add(1)
+                        end,
+                    })
+                end,
+            },
+        },
+    })
+end
+
+Places:Card({ Slot = "Small", Title = "Teleport" }):Stepper({
+    Title = "Height",
+    Value = 5,
+    Min = 0,
+    Max = 50,
+    Step = 1,
+    OnChange = function(value)
+        print("Height:", value)
+    end,
+})
+
+Places:Card({ Slot = "Top", Title = "Players today" }):Graph({
+    Type = "Area",
+    Labels = { "6am", "8am", "10am", "12pm", "2pm", "4pm", "6pm", "8pm", "10pm" },
+    Data = { 12, 18, 9, 22, 15, 27, 20, 34, 29 },
+    FromZero = true,
+})
+
+local Network = Places:Card({ Slot = "Right", Title = "Network" })
+local Stats = game:GetService("Stats")
+
+Network:MiniLine({
+    Title = "FPS",
+    AccentColor = "Green",
+    Source = function()
+        return math.floor(1 / task.wait())
+    end,
+})
+
+Network:MiniLine({
+    Title = "Ping",
+    Source = function()
+        return Stats.Network.ServerStatsItem["Data Ping"]:GetValue()
+    end,
+})
+
+Network:MiniLine({
+    Title = "RAM",
+    AccentColor = "Blue",
+    Source = function()
+        return Stats:GetTotalMemoryUsageMb()
+    end,
+})
+
+local Gift = Places:Card({ Slot = "Middle", Title = "Daily gift" })
+
+Gift:Card({
+    Title = "Free chest",
+    Content = "Open it now",
+    Image = Picture,
     OnClick = function()
-        if Total.Value <= 0 then
-            return
-        end
+        Gift:SetLoading(true)
+        task.wait(4)
+        Gift:SetLoading(false)
+    end,
+})
 
-        Total:Add(-1)
+Places:Card({ Slot = "Wide", Title = "Script status" }):Status({
+    Content = "Checked just now",
+    Height = "Full",
+    Count = 20,
+    History = {
+        "Good", "Good", "Good", "Good",
+        "Good", "Good", "Good", "Good", "Good", "Good", "Slow", "Good",
+        "Good", "Good", "Down", "Slow", "Good", "Good", "Good", "Good",
+    },
+})
 
-        Window:Undo({
-            Title = "Place deleted",
-            Duration = 5,
-            OnUndo = function()
-                Total:Add(1)
-            end,
-            OnDone = function()
-                print("Place is gone")
-            end,
-        })
+Places:Card({ Slot = "Bottom", Title = "Reset" }):SlideConfirm({
+    Title = "Slide to reset",
+    DoneTitle = "Reset done",
+    OnConfirm = function()
+        print("Everything was reset")
     end,
 })
 
