@@ -826,7 +826,8 @@ d(c.Parent.Border):Glass{Radius=k.Window.ElementRadius,Name='GlassRim',Light=tru
  if l.CanCopy then local r=i:New{Size=j.Radius*2-(12),IconSize=14,Icon='lucide:copy',IconColor=
 'StretchButtonIcon',AccentColor='StretchButton2',Parent=p,Window=k.Window}r.HolderFrame.Position=UDim2.new(1,-6,0,6)r.
 HolderFrame.AnchorPoint=Vector2.new(1,0)r.HolderFrame.ZIndex=999999 end function l.SetCode(r,s)if p.CanvasHolder.
-ScrollingFrame:FindFirstChild'DynamicText'then p.CanvasHolder.ScrollingFrame.DynamicText:Destroy()end g.TextModule:New{
+ScrollingFrame:FindFirstChild'DynamicText'then p.CanvasHolder.
+ScrollingFrame.DynamicText:Destroy()end r.Code=s or r.Code g.TextModule:New{
 IsCode=true,Text=r.Code,TextSize=r.CodeSize,Parent=p.CanvasHolder.ScrollingFrame}return r end function l.SetTitle(r,s)r.
 Title=s if p:FindFirstChild'Topbar'and p.Topbar.Title then p.Topbar.Title.Text=s end return r end l:SetCode(l.Code)
 return l end return h end)()end,[42]=function()local b,c,d=a(42)local e return(function(...)local f,g=d(c.Parent.Parent.
