@@ -1,5 +1,5 @@
 local WindUI = loadstring(game:HttpGet(
-    "https://raw.githubusercontent.com/IsnowDev7/Wind2/154e3cd7f0af6d7375edc3ea607a9ab8cff24ce5/windUI3"
+    "https://raw.githubusercontent.com/IsnowDev7/Wind2/feca3e54f5324987ef5ab7abda53926727a216ba/windUI3"
 ))()
 
 local Players = game:GetService("Players")
