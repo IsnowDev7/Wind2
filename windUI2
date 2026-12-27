@@ -22391,7 +22391,9 @@ UDim.new(0,0)})})function ak.Set(an,ao)an.Text=ao local ap if ak.IsCode then ap=
 Text:gsub('\r\n','\n'),'\n')end for aq,ar in ap do local as,at=ah:New('Frame',{Size=UDim2.new(0,0,0,ak.TextSize),
 AutomaticSize='XY',BackgroundTransparency=1,Parent=am},{ah:New('UIListLayout',{FillDirection='Horizontal',Padding=UDim.
 new(0,0)})}),ar if not ak.IsCode then at={}for au,av in utf8.codes(ar)do table.insert(at,utf8.char(av))end ap[aq]=at end
-for au,av in next,at do local aw=ah:New('TextLabel',{Text=av.Text,TextSize=16,Font=ak.IsCode and'Code'or nil,FontFace=
+for au,av in next,at do local aw=ah:
+New('TextLabel',{Name='Raw',Text=av.Text,TextSize=16,
+Font=ak.IsCode and'Code'or nil,FontFace=
 not ak.IsCode and ah:SetFont'Medium'or nil,BackgroundTransparency=1,AutomaticSize='XY',ThemeTag={TextColor3=av.Color},
 Parent=as})end end al=ap end ak:Set(ak.Text)return ak end return af end)()end,[99]=function()local aa,ab,ac=a(99)local
 ad return(function(...)local ae,af:Types.ThemeModuleType,ag:Types.CreatorType=ac(ab.Parent.Parent.Parent.types),{
@@ -26371,6 +26373,158 @@ return f
 end)()end,
 [150]=function()local b,c,d=a(150)local e return(function(...)
 local K=d(c.Parent.Kit)
+local C=K.C
+local Store=d(c.Parent.Store)
+local f={Enabled=true,Keep={}}
+local Codes={['ar-001']='ar-SA',['sl-sl']='sl-SI'}
+local Code,Cache,Queue,Asked,Busy,Fails,Stopped,Official
+local Session=0
+local function Escape(Text)return(string.gsub(Text,'[%^%$%(%)%%%.%[%]%*%+%-%?]','%%%0'))end
+local Known,KnownAt={},-math.huge
+local Packs,Packed={},0
+local function Names()
+	if os.clock()-KnownAt<5 then return Known end
+	KnownAt=os.clock()
+	local List={}
+	local function Add(Name)if type(Name)=='string'and#Name>1 then table.insert(List,Name)end end
+	local Player=C.Services.Players.LocalPlayer
+	if Player then Add(Player.DisplayName)Add(Player.Name)end
+	for _,Name in next,f.Keep do Add(Name)end
+	for _,Window in next,f.Library and f.Library.Windows or{}do
+		Add(Window.Title)
+		local Ok,Configs=pcall(function()return Window:GetConfigs()end)
+		if Ok and type(Configs)=='table'then for _,Name in next,Configs do Add(Name)end end
+	end
+	table.sort(List,function(A,B)return#A>#B end)
+	Known=List
+	return List
+end
+local function Pack(Text)
+	local Slots={}
+	local function Hide(Part)
+		table.insert(Slots,Part)
+		return'\1'..string.char(64+#Slots)..'\2'
+	end
+	for _,Name in next,Names()do
+		if#Slots>=20 then break end
+		Text=string.gsub(Text,'%f[%w]'..Escape(Name)..'%f[%W]',Hide)
+	end
+	Text=string.gsub(Text,'%d[%d%.,:]*%d',function(Part)if#Slots<25 then return Hide(Part)end end)
+	Text=string.gsub(Text,'%d',function(Part)if#Slots<25 then return Hide(Part)end end)
+	Text=string.gsub(Text,'\1(%u)\2',function(Letter)return'{'..(string.byte(Letter)-65)..'}'end)
+	return Text,Slots
+end
+local function Open(Text,Slots)
+	local Seen=0
+	local Out=string.gsub(Text,'{%s*(%d+)%s*}',function(N)
+		local Part=Slots[tonumber(N)+1]
+		if Part then Seen+=1 end
+		return Part
+	end)
+	return Seen==#Slots and Out or nil
+end
+local function Worth(Key)
+	local Plain=string.gsub(Key,'{%d+}','')
+	return#Key<=450 and string.find(Plain,'%a%a%a')~=nil and not string.find(Plain,'[<>@]')and not string.find(Plain,'://',1,true)and not string.find(Key,'^%S*[/\\_]%S*$')
+end
+local function Fetch(Url)
+	local Ok,Body=pcall(function()return game:HttpGet(Url)end)
+	if not Ok then Ok,Body=pcall(function()return request{Url=Url,Method='GET'}.Body end)end
+	return Ok and type(Body)=='string'and Body or nil
+end
+local Entities={['&#39;']="'",['&quot;']='"',['&lt;']='<',['&gt;']='>',['&amp;']='&'}
+local function Ask(Key)
+	if Official then
+		local Ok,Out=pcall(function()return Official:Translate(game,Key)end)
+		if Ok and type(Out)=='string'and Out~=''and Out~=Key then return Out end
+	end
+	local Short,Region=string.match(Code,'^(%a+)%-(%w+)$')
+	local To=Codes[Code]or Short..'-'..string.upper(Region)
+	local Http=C.Services.HttpService
+	local Body=Fetch('https://api.mymemory.translated.net/get?q='..Http:UrlEncode(Key)..'&langpair='..Http:UrlEncode('en-US|'..To))
+	local Ok,Data=pcall(function()return Http:JSONDecode(Body)end)
+	if not Ok or type(Data)~='table'or type(Data.responseData)~='table'then return nil,'failed'end
+	local Out=Data.responseData.translatedText
+	if Data.quotaFinished==true or tostring(Data.responseStatus)=='429'or type(Out)=='string'and string.find(Out,'MYMEMORY WARNING',1,true)then return nil,'limit'end
+	if tostring(Data.responseStatus)~='200'or type(Out)~='string'or Out==''then return nil,'failed'end
+	for From,Into in next,Entities do Out=string.gsub(Out,From,Into)end
+	return Out
+end
+local Due=false
+local function Changed()
+	if Due then return end
+	Due=true
+	local Mine=Session
+	task.delay(0.5,function()
+		Due=false
+		if Mine~=Session then return end
+		if f.OnReady then f.OnReady()end
+		if#Queue==0 and Busy==0 then Store:Write('Language_'..Code,Cache)end
+	end)
+end
+local function Work()
+	local Mine=Session
+	Busy+=1
+	task.spawn(function()
+		while Mine==Session and#Queue>0 and not Stopped do
+			local Key=table.remove(Queue,1)
+			local Out,Problem=Ask(Key)
+			if Mine~=Session then return end
+			if Out then
+				Fails=0
+				Cache[Key]=Out
+				Changed()
+			elseif Problem=='limit'then
+				Stopped=true
+			else
+				Fails+=1
+				if Fails>=4 then Stopped=true end
+			end
+		end
+		if Mine~=Session then return end
+		Busy-=1
+		if Busy==0 then
+			Changed()
+			if Stopped and not f.Told and f.Library then
+				f.Told=true
+				f.Library:Notification{Title='Translation paused',Content='Some text stays in English for now.',Icon='solar:translation-bold-duotone',Duration=4}
+			end
+		end
+	end)
+end
+function f.Start(To)
+	Session+=1
+	Code,Queue,Asked,Busy,Fails,Stopped,Official=To,{},{},0,0,false,nil
+	Cache=Store:Read('Language_'..To)
+	Packs,Packed,KnownAt={},0,-math.huge
+	local Mine=Session
+	task.spawn(function()
+		local Ok,Found=pcall(function()return C.Services.LocalizationService:GetTranslatorForLocaleAsync(To)end)
+		if Ok and Mine==Session then Official=Found end
+	end)
+end
+function f.Find(Text)
+	if not f.Enabled or not Code then return Text end
+	local Made=Packs[Text]
+	if not Made then
+		Made={Pack(Text)}
+		if Packed<1500 then Packs[Text]=Made Packed+=1 end
+	end
+	local Key,Slots=Made[1],Made[2]
+	if Cache[Key]then return Open(Cache[Key],Slots)or Text end
+	if not Asked[Key]then
+		Asked[Key]=true
+		if not Stopped and#Queue<600 and Worth(Key)then
+			table.insert(Queue,Key)
+			if Busy<3 then Work()end
+		end
+	end
+	return Text
+end
+return f
+end)()end,
+[151]=function()local b,c,d=a(151)local e return(function(...)
+local K=d(c.Parent.Kit)
 local C,Px=K.C,K.Px
 local New=function(...)return C:New(...)end
 local Modal,Button,Dropdown,Store=d(c.Parent.Modal),d(c.Parent.Button),d(c.Parent.Dropdown),d(c.Parent.Store)
@@ -26442,26 +26596,33 @@ end
 local Words=d(c.Parent.Words)
 local Active,Watching,Count,Memo=nil,false,0,{}
 local Live={}
-local function Lookup(Text)
+local Auto=d(c.Parent.Auto)
+local Private={Raw=true,Cell=true,Line=true,UserDisplayName=true,UserName=true}
+local function Lookup(Text,Fixed)
 	if not Active or Active.Code=='en-us'or type(Text)~='string'or#Text<2 then return Text end
-	if Memo[Text]then return Memo[Text]end
-	local Out=Words.Find(Text,Module.Localizations[Active.Code]or{},Words.Get(Active.Code))
-	if Count<1500 then Memo[Text]=Out Count+=1 end
+	local Out=Memo[Text]
+	if not Out then
+		Out=Words.Find(Text,Module.Localizations[Active.Code]or{},Words.Get(Active.Code))
+		if Count<1500 then Memo[Text]=Out Count+=1 end
+	end
+	if Out==Text and not Fixed then Out=Auto.Find(Text)end
 	return Out
 end
-Module.Shown=function(_,Text)return Lookup(Text)end
+Module.Shown=function(_,Text)return Lookup(Text,true)end
 local function Watch(Label)
 	local Property=(Label:IsA'TextLabel'or Label:IsA'TextButton')and'Text'or Label:IsA'TextBox'and'PlaceholderText'
 	if not Property or Live[Label]then return end
+	local Fixed=Private[Label.Name]or false
 	local Around=Label.Parent
 	while Around do
+		if Around.Name=='Discord'and Label.Name=='Title'then Fixed=true end
 		if Around.Name=='Localization'or Around.Name=='LocalizationList'then return end
 		Around=Around.Parent
 	end
 	local From,Shown=Label[Property],nil
 	local function Run()
 		if Label[Property]~=Shown then From=Label[Property]end
-		local Out=Lookup(From)
+		local Out=Lookup(From,Fixed)
 		Shown=Out
 		if Label[Property]~=Out then Label[Property]=Out end
 	end
@@ -26476,12 +26637,15 @@ local function Watch(Label)
 	Run()
 end
 local function Refresh()for _,Run in next,table.clone(Live)do Run()end end
+Auto.OnReady=Refresh
 local function Apply(Library,Item)
 	Active=Item
 	Module.Localizations[Item.Code]=Module.Localizations[Item.Code]or{}
 	Module.Localizations.en=Module.Localizations['en-us']or{}
 	Module:SetLanguage(Item.Code)
 	Count,Memo=0,{}
+	Auto.Library=Library
+	if Item.Code~='en-us'then Auto.Start(Item.Code)end
 	local Known=Words.Get(Item.Code)
 	Known['Select a language'],Known['You can always change it later'],Known.Continue,Known.Welcome=Item.Title,Item.Content,Item.Button,Item.Welcome
 	if not Watching then
@@ -26506,6 +26670,8 @@ end
 function f.New(g,o,Library)
 	if f.Open and f.Open.Opened then return f.Open end
 	f.Props=o
+	Auto.Enabled=o.AutoTranslate~=false
+	Auto.Keep=o.Keep or{}
 	for Code,Strings in next,o.Translations or{}do
 		local Item=Find(Code)
 		local Key=Item and Item.Code or Code
@@ -27242,7 +27408,7 @@ SearchBarType,Close:(self:SearchBarType)->SearchBarType}export type BottomButton
 {'Keybind'}},{31,2,{'Switch'}},{30,2,{'Space'}},{13,2,{'Accordion'}},{28,2,{'Progress'}},{27,2,{'Paragraph'}},{24,2,{
 'Input'}},{23,2,{'Image'}},{17,2,{'Code'}},{22,2,{'HStack'}}}},{34,1,{'ui'},{{50,2,{'Radial'}},{54,2,{'Switch'}},{44,2,{
 'Element'}},{46,2,{'Input'}},{53,2,{'StretchButton'}},{124,2,{'Lock'}},
-{125,2,{'Kit'}},{142,2,{'Badge'}},{143,2,{'Store'}},{144,2,{'Panel'}},{145,2,{'Themes'}},{146,2,{'Configs'}},{147,2,{'Hub'}},{148,2,{'Dock'}},{149,2,{'Words'}},{150,2,{'Localization'}},
+{125,2,{'Kit'}},{142,2,{'Badge'}},{143,2,{'Store'}},{144,2,{'Panel'}},{145,2,{'Themes'}},{146,2,{'Configs'}},{147,2,{'Hub'}},{148,2,{'Dock'}},{149,2,{'Words'}},{150,2,{'Auto'}},{151,2,{'Localization'}},
 {39,2,{'Button'}},{38,2,{'BottomButton'}},{55,2,{'Tab'}},{51,2,{
 'Select'}},{41,2,{'Code'}},{36,2,{'AdvancedDialog'}},{45,2,{'Image'}},{48,2,{'Modal'}},{59,2,{'Window'}},{47,2,{
 'KeySystem'}},{37,2,{'Border'}},{58,2,{'Viewport'}},{57,2,{'Tooltip'}},{52,2,{'Slider'}},{56,2,{'Tag'}},{43,2,{
