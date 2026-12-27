@@ -1,5 +1,5 @@
 local WindUI = loadstring(game:HttpGet(
-    "https://raw.githubusercontent.com/IsnowDev7/Wind2/43554cee6c7b6a461fba4ba765f8f9d5e430e5ef/windUI2"
+    "https://raw.githubusercontent.com/IsnowDev7/Wind2/ba03745fd0c0c838913188264265d3319e5d972c/windUI2"
 ))()
 
 WindUI.Creator.ThemeModule:SetTheme("Gold")
@@ -196,6 +196,58 @@ Main:Discord({
     Invite = "https://discord.gg/roblox",
     Banner = ScriptImage,
     ButtonTitle = "Join server",
+})
+
+local FarmCard
+FarmCard = Main:Card({
+    Title = "Auto Farm Pro",
+    Content = "Collects coins, gems and chests while you are away.",
+    Image = ScriptImage,
+    Icon = "solar:bolt-bold",
+    IconAnimation = "pulse",
+    Badge = "NEW",
+    Tags = { "Farm", "Safe" },
+    ButtonTitle = "Start",
+    AccentColor = AccentColor,
+    TitleColor = AccentForegroundColor,
+
+    OnClick = function()
+        FarmCard:SetBadge("ON")
+        Notify("Auto Farm Pro", "Started.", "solar:bolt-bold")
+    end,
+})
+
+local Cards = Main:HStack({})
+
+Cards:Card({
+    Title = "Teleport",
+    Content = "Go anywhere",
+    Image = ScriptImage,
+    Icon = "solar:rocket-2-bold",
+    IconAnimation = "bounce",
+    AccentColor = AccentColor,
+    TitleColor = AccentForegroundColor,
+
+    OnClick = function()
+        Notify("Teleport", "Pick a place.", "solar:rocket-2-bold")
+    end,
+})
+
+local PremiumCard
+PremiumCard = Cards:Card({
+    Title = "Premium",
+    Content = "Tap to unlock",
+    Image = ScriptImage,
+    Icon = "solar:crown-bold",
+    IconAnimation = "wiggle",
+    Locked = true,
+    AccentColor = AccentColor,
+    TitleColor = AccentForegroundColor,
+
+    OnLocked = function()
+        task.wait(0.4)
+        PremiumCard:SetLocked(false):SetContent("Unlocked"):Shine()
+    end,
 })
 
 local Picture = AddBox(Main, "Image")
