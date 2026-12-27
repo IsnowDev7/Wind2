@@ -1,5 +1,5 @@
 local WindUI = loadstring(game:HttpGet(
-    "https://raw.githubusercontent.com/IsnowDev7/Wind2/0ad618e7347b91608a98089a15f75ca2dcd9afa6/windUI2"
+    "https://raw.githubusercontent.com/IsnowDev7/Wind2/6c82c0a2a1f359cb5a5cfe2c7c8bd379121c5646/windUI2"
 ))()
 
 WindUI.Creator.ThemeModule:SetTheme("Gold")
@@ -13,9 +13,9 @@ WindUI:Localization({
     AccentColor = AccentColor,
     AccentForegroundColor = AccentForegroundColor,
 
-    Translations = loadstring(game:HttpGet(
-        "https://raw.githubusercontent.com/IsnowDev7/Wind2/0ad618e7347b91608a98089a15f75ca2dcd9afa6/languages.lua"
-    ))(),
+    AutoTranslate = true,
+
+    Keep = { "Isnow Hub" },
 
     OnContinue = function(language)
         print("Language:", language)
