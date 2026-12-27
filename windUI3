@@ -13,6 +13,7 @@ function f.Init(g,Parent)
 	C:SetUIScale(1)
 	d(c.components.ui.Store).Folder='WindUI3'
 	C.ThemeModule:SetTheme'Wind'
+	d(c.components.ui.Notification):Init(g.ScreenGui)
 	return g
 end
 function f.Window(g,h)return d(c.components.ui.Window):New(h or{},g)end
@@ -20,12 +21,34 @@ function f.Localization(g,h)return d(c.components.ui.Language):New(h or{},g)end
 function f.KeySystem(g,h)return d(c.components.ui.KeySystem):New(h or{},g)end
 function f.SetLanguage(g,Code)d(c.components.ui.Language):Load(g,Code)return g end
 function f.SetTheme(g,Name)g.Creator.ThemeModule:SetTheme(Name)return g end
+local Kinds={
+	Info={'solar:info-circle-bold','Blue'},
+	Good={'solar:check-circle-bold','Green'},
+	Warn={'solar:danger-triangle-bold','Yellow'},
+	Bad={'solar:close-circle-bold','Red'},
+}
+Kinds.Success,Kinds.Warning,Kinds.Error=Kinds.Good,Kinds.Warn,Kinds.Bad
+f.NotificationStyle='Island'
 function f.Notify(g,Props)
+	Props=type(Props)=='table'and table.clone(Props)or{Title=tostring(Props)}
+	local Kind=Kinds[Props.Type]
+	if Kind then
+		Props.Icon,Props.IconColor=Props.Icon or Kind[1],Props.IconColor or Kind[2]
+		if Props.DurationColor==nil then Props.DurationColor=Kind[2]end
+	end
+	local Asks=Props.OnProceed or Props.OnCancel or Props.Confirm or Props.Actions and next(Props.Actions)~=nil
 	local Island=g.Island
-	if not Island then warn'[WindUI 3] Create a window before sending a notification.'return end
-	return Island:Notify(Props)
+	if Island and not Asks and(Props.Style or g.NotificationStyle)~='Card'then return Island:Notify(Props)end
+	if Island and Props.History~=false then Island:Log(Props)end
+	return d(c.components.ui.Notification):New(Props)
 end
 f.Notification=f.Notify
+function f.IslandProgress(g,Props)
+	if not g.Island then warn'[WindUI 3] Create a window before showing progress in the island.'return end
+	return g.Island:Progress(Props)
+end
+function f.SetNotificationStyle(g,Style)g.NotificationStyle=Style=='Card'and'Card'or'Island'return g end
+function f.SetNotificationLimit(g,Limit)d(c.components.ui.Notification).Limit=math.max(math.floor(tonumber(Limit)or 4),1)return g end
 function f.OpenHistory(g)if g.Island then g.Island:Open()end return g end
 function f.CloseHistory(g)if g.Island then g.Island:Close()end return g end
 function f.ClearHistory(g)if g.Island then g.Island:Clear()end return g end
@@ -221,6 +244,146 @@ end aj=f:RemoveInput(al)ai=false end end)f:AddSignal(f.Services.UserInputService
 f:IsInputMove(al)and f:IsInputExist(al)and f:CompareInputs(aj,al)then if not ai then return end ak=ah(f:GetCursor(al))x=
 math.clamp(ak.X,0,1)y=1-math.clamp(ak.Y,0,1)p.Color=Color3.fromHSV(w,x,y)O(p.Color,true)P(p.Color,true)af()end end)z:
 Open()return p end return h end)()end,
+[49]=function()local aa,ab,ac=a(49)local ad return(function(...)local ae,af=ac(ab.Parent.Parent.Parent.modules
+.creator),ac(ab.Parent.Parent.Parent.types)type NotificationModuleType={Init:(self:NotificationModuleType,ScreenGui:
+ScreenGui)->NotificationModuleType,New:(self:NotificationModuleType,Properties:af.NotificationComponentPropertiesType)->
+af.NotificationComponentType,Width:number,Padding:number,Container:Frame,LastID:number}local ag:NotificationModuleType,
+ah,ai={Init=nil,New=nil,Width=math.round(200*ae.GlobalScale)+(math.round(6*ae.GlobalScale)*2),Padding=math.round(6*ae.
+GlobalScale),Container=nil,LastID=0},ac(ab.Parent.Button),ac(ab.Parent.StretchButton)function ag.Init(aj,ak)
+	aj.Gui=ak
+	aj.Zoom=ae:New('UIScale',{Name='Zoom',Scale=1})
+	aj.Container=ae:New('Frame',{Name='Notifications',Size=UDim2.new(0,aj.Width,1,0),AnchorPoint=Vector2.new(1,0),Position=UDim2.new(1,0,0,0),BackgroundTransparency=1,ZIndex=899999,Parent=ak.Overlay},{
+		aj.Zoom,
+		ae:New('UIListLayout',{FillDirection='Vertical',VerticalAlignment='Top',HorizontalAlignment='Right',Padding=UDim.new(0,aj.Padding)}),
+		ae:New('UIPadding',{PaddingTop=UDim.new(0,aj.Padding),PaddingLeft=UDim.new(0,aj.Padding),PaddingRight=UDim.new(0,aj.Padding),PaddingBottom=UDim.new(0,aj.Padding)}),
+	})
+	aj:Fit()
+end
+function ag.Fit(aj)
+	local Screen=aj.Gui.AbsoluteSize
+	if Screen.X<=0 or Screen.Y<=0 then return end
+	local Scale=math.min(math.clamp(Screen.Y/720,0.8,1),(Screen.X-8)/aj.Width)
+	aj.Zoom.Scale=Scale/ae.UIScale
+	aj.Container.Position=UDim2.new(1,0,0,ae.Services.GuiService:GetGuiInset().Y/ae.UIScale)
+end
+function ag.New(aj,ak)
+	ak=table.clone(ak)
+	aj:Fit()
+	if ak.Duration==nil then ak.Duration=4 elseif not ak.Duration or ak.Duration==0 then ak.Duration=nil end
+	if not ak.Actions and(ak.OnProceed or ak.OnCancel or ak.Confirm)then
+		ak.Actions={
+			{Title=ak.ProceedTitle or'Proceed',AccentColor=ak.AccentColor or'Primary',TitleColor=ak.AccentForegroundColor or'PrimaryForeground',IsTitleBold=true,OnClick=ak.OnProceed},
+			{Title=ak.CancelTitle or'Cancel',IsTitleBold=true,OnClick=ak.OnCancel},
+		}
+	end
+	local Asks=ak.Actions~=nil and next(ak.Actions)~=nil
+	if Asks then ak.Duration,ak.CanClose=nil,ak.CanClose==true end
+	local al:af.NotificationComponentType={
+ID=aj.LastID-1,Icon=ak.Icon,Title=ak.Title or'Notification',Content=ak.Content,Actions=ak.
+Actions or{},Duration=ak.Duration,Radius=ak.Radius or math.round(16*ae.GlobalScale),IsFlat=ak.IsFlat~=false,CanClose=ak.
+CanClose~=false,BackgroundColor=ak.BackgroundColor or'WindowSolid',DurationColor=ak.DurationColor or
+'NotificationDuration',IconColor=ak.IconColor or'NotificationIcon',TitleColor=ak.TitleColor or'NotificationTitle',
+ContentColor=ak.ContentColor or'NotificationContent',Show=nil,Hide=nil}aj.LastID=al.ID local b,c,d,e=true,math.round(16*
+ae.GlobalScale)*2,math.round(40*ae.GlobalScale),math.round(20*ae.GlobalScale)local function f(g,h,i,j)return ae:New(
+'TextLabel',{Size=UDim2.new(1,0,0,0),AutomaticSize='Y',BackgroundTransparency=1,TextSize=h,FontFace=i,Text=g,
+TextXAlignment='Left',TextWrapped=true,ThemeTag={TextColor3=j}})end local g=al.Icon and ae.IconsModule:GetImage{Icon=al.
+Icon,IconSize=e,IconTheme=al.IconColor}or nil if g then g.AnchorPoint=Vector2.new(0.5,0.5)g.Position=UDim2.new(0.5,0,0.5
+,0)end local h,i=f(al.Title,math.round(12.4*ae.GlobalScale),ae:SetFont'SemiBold',al.TitleColor),al.Content and f(al.
+Content,math.round(10*ae.GlobalScale),ae:SetFont'Regular',al.ContentColor)or nil local j=ae:New('Frame',{Size=UDim2.new(
+1,0,0,c),Position=UDim2.new(2,0,0,0),AutomaticSize='Y',BackgroundTransparency=1},{ae:New('Frame',{Size=UDim2.new(1,0,0,0
+),AutomaticSize='Y',Name='Content',BackgroundTransparency=1},{ae:New('UICorner',{CornerRadius=UDim.new(0,al.Radius)}),ae
+:New('UIShadow',{Name='Shadow',BlurRadius=UDim.new(0,48),ThemeTag={Color='ShadowHidden'}}),ae:New('Frame',{Size=UDim2.new(1,-2
+,1,-2),AnchorPoint=Vector2.new(0.5,0.5),Position=UDim2.new(0.5,0,0.5,0),BackgroundTransparency=1},{ae:New('UICorner',{
+CornerRadius=UDim.new(0,al.Radius)})}),al.Duration and ae:New('CanvasGroup',{Size=
+UDim2.new(1,0,1,0),Name='Duration',BackgroundTransparency=1,ZIndex=9999},{ae:New('UICorner',{CornerRadius=UDim.new(0,al.
+Radius)}),ae:DynamicShape(al.Radius,'Squircle',{Name='Bar',Size=UDim2.new(0,0,0,3),ThemeTag={ImageColor3=al.
+DurationColor}})})or nil,ae:DynamicShape(al.Radius,'Squircle',{Size=UDim2.new(1,0,0,0),AutomaticSize='Y',
+BackgroundTransparency=1,Name='VStack',ThemeTag={ImageColor3=al.BackgroundColor}},{ae:New('Frame',{Name='HStack',Size=
+UDim2.new(1,0,0,0),AutomaticSize='Y',BackgroundTransparency=1},{al.Icon and ae:New('Frame',{Name='Icon',
+BackgroundTransparency=1,Size=UDim2.new(0,d,0,d)},{g})or nil,ae:New('Frame',{Name='Title',BackgroundTransparency=1,Size=
+UDim2.new(1,al.Icon and-d+((d-e)/2)or 0,1,0),AutomaticSize='Y',AnchorPoint=Vector2.new(1,0),Position=UDim2.new(1,0,0,0)}
+,{h,i,ae:New('UIListLayout',{FillDirection='Vertical',VerticalAlignment='Center',Padding=UDim.new(0,math.round(2*ae.
+GlobalScale))}),ae:New('UIPadding',{PaddingTop=UDim.new(0,math.round(9*ae.GlobalScale)),PaddingLeft=UDim.new(0,math.
+round(11*ae.GlobalScale)),PaddingRight=UDim.new(0,math.round(11*ae.GlobalScale)),PaddingBottom=UDim.new(0,math.round(9*
+ae.GlobalScale))})})}),ae:New('UIListLayout',{FillDirection='Vertical',Padding=UDim.new(0,-math.round(6*ae.GlobalScale))
+}),next(al.Actions)~=nil and ae:New('Frame',{Size=UDim2.new(1,0,0,c+2),BackgroundTransparency=1,Name='Buttons'},{ae:New(
+'UIListLayout',{FillDirection='Horizontal',HorizontalFlex='Fill',Padding=UDim.new(0,math.round(9*ae.GlobalScale)/2)}),ae
+:New('UIPadding',{PaddingTop=UDim.new(0,math.round(6*ae.GlobalScale)),PaddingLeft=UDim.new(0,math.round(6*ae.GlobalScale
+)),PaddingRight=UDim.new(0,math.round(6*ae.GlobalScale)),PaddingBottom=UDim.new(0,math.round(6*ae.GlobalScale))})})or
+nil})})})local k=ae:New('Frame',{Size=UDim2.new(1,0,0,0),BackgroundTransparency=1,Parent=aj.Container,LayoutOrder=al.ID}
+,{j})
+if g and ak.IconAnimation~=false then ac(ab.Parent.Kit).Animate(g,ak.IconAnimation or'wiggle')end
+if al.CanClose then local l=ai:New{Icon='lucide:x',Size=22,IconSize=13,AccentColor='MarkerSolid',Parent=j,Window=
+al,OnClick=function()al:Hide()end}l.HolderFrame.Position=UDim2.new(0,4,0,4)l.HolderFrame.AnchorPoint=Vector2.new(0.5,0.5
+)end ae:AddSignal(j:GetPropertyChangedSignal'AbsoluteSize',function()if b then return end k.Size=UDim2.new(1,0,0,j.AbsoluteSize.Y/(ae.UIScale*ag.Zoom.Scale))end)local function l()if next(al.Actions)==nil then return end for m,n in next,j.Content.VStack.Buttons:
+GetChildren()do if not table.find({'UIListLayout','UIPadding'},n.ClassName)then n:Destroy()end end for m,n in next,al.
+Actions do n.Parent=j.Content.VStack.Buttons n.FullWidth=true n.Window=al n.AccentColor=n.AccentColor or'StretchButton'
+
+local o=n.OnClick
+	n.OnClick=function()
+		if al.Answered then return end
+		al.Answered=not n.KeepOpen
+		if o then task.spawn(o,al)end
+		if al.Answered then al:Hide()end
+	end
+	local Made=ah:New(n)
+	ac(ab.Parent.Border):Glass{Radius=Made.Radius,Name='GlassRim',Strength=0.8,Light=true,ZIndex=5,Parent=Made.HolderFrame}
+end end
+ l() do
+	local Box=j.Content.VStack
+	local Rim=ac(ab.Parent.Border):Glass{Radius=al.Radius,Name='GlassRim',ZIndex=9998,Parent=j.Content}
+	local function Fit()Rim.Size=UDim2.new(1,0,0,math.floor(Box.AbsoluteSize.Y/(ae.UIScale*ag.Zoom.Scale)))end
+	ae:AddSignal(Box:GetPropertyChangedSignal'AbsoluteSize',Fit)
+	Fit()
+end
+function al.Show(m)if b then ae.
+TweenModule:Tween(j,0.55,{Position=UDim2.new(0,0,0,0)},Enum.EasingStyle.Quint,Enum.EasingDirection.Out):Play()ae.
+TweenModule:Tween(k,0.62,{Size=UDim2.new(1,0,0,j.AbsoluteSize.Y/(ae.UIScale*ag.Zoom.Scale))},Enum.EasingStyle.Quint,Enum.EasingDirection.Out):Play(
+)if al.Duration then ae.TweenModule:Tween(j.Content.Duration.Bar,al.Duration,{Size=UDim2.new(1,0,0,j.Content.Duration.
+Bar.Size.Y.Offset)},Enum.EasingStyle.Linear):Play()task.delay(al.Duration,function()al:Hide()end)end task.spawn(function
+()task.wait(0.62)b=false end)end end function al.Hide(m)if not b then b=true ae.TweenModule:Tween(j,0.6,{Position=UDim2.
+new(2,0,0,0)},Enum.EasingStyle.Quint,Enum.EasingDirection.Out):Play()ae.TweenModule:Tween(k,0.5,{Size=UDim2.new(1,0,0,-
+ag.Padding)},Enum.EasingStyle.Quint,Enum.EasingDirection.Out):Play()task.delay(0.6,function()if b then k:Destroy()end
+end)
+end end
+	local Enter,Leave=al.Show,al.Hide
+	local Slot,State=k,nil
+	local function Pump()
+		while#ag.Active<ag.Limit and#ag.Queue>0 do table.remove(ag.Queue,1).Start()end
+	end
+	function al.Start()
+		State='shown'
+		Slot.Visible=true
+
+if not Asks then table.insert(ag.Active,al)end
+		Enter(al)
+	end
+	function al.Show(m)
+		if State then return al end
+
+if not Asks and#ag.Active>=ag.Limit then State='waiting'
+Slot.Visible=false table.insert(ag.Queue,al)else al.Start()end
+		return al
+	end
+	function al.Hide(m)
+		if State=='waiting'then
+			table.remove(ag.Queue,table.find(ag.Queue,al))
+			State='gone'
+			Slot:Destroy()
+		elseif State=='shown'then
+			State='gone'
+			task.spawn(function()
+				while b do task.wait()end
+				Leave(al)
+
+if not Asks then table.remove(ag.Active,table.find(ag.Active,al))end
+				Pump()
+			end)
+		end
+		return al
+	end
+	al.Close=al.Hide al:Show()return al end ag.Limit,ag.Active,ag.Queue=4,{},{} return ag end
+)()end,
 [51]=function()local aa,ab,ac=a(51)local ad return(function(...)local
 ae,af=ac(ab.Parent.Parent.Parent.modules.creator),ac(ab.Parent.Parent.Parent.types)type SelectModuleType={New:(self:
 SelectModuleType,Properties:af.SelectComponentPropertiesType)->af.SelectComponentType}local ag:SelectModuleType,ah={New=
@@ -9416,7 +9579,7 @@ end)()end,
 local C,K=d(c.Parent.Parent.Parent.modules.creator),d(c.Parent.Kit)
 local TabModule,BottomButton,StretchButton,Button,Border=d(c.Parent.Tab),d(c.Parent.BottomButton),d(c.Parent.StretchButton),d(c.Parent.Button),d(c.Parent.Border)
 local Box,Hub,Tag,Language,Suggest,Setup=d(c.Parent.Box),d(c.Parent.Hub),d(c.Parent.Tag),d(c.Parent.Language),d(c.Parent.Suggest),d(c.Parent.Settings)
-local Elements=c.Parent.Parent.elements
+local Elements,Notice=c.Parent.Parent.elements,d(c.Parent.Notification)
 local f={}
 local Back,Quint,Sine=Enum.EasingStyle.Back,Enum.EasingStyle.Quint,Enum.EasingStyle.Sine
 local In,Out=Enum.EasingDirection.In,Enum.EasingDirection.Out
@@ -9584,6 +9747,7 @@ function f.New(g,h,Library)
 		if math.abs(Scale-C.UIScale)>0.001 then C:SetUIScale(Scale)end
 		Root.Position=UDim2.new(0.5,0,0.5,Bar/2/Scale)
 		Island:Fit()
+		Notice:Fit()
 	end
 	function w.SetSize(_,Value)
 		w.Size=math.clamp(tonumber(Value)or 1,0.5,2)
@@ -9701,7 +9865,7 @@ function f.New(g,h,Library)
 			local Inner=INSET
 			for _,Cell in next,Item.Cells do
 				local Mine=w.Current~=nil and w.Current.Cell==Cell
-				Cell.Shown=not Rolled and(Mine or not w.Collapsed and(not Cell.Folder or Cell.Folder.Opened))
+				Cell.Shown=not Rolled and(Mine or not w.Collapsed and(not Cell.Folder or Cell.Folder.Opened and not w.Seeking))
 				Cell.Long=Mine and Cell.Shown and Room(Cell)or 0
 				Cell.Wide=Cell.Width+Cell.Long
 				Cell.X=X+Inner
@@ -10614,7 +10778,8 @@ function f.New(g,h,Library)
 		task.delay(Seconds,Finish,false)
 		return Toast
 	end
-	function w.Notify(_,Props)return Island:Notify(Props)end
+	function w.Notify(_,Props)return Library:Notify(Props)end
+	function w.IslandProgress(_,Props)return Library:IslandProgress(Props)end
 	w.Notification=w.Notify
 	Island:SetWindow(w,h.Icon or'solar:bolt-bold',h.IconColor or w.AccentColor)
 	w.Waiting=true
@@ -11034,15 +11199,19 @@ function f.New(g,Library)
 	end
 
 	local function Draw(Note)
-		local o=Note.Options
+		local o,Live=Note.Options,Note.Live
 		local Color=o.IconColor or'IslandForeground'
 		local Title,Content=Cut(o.Title or'Notification',60),o.Content~=nil and o.Content~=''and Cut(o.Content,200)or nil
+		if Live then Title,Content=Cut(Live.Title,60),Live.Words()end
 		local Page=Layer('Note',UDim2.new(1,0,1,0))
 		Page.Once=true
-		local Slot=New('Frame',{Name='Icon',AnchorPoint=Vector2.new(0,0.5),Position=UDim2.new(0,14,0.5,0),Size=At(22,22),BackgroundTransparency=1,Parent=Page.Hold},{K.Icon(o.Icon or BELL,21,Color)})
+		local Slot=New('Frame',{Name='Icon',AnchorPoint=Vector2.new(0,0.5),Position=UDim2.new(0,14,0.5,0),Size=At(22,22),BackgroundTransparency=1,Parent=Page.Hold})
+		local Picture=K.Icon(o.Icon or BELL,21,Color)
+		if Live then Picture:Destroy()else Picture.Parent=Slot end
 		local Name=K.Text{Name='Title',Text=Title,TextSize=15,Weight='SemiBold',Color='IslandForeground',Position=At(46,0),Size=UDim2.new(0,0,1,0),TextTruncate='AtEnd',Parent=Page.Hold}
 		local Text=K.Text{Name='Content',Text=Content or'',TextSize=14,Color='IslandContent',TextXAlignment='Right',AnchorPoint=Vector2.new(1,0),Position=UDim2.new(1,-18,0,0),Size=UDim2.new(0,0,1,0),TextTruncate='AtEnd',Parent=Page.Hold}
 		function Note.Wide(Room)
+			if Live then Title,Content=Cut(Live.Title,60),#Live.Words()<4 and'100%'or Live.Words()end
 			TitleRuler.Text,TextRuler.Text=Title,Content or''
 			local One,Two=Long(TitleRuler)+2,Content and Long(TextRuler)+2 or 0
 			local Free=math.min(Room,560)-46-18-(Content and 12 or 0)
@@ -11054,6 +11223,15 @@ function f.New(g,Library)
 		end
 		Note.Page=Page
 		Page:Fade(true,0.1)
+		if Live then
+			Live.Draw(Slot,Name,Text)
+			return
+		end
+		if o.IconAnimation==false then return end
+		if o.IconAnimation then
+			task.delay(0.3,function()if not Note.Gone and Picture.Parent then K.Animate(Picture,o.IconAnimation)end end)
+			return
+		end
 		task.spawn(function()
 			task.wait(0.35)
 			for _,Angle in next,{-16,14,-10,7,0}do
@@ -11064,7 +11242,8 @@ function f.New(g,Library)
 		end)
 	end
 	local Busy=false
-	local function Next()
+	local Next
+	function Next()
 		if Busy or i.Hush or i.Gone or i.State=='Panel'or#i.Queue==0 then return end
 		Busy=true
 		task.spawn(function()
@@ -11074,18 +11253,34 @@ function f.New(g,Library)
 					i.Current=Note
 					Draw(Note)
 					Turn'Note'
+					local Live,Age=Note.Live,0
 					local Left=(Note.Options.Duration or 3)+0.4
 					while Left>0 and not Note.Gone and not i.Gone and i.State=='Note'do
-						Left-=task.wait(0.05)or 0.05
-						if#i.Queue>1 then Left=math.min(Left,1.2)end
+						local Gone=task.wait(0.05)or 0.05
+						Age+=Gone
+						if not Live then
+							Left-=Gone
+							if#i.Queue>1 then Left=math.min(Left,1.2)end
+						elseif Live.Finished then
+							Live.Left-=Gone
+							Left=Live.Left
+						elseif#i.Queue>0 and Age>(i.Queue[1].Live and 3 or 0.8)then
+							break
+						end
 					end
-					Note.Gone=true
 					Note.Page:Fade(false)
+					if Live then Live.Off()end
+					if Live and Left>0 and not Note.Gone and not i.Gone then
+						table.insert(i.Queue,Note)
+					else
+						Note.Gone=true
+					end
 				end
 			end
 			i.Current=nil
 			Busy=false
 			if i.State=='Note'and not i.Gone then Turn'Rest'end
+			if#i.Queue>0 then Next()end
 		end)
 	end
 
@@ -11093,6 +11288,7 @@ function f.New(g,Library)
 		o=type(o)=='table'and table.clone(o)or{Title=tostring(o)}
 		local Note={Options=o,Title=o.Title,Content=o.Content,Gone=false}
 		function Note.Close(_)Note.Gone=true return Note end
+		Note.Hide=Note.Close
 		if o.History~=false then Record(o)end
 		if i.State~='Panel'then
 			table.insert(i.Queue,Note)
@@ -11100,10 +11296,89 @@ function f.New(g,Library)
 		end
 		return Note
 	end
+	function i.Log(_,o)
+		Record(o)
+		if i.State~='Rest'or i.Hush or i.Gone then return i end
+		if BellOut then
+			Count()
+			Swing()
+		else
+			Split(true)
+		end
+		return i
+	end
+	function i.Progress(_,o)
+		o=type(o)=='table'and table.clone(o)or{Title=tostring(o)}
+		local j={Title=o.Title or'Loading',Min=o.Min or 0,Max=o.Max or 100,Finished=false,Left=1.8}
+		j.Value=math.clamp(o.Value or j.Min,j.Min,j.Max)
+		local Color,Mark,Final=o.AccentColor or'Primary',o.Icon or'solar:download-minimalistic-bold',nil
+		local Ring,Label,Count
+		local Note={Options=o,Title=j.Title,Gone=false,Live=j}
+		local function Part()return j.Max>j.Min and math.clamp((j.Value-j.Min)/(j.Max-j.Min),0,1)or 0 end
+		function j.Words()return Final or math.floor(Part()*100+0.0001)..'%'end
+		local function Icon()
+			local Old=Ring.Frame:FindFirstChild'Mark'
+			if Old then Old:Destroy()end
+			local Sign=K.Icon(Mark,14,Color)
+			Sign.Name,Sign.Parent='Mark',Ring.Frame
+			return Sign
+		end
+		function j.Draw(Slot,Name,Text)
+			Ring,Label,Count=K.Ring{Size=28,Thickness=3,Color=Color,Parent=Slot},Name,Text
+			Ring.Frame.AnchorPoint,Ring.Frame.Position=Vector2.new(0.5,0.5),UDim2.new(0.5,0,0.5,0)
+			Count.Name='Raw'
+			Icon()
+			K.Paint(Count,'TextColor3',Color,0.01)
+			Ring:Set(0,0)
+			Ring:Set(Part(),0.5)
+		end
+		function j.Off()Ring=nil end
+		local function Show(Time)
+			if not Ring then return end
+			Ring:Set(Part(),Time or 0.3)
+			Label.Text,Count.Text=Cut(j.Title,60),j.Words()
+			if i.State=='Note'and i.Current==Note then Place(0.35)end
+		end
+		local function Stop(Good,Text)
+			if j.Finished or Note.Gone then return j end
+			j.Finished=true
+			j.Left=o.Stay or 1.8
+			Color,Mark=Good and'Green'or'Red',Good and'solar:check-circle-bold'or'solar:close-circle-bold'
+			Final=Text or Good and(o.DoneTitle or'Done')or(o.FailTitle or'Failed')
+			if Good then j.Value=j.Max end
+			if Ring then
+				Ring:Paint(Color)
+				K.Paint(Count,'TextColor3',Color,0.3)
+				local Grow=New('UIScale',{Scale=0.4,Parent=Icon()})
+				K.Tween(Grow,0.5,{Scale=1},Back)
+			end
+			Show(0.4)
+			if o.History~=false then Record{Title=j.Title,Content=Final,Icon=Mark,IconColor=Color}end
+			if Good and o.OnFinish then task.spawn(o.OnFinish)end
+			return j
+		end
+		function j.Set(_,Value,Title)
+			if j.Finished then return j end
+			if Title then j.Title=Title end
+			j.Value=math.clamp(tonumber(Value)or j.Value,j.Min,j.Max)
+			if j.Value>=j.Max then return Stop(true)end
+			Show()
+			return j
+		end
+		function j.Add(_,Value)return j:Set(j.Value+(Value or 1))end
+		function j.SetTitle(_,Title)return j:Set(j.Value,Title)end
+		function j.Finish(_,Text)return Stop(true,Text)end
+		function j.Fail(_,Text)return Stop(false,Text)end
+		function j.Close()Note.Gone=true return j end
+		j.Hide,j.Destroy=j.Close,j.Close
+		table.insert(i.Queue,Note)
+		Next()
+		return j
+	end
 	function i.Open()
 		if i.State=='Panel'or i.Gone then return i end
-		table.clear(i.Queue)
-		if i.Current then i.Current.Gone=true end
+		for Index=#i.Queue,1,-1 do if not i.Queue[Index].Live then table.remove(i.Queue,Index)end end
+		if i.Current and not i.Current.Live then i.Current.Gone=true end
 		i.Unread=0
 		Fill()
 		Turn'Panel'
@@ -11112,6 +11387,7 @@ function f.New(g,Library)
 	function i.Close()
 		if i.State~='Panel'then return i end
 		Turn'Rest'
+		task.delay(0.6,Next)
 		return i
 	end
 	function i.Clear()
@@ -11132,6 +11408,7 @@ function f.New(g,Library)
 			local Rest=Root.Position
 			Root.Position=Rest-At(0,60)
 			K.Tween(Root,0.7,{Position=Rest},Back)
+			if#i.Queue==0 and i.State=='Rest'and#i.List>0 then Split(true)end
 			Next()
 		end
 		return i
@@ -11170,6 +11447,10 @@ function f.New(g,Library)
 	C:AddSignal(Pill.MouseButton1Click,function()
 		if i.State=='Note'and i.Current then
 			local Note=i.Current
+			if Note.Live then
+				if Note.Options.OnClick then task.spawn(Note.Options.OnClick,Note.Live)elseif i.Window then i.Window:Toggle()end
+				return
+			end
 			if Note.Options.OnClick then task.spawn(Note.Options.OnClick,Note)end
 			Note.Gone=true
 		elseif i.State=='Rest'and i.Window then
@@ -13339,7 +13620,7 @@ end)()end,
 [62]=function()local b,c,d=a(62)local e return(function(...)
 return{IconsType='lucide',Icons={lucide=d(c.Parent.lucide.dist.Icons),solar=d(c.Parent.solar.dist.Icons)}}
 end)()end,
-[108]=function()return{}end},{{1,2,{'windui-3'},{{103,2,{'themes'},{{107,2,{'Light'}},{105,2,{'Emerald'}},{104,2,{'Dark'}},{106,2,{'Fallbacks'}}}},{60,1,{'modules'},{{61,1,{'Icons'},{{80,1,{'solar'},{{81,1,{'dist'},{{82,2,{'Icons'}}}}}},{74,1,{'lucide'},{{75,1,{'dist'},{{76,2,{'Icons'}}}}}},{62,2,{'Main-v2'}}}},{85,2,{'creator'},{{97,2,{'Signal'}},{91,2,{'FileSystem'}},{89,2,{'Drag'}},{94,2,{'Language'}},{95,2,{'New'}},{96,2,{'Services'}},{87,2,{'Color'}},{88,2,{'DefaultProperties'}},{90,2,{'DynamicShape'}},{93,2,{'Icons'}},{100,2,{'Tween'}},{92,2,{'Highlighter'}},{98,2,{'Text'}},{99,2,{'Theme'}},{86,2,{'CloneRef'}}}},{101,2,{'refraction'}}}},{108,2,{'types'}},{2,1,{'components'},{{12,2,{'elements'},{{20,2,{'Dropdown'}},{29,2,{'Slider'}},{31,2,{'Switch'}},{14,2,{'Button'}},{18,2,{'Colorpicker'}},{28,2,{'Progress'}},{126,2,{'Stat'}},{135,2,{'Ring'}},{138,2,{'Graph'}},{141,2,{'Discord'}},{142,2,{'Card'}},{202,2,{'Wheel'}},{203,2,{'Buttons'}},{204,2,{'Choice'}},{205,2,{'Text'}},{206,2,{'Roll'}},{207,2,{'Stepper'}},{208,2,{'SlideConfirm'}},{209,2,{'MiniLine'}},{210,2,{'Skeleton'}},{211,2,{'Status'}},{212,2,{'Swipe'}},{213,2,{'Confirm'}},{214,2,{'LoadButton'}},{215,2,{'Link'}},{216,2,{'Search'}},{217,2,{'Alert'}},{218,2,{'Configs'}},{219,2,{'Themes'}}}},{34,1,{'ui'},{{54,2,{'Switch'}},{44,2,{'Element'}},{125,2,{'Kit'}},{39,2,{'Button'}},{38,2,{'BottomButton'}},{53,2,{'StretchButton'}},{55,2,{'Tab'}},{56,2,{'Tag'}},{59,2,{'Window'}},{4,2,{'Island'}},{201,2,{'Box'}},{151,2,{'Words'}},{152,2,{'Auto'}},{153,2,{'Language'}},{222,2,{'Hub'}},{223,2,{'Settings'}},{224,2,{'Suggest'}},{42,2,{'Colorpicker'}},{51,2,{'Select'}},{46,2,{'Input'}},{47,2,{'KeySystem'}},{48,2,{'Modal'}},{145,2,{'Store'}},{37,2,{'Border'}},{57,2,{'Tooltip'}},{52,2,{'Slider'}},{43,2,{'Dropdown'}},{45,2,{'Image'}}}}}}}}},'3.0.0','windui_runtime',string,task,setmetatable,error,next,table,unpack,
+[108]=function()return{}end},{{1,2,{'windui-3'},{{103,2,{'themes'},{{107,2,{'Light'}},{105,2,{'Emerald'}},{104,2,{'Dark'}},{106,2,{'Fallbacks'}}}},{60,1,{'modules'},{{61,1,{'Icons'},{{80,1,{'solar'},{{81,1,{'dist'},{{82,2,{'Icons'}}}}}},{74,1,{'lucide'},{{75,1,{'dist'},{{76,2,{'Icons'}}}}}},{62,2,{'Main-v2'}}}},{85,2,{'creator'},{{97,2,{'Signal'}},{91,2,{'FileSystem'}},{89,2,{'Drag'}},{94,2,{'Language'}},{95,2,{'New'}},{96,2,{'Services'}},{87,2,{'Color'}},{88,2,{'DefaultProperties'}},{90,2,{'DynamicShape'}},{93,2,{'Icons'}},{100,2,{'Tween'}},{92,2,{'Highlighter'}},{98,2,{'Text'}},{99,2,{'Theme'}},{86,2,{'CloneRef'}}}},{101,2,{'refraction'}}}},{108,2,{'types'}},{2,1,{'components'},{{12,2,{'elements'},{{20,2,{'Dropdown'}},{29,2,{'Slider'}},{31,2,{'Switch'}},{14,2,{'Button'}},{18,2,{'Colorpicker'}},{28,2,{'Progress'}},{126,2,{'Stat'}},{135,2,{'Ring'}},{138,2,{'Graph'}},{141,2,{'Discord'}},{142,2,{'Card'}},{202,2,{'Wheel'}},{203,2,{'Buttons'}},{204,2,{'Choice'}},{205,2,{'Text'}},{206,2,{'Roll'}},{207,2,{'Stepper'}},{208,2,{'SlideConfirm'}},{209,2,{'MiniLine'}},{210,2,{'Skeleton'}},{211,2,{'Status'}},{212,2,{'Swipe'}},{213,2,{'Confirm'}},{214,2,{'LoadButton'}},{215,2,{'Link'}},{216,2,{'Search'}},{217,2,{'Alert'}},{218,2,{'Configs'}},{219,2,{'Themes'}}}},{34,1,{'ui'},{{54,2,{'Switch'}},{44,2,{'Element'}},{125,2,{'Kit'}},{39,2,{'Button'}},{38,2,{'BottomButton'}},{53,2,{'StretchButton'}},{55,2,{'Tab'}},{56,2,{'Tag'}},{59,2,{'Window'}},{4,2,{'Island'}},{201,2,{'Box'}},{151,2,{'Words'}},{152,2,{'Auto'}},{153,2,{'Language'}},{222,2,{'Hub'}},{223,2,{'Settings'}},{224,2,{'Suggest'}},{42,2,{'Colorpicker'}},{51,2,{'Select'}},{49,2,{'Notification'}},{46,2,{'Input'}},{47,2,{'KeySystem'}},{48,2,{'Modal'}},{145,2,{'Store'}},{37,2,{'Border'}},{57,2,{'Tooltip'}},{52,2,{'Slider'}},{43,2,{'Dropdown'}},{45,2,{'Image'}}}}}}}}},'3.0.0','windui_runtime',string,task,setmetatable,error,next,table,unpack,
 coroutine,script,type,require,pcall,tostring,tonumber,_VERSION local av,aw,ax,ay,az,aA,aB=aj.insert,aj.remove,aj.freeze
 or function(av)return av end,am.wrap,ae.sub,ae.match,ae.gmatch if at and az(at,1,4)=='Lune'then local aC,aD=aq(ap,
 '@lune/task')if aC and aD then af=aD end end local aC=af and af.defer local aD,aE,aF,aG,aH,aI,aJ,aK,aL=aC or function(aD
