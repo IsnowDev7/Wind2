@@ -97,7 +97,7 @@ function g.Glass(h,i)
 not i.Light and f:New('UIShadow',{BlurRadius=UDim.new(0,i.Blur or 12),ShowBehindParent=false,Color=Color3.fromHex'#000000',Transparency=0.4})or nil,
 	})
 	for _,Layer in next,
-{{1.4,0.07}}
+{{1.4,i.Power or 0.07}}
 do
 		f:DynamicShape(i.Radius,'SquircleStroke_Inner_'..Layer[1],{Name='Glow',Size=UDim2.new(1,0,1,0),ImageColor3=Color3.fromHex'#ffffff',
 ImageTransparency=1-Layer[2]
@@ -752,7 +752,7 @@ do
 		if not g.Parent then return end
 		local Alone=not Grouped()
 		if Alone and not Rim then
-			Rim=ac(ab.Parent.Border):Glass{Radius=aj.Radius,Name='GlassRim',Light=true,ZIndex=5,Parent=g}
+			Rim=ac(ab.Parent.Border):Glass{Radius=aj.Radius,Name='GlassRim',Light=true,Power=0.14,ZIndex=5,Parent=g}
 			Fit()
 		end
 		if Rim then Rim.Visible=Alone end
@@ -5979,7 +5979,7 @@ function f.New(g,h)
 		New('UIGradient',{Rotation=90,Transparency=NumberSequence.new{NumberSequenceKeypoint.new(0,0.1),NumberSequenceKeypoint.new(1,0.45)}}),
 	})
 	local Glow=K.Glow(Card,Radius,{ZIndex=2})
-	d(c.Parent.Parent.ui.Border):Glass{Radius=Radius,Name='GlassRim',Strength=0.8,ZIndex=3,Parent=Card}
+	d(c.Parent.Parent.ui.Border):Glass{Radius=Radius,Name='GlassRim',Light=true,Power=0.14,ZIndex=3,Parent=Card}
 	local Content=New('Frame',{Name='Content',Size=UDim2.new(1,0,1,0),BackgroundTransparency=1,ZIndex=4,Parent=Card},{
 		New('UIPadding',{PaddingTop=UDim.new(0,Pad),PaddingBottom=UDim.new(0,Pad),PaddingLeft=UDim.new(0,10),PaddingRight=UDim.new(0,10)}),
 	})
@@ -8136,11 +8136,106 @@ local WIDTH,HEIGHT=980,604
 local TOP,BAR,GAP,RADIUS,GRID,BLEED=60,54,12,30,470,60
 local CELL,SPACE,INSET=42,4,6
 local HEAD,EDGE=40,12
+local RIM=0.14
 local Slots={'Left','Top','Right','Middle','Wide','Bottom','Small'}
 local Places={
 	Small={0,0,290,98},Left={0,110,290,360},Top={302,0,466,210},Right={780,0,200,210},
 	Middle={302,222,227,248},Wide={541,222,439,134},Bottom={541,368,439,102},
 }
+local function Plan(Seed)
+	local function Pick(Low,High)
+		Seed=Seed*16807%2147483647
+		return Low+Seed%(High-Low+1)
+	end
+	for _=1,3 do Pick(0,1)end
+	local Plan={}
+	local function Stack(X,Y,Wide,High,Names,First)
+		local Second=High-GAP-First
+		if Pick(0,1)==1 then Names={Names[2],Names[1]}First,Second=Second,First end
+		Plan[Names[1]]={X,Y,Wide,First}
+		Plan[Names[2]]={X,Y+First+GAP,Wide,Second}
+	end
+	if Pick(0,1)==0 then
+		local Side=Pick(288,326)
+		local Main=WIDTH-GAP-Side
+		local Flip=Pick(0,1)==1
+		local X=Flip and Main+GAP or 0
+		local Start=Flip and 0 or Side+GAP
+		Stack(X,0,Side,GRID,{'Small','Left'},Pick(98,128))
+		local High=Pick(200,209)
+		local Low=GRID-GAP-High
+		local HighY,LowY=0,High+GAP
+		if Pick(0,1)==1 then HighY,LowY=Low+GAP,0 end
+		local Slim=Pick(190,224)
+		local Big=Main-GAP-Slim
+		local Swap=Pick(0,1)==1
+		Plan.Right={Start+(Swap and 0 or Big+GAP),HighY,Slim,High}
+		Plan.Top={Start+(Swap and Slim+GAP or 0),HighY,Big,High}
+		Slim=Pick(206,250)
+		Big=Main-GAP-Slim
+		Swap=Pick(0,1)==1
+		Plan.Middle={Start+(Swap and Big+GAP or 0),LowY,Slim,Low}
+		Stack(Start+(Swap and 0 or Slim+GAP),LowY,Big,Low,{'Wide','Bottom'},Pick(134,Low-GAP-102))
+	else
+		local Wide={A=Pick(288,304),C=Pick(204,232)}
+		Wide.B=WIDTH-GAP*2-Wide.A-Wide.C
+		local Orders={'ABC','ACB','BAC','BCA','CAB','CBA'}
+		local X=0
+		for Name in string.gmatch(Orders[Pick(1,6)],'.')do
+			local W=Wide[Name]
+			if Name=='A'then
+				Stack(X,0,W,GRID,{'Small','Left'},Pick(98,128))
+			elseif Name=='C'then
+				Stack(X,0,W,GRID,{'Right','Middle'},Pick(200,224))
+			else
+				local Top,Low=Pick(200,208),Pick(134,138)
+				local Rest=GRID-GAP*2-Top-Low
+				local Rows={{'Top',Top},{'Wide',Low},{'Bottom',Rest}}
+				for Index=3,2,-1 do
+					local Other=Pick(1,Index)
+					Rows[Index],Rows[Other]=Rows[Other],Rows[Index]
+				end
+				local Y=0
+				for _,Row in next,Rows do
+					Plan[Row[1]]={X,Y,W,Row[2]}
+					Y+=Row[2]+GAP
+				end
+			end
+			X+=W+GAP
+		end
+	end
+	return Plan
+end
+local function Match(Old,New)
+	local Best,Found=math.huge,nil
+	local Used,Map={},{}
+	local function Try(Order,Cost)
+		if Cost>=Best then return end
+		if Order>#Slots then
+			Best,Found=Cost,table.clone(Map)
+			return
+		end
+		local From=Old[Order]
+		for _,Name in next,Slots do
+			if not Used[Name]then
+				local To=New[Name]
+				local X,Y=To[1]+To[3]/2-From[1]-From[3]/2,To[2]+To[4]/2-From[2]-From[4]/2
+				Used[Name],Map[Order]=true,Name
+				Try(Order+1,Cost+X*X+Y*Y)
+				Used[Name]=nil
+			end
+		end
+	end
+	Try(1,0)
+	return Found
+end
+local function Far(One,Two)
+	local Sum=0
+	for _,Name in next,Slots do
+		for Index=1,4 do Sum+=math.abs(One[Name][Index]-Two[Name][Index])end
+	end
+	return Sum
+end
 local function New(...)return C:New(...)end
 local function Icon(...)return K.Icon(...)end
 local function At(X,Y)return UDim2.fromOffset(X,Y)end
@@ -8255,10 +8350,10 @@ function f.New(g,h,Library)
 		for Index=1,2 do
 			Stages[Index]=New('CanvasGroup',{Name='Stage',Size=UDim2.new(1,0,1,0),BackgroundTransparency=1,GroupTransparency=1,Visible=false,Parent=Shell},{New('Frame',{Name='Slide',Size=UDim2.new(1,0,1,0),BackgroundTransparency=1})})
 		end
-		Shells[Order]={Name=Name,Frame=Shell,Motion=Motion,Stages=Stages}
+		Shells[Order]={Order=Order,Name=Name,Frame=Shell,Motion=Motion,Stages=Stages}
 	end
 	local function Home(Item)
-		local Place=Places[Item.Name]
+		local Place=w.Current and w.Current.Places[w.Current.Map[Item.Order]]or Places[Item.Name]
 		return At(Place[1],Place[2]),At(Place[3],Place[4])
 	end
 
@@ -8463,16 +8558,15 @@ function f.New(g,h,Library)
 		return w
 	end
 
-	local function MakeCard(Order)
+	local function MakeCard(Order,Place,Name)
 		local Shell=Shells[Order]
-		local W,Free=Places[Shell.Name][3],Places[Shell.Name][4]-HEAD-EDGE
-		local Card={Name=Shell.Name,Elements={}}
-		local Page=New('Frame',{Name='Page',Size=UDim2.new(1,0,1,0),BackgroundTransparency=1,Visible=false,Parent=Shell.Frame})
+		local W,Free=Place[3],Place[4]-HEAD-EDGE
+		local Card={Name=Name,Elements={}}
+		local Page=New('Frame',{Name='Page',Size=At(W,Place[4]),BackgroundTransparency=1,Visible=false,Parent=Shell.Frame})
 		local Label=K.Text{Name='Title',Text='',TextSize=17,Weight='SemiBold',Color='Foreground',Position=At(24,14),Size=UDim2.new(1,-48,0,20),TextTruncate='AtEnd',Parent=Page}
 		local List=New('ScrollingFrame',{Name='List',Position=At(EDGE,HEAD),Size=UDim2.new(1,-EDGE*2,1,-HEAD-EDGE),BackgroundTransparency=1,BorderSizePixel=0,ScrollingDirection='Y',ScrollBarThickness=0,CanvasSize=UDim2.new(),AutomaticCanvasSize='Y',Parent=Page},{
 			New('UIListLayout',{FillDirection='Vertical',HorizontalAlignment='Center',Padding=UDim.new(0,4)}),
 		})
-		List:SetAttribute('WindUIBoxGroup',true)
 		Card.Holder,Card.List=Shell.Frame,List
 		local Narrow=W<380
 		Card.Page,Card.Label=Page,Label
@@ -8589,6 +8683,18 @@ function f.New(g,h,Library)
 		return Card
 	end
 
+	local function Shift(Time)
+		for _,Item in next,Shells do
+			local Spot,Size=Home(Item)
+			if Time<=0 then
+				C.TweenModule:StopTween(Item.Frame,'Size')
+				Item.Frame.Position,Item.Frame.Size=Spot,Size
+			else
+				K.Tween(Item.Frame,Time,{Position=Spot})
+				K.Tween(Item.Frame,Time,{Size=Size})
+			end
+		end
+	end
 	local Flip=0
 	local function Settle()
 		for Order,Item in next,Shells do
@@ -8614,15 +8720,18 @@ function f.New(g,h,Library)
 		w:ShowProfile(false)
 		if not Last or not w.Opened then
 			Arrange(0)
+			Shift(0)
 			return Settle()
 		end
 		local Side=Tab.Cell.Rank>Last.Cell.Rank and 1 or-1
 		if w.Collapsed then Arrange(0.35,Quint)else PlaceMarker(function(Object,Goal)K.Tween(Object,0.4,Goal)end)end
+		Shift(0.55)
 		for Order,Item in next,Shells do
 			local function Play(Card,Stage,Show)
 				if#Card.Elements==0 and Card.Label.Text==''then Card.Page.Visible=Show return end
 				local Slide=Stage.Slide
 				Card.Page.Parent=Slide
+				Stage.Size=Card.Page.Size
 				Stage.GroupTransparency=Show and 1 or 0
 				Slide.Position=Show and At(26*Side,0)or At(0,0)
 				Stage.Visible=true
@@ -8658,12 +8767,37 @@ function f.New(g,h,Library)
 		Tab.Cell=AddCell(Key,{Frame=Tab.HolderFrame,Icon=Shown})
 		Tab.HolderFrame.ClipsDescendants=true
 		table.insert(w.Tabs,Tab)
-		for Order,Name in next,Slots do
-			local Card=MakeCard(Order)
+		local Layout=Props.Layout or h.Layout or'Random'
+		if Layout=='Classic'then
+			Tab.Places=Places
+		elseif tonumber(Layout)then
+			Tab.Layout=math.max(math.floor(tonumber(Layout))%2147483646,1)
+			Tab.Places=Plan(Tab.Layout)
+		else
+			local Best=-1
+			for _=1,12 do
+				local Seed=math.random(1,99999)
+				local Try,Near=Plan(Seed),math.huge
+				for _,Other in next,w.Tabs do
+					if Other~=Tab then Near=math.min(Near,Far(Try,Other.Places))end
+				end
+				if Near>Best then Best,Tab.Layout,Tab.Places=Near,Seed,Try end
+			end
+		end
+		local First=w.Tabs[1]
+		if First==Tab then
+			Tab.Map=table.clone(Slots)
+		else
+			local Old={}
+			for Order,Name in next,First.Map do Old[Order]=First.Places[Name]end
+			Tab.Map=Match(Old,Tab.Places)
+		end
+		for Order,Name in next,Tab.Map do
+			local Card=MakeCard(Order,Tab.Places[Name],Name)
 			Tab.Cards[Order],Tab[Name]=Card,Card
 		end
 		function Tab.Card(_,Slot)
-			local Card=type(Slot)=='table'and(Tab[Slot.Slot]or Tab.Cards[Slot.Slot])or Tab.Cards[Slot]or Tab[Slot]
+			local Card=type(Slot)=='table'and(Tab[Slot.Slot]or Tab[Slots[Slot.Slot]])or Tab[Slots[Slot]or Slot]
 			assert(Card,'[WindUI 3] This card does not exist. Use Small, Left, Top, Right, Middle, Wide or Bottom.')
 			if type(Slot)=='table'and Slot.Title then Card:SetTitle(Slot.Title)end
 			return Card
@@ -8691,9 +8825,10 @@ function f.New(g,h,Library)
 		local Time=State and 0.6 or 0.26
 		local Style,Way=State and Back or Quint,State and Out or In
 		K.Tween(Fade,State and 0.4 or Time,{GroupTransparency=State and 0 or 1},Sine,Out)
-		local function Slide(Object,Rest,Offset,Wait)
+		local function Slide(Object,Rest,Offset,Wait,Item)
 			if State then Object.Position=Rest+Offset end
 			task.delay(State and Wait or 0,function()
+				if Item then Rest=Home(Item)end
 				if Mine==Turn then K.Tween(Object,Time,{Position=State and Rest or Rest+Offset},Style,Way)end
 			end)
 		end
@@ -8713,9 +8848,11 @@ function f.New(g,h,Library)
 			Arrange(0.24,Quint,In)
 		end
 		for Order,Item in next,Shells do
-			local Rest,Place=Home(Item),Places[Item.Name]
-			local Wait=0.05+Place[2]/GRID*0.26+Place[1]/WIDTH*0.16
-			Slide(Item.Frame,Rest,At(0,State and 44 or 24),Wait)
+			local Rest,Size=Home(Item)
+			C.TweenModule:StopTween(Item.Frame,'Size')
+			Item.Frame.Size=Size
+			local Wait=0.05+Rest.Y.Offset/GRID*0.26+Rest.X.Offset/WIDTH*0.16
+			Slide(Item.Frame,Rest,At(0,State and 44 or 24),Wait,Item)
 			if State then
 				Item.Motion.Pop(0.86,0.7+Wait)
 			else
@@ -8787,6 +8924,7 @@ function f.New(g,h,Library)
 		Mark.Parent=Ring.Frame
 		local Action=New('Frame',{Name='Undo',AnchorPoint=Vector2.new(1,0.5),Position=UDim2.new(1,-8,0.5,0),Size=At(78,38),BackgroundTransparency=1})
 		C:DynamicShape(19,'Squircle',{Name='Face',Size=UDim2.new(1,0,1,0),ThemeTag={ImageColor3='Soft'},Parent=Action})
+		Border:Glass{Radius=19,Name='GlassRim',Light=true,Power=RIM,ZIndex=3,Parent=Action}
 		K.Text{Name='Title',Text=Props.ButtonTitle or'Undo',TextSize=17,Weight='SemiBold',Color='Foreground',TextXAlignment='Center',Size=UDim2.new(1,0,1,0),ZIndex=2,Parent=Action}
 		local Shell,Motion=Glass(999,{Name='UndoBar',Size=At(260,BAR),AnchorPoint=Vector2.new(0.5,1),Position=UDim2.new(0.5,0,1,0),ZIndex=60,Parent=Root},{Ring.Frame,Label,Action},'MarkerSolid')
 		local function Measure()Shell.Size=At(58+math.ceil(Label.AbsoluteSize.X/C.UIScale)+22+78+8,BAR)end
@@ -9373,15 +9511,17 @@ end
 return f
 end)()end,
 [201]=function()local b,c,d=a(201)local e return(function(...)
-local K=d(c.Parent.Kit)
+local K,Border=d(c.Parent.Kit),d(c.Parent.Border)
 local C=K.C
 local f={}
+function f.Rim(g,Parent,Radius,ZIndex)return Border:Glass{Radius=Radius,Name='GlassRim',Light=true,Power=0.14,ZIndex=ZIndex or 5,Parent=Parent}end
 function f.New(g,h,Name,Height,Plain)
 	local i={__type=Name,Title=h.Title,Content=h.Content}
 	local Holder=C:New('Frame',{Name=Name,Size=UDim2.new(1,0,0,Height),BackgroundTransparency=1,Parent=h.Parent})
 	if not Plain then
 		C:DynamicShape(h.Window.ElementRadius,'Squircle',{Name='Back',Size=UDim2.new(1,0,1,0),ZIndex=0,ThemeTag={ImageColor3='Soft'},Parent=Holder})
 	end
+	if not Plain then f:Rim(Holder,h.Window.ElementRadius,30)end
 	i.Holder,i.Frame=Holder,Holder
 	return i,Holder
 end
@@ -9434,7 +9574,7 @@ function f.New(g,h)
 		K.Text{Name='Title',Text=h.Title,TextSize=18,Position=UDim2.fromOffset(14,0),Size=UDim2.new(1,-(h.Width or 118)-28,1,0),TextWrapped=true,Parent=Holder}
 	end
 	local Drum=C:New('Frame',{Name='Drum',Active=true,AnchorPoint=Vector2.new(1,0.5),Position=UDim2.new(1,-6,0.5,0),Size=Side,BackgroundTransparency=1,ClipsDescendants=true,Parent=Holder})
-	C:DynamicShape(14,'Squircle',{Name='Middle',AnchorPoint=Vector2.new(0.5,0.5),Position=UDim2.new(0.5,0,0.5,0),Size=UDim2.new(1,0,0,38),ZIndex=1,ThemeTag={ImageColor3='Soft'},Parent=Drum})
+	C:DynamicShape(14,'Squircle',{Name='Middle',AnchorPoint=Vector2.new(0.5,0.5),Position=UDim2.new(0.5,0,0.5,0),Size=UDim2.new(1,0,0,38),ZIndex=1,ThemeTag={ImageColor3='Soft'},Parent=Drum},{Box:Rim(nil,14)})
 	local Labels,Shown={},{}
 	for Slot=1,SLOTS do
 		Labels[Slot]=K.Text{Name='Row',Text='',TextXAlignment='Center',Weight='SemiBold',AnchorPoint=Vector2.new(0.5,0.5),Size=UDim2.new(1,0,0,ROW),ZIndex=2,Parent=Drum}
@@ -9562,6 +9702,7 @@ function f.New(g,h)
 		local X,Y=(Index-1)%Across,(Index-1)//Across
 		local Shell=C:New('Frame',{Name='Cell',AnchorPoint=Vector2.new(0.5,0.5),Position=UDim2.new((X+0.5)/Across,GAP*(X-(Across-1)/2)/Across,0,Y*(CELL+GAP)+CELL/2),Size=UDim2.new(1/Across,-GAP*(Across-1)/Across,0,CELL),BackgroundTransparency=1,Parent=Holder})
 		local Face=C:DynamicShape(h.Window.ElementRadius,'Squircle',{Name='Face',Size=UDim2.new(1,0,1,0),ThemeTag={ImageColor3='Soft'},Parent=Shell})
+		Box:Rim(Shell,h.Window.ElementRadius)
 		local Icon
 		if Item.Icon then
 			Icon=K.Icon(Item.Icon,19,'DockIcon')
@@ -9635,7 +9776,8 @@ function f.New(g,h)
 	end
 	local Track=C:New('Frame',{Name='Track',Position=UDim2.fromOffset(5,Top),Size=UDim2.new(1,-10,0,37),BackgroundTransparency=1,Parent=Holder})
 	C:DynamicShape(14,'Squircle',{Name='Rail',Size=UDim2.new(1,0,1,0),ThemeTag={ImageColor3='Soft'},Parent=Track})
-	local Marker=C:DynamicShape(12,'Squircle',{Name='Marker',Position=UDim2.new(0,3,0,3),Size=UDim2.new(1/Count,-6,1,-6),ZIndex=2,ThemeTag={ImageColor3=Accent},Parent=Track})
+	Box:Rim(Track,14)
+	local Marker=C:DynamicShape(12,'Squircle',{Name='Marker',Position=UDim2.new(0,3,0,3),Size=UDim2.new(1/Count,-6,1,-6),ZIndex=2,ThemeTag={ImageColor3=Accent},Parent=Track},{Box:Rim(nil,12)})
 	local Labels={}
 	local Turn=0
 	local function Pick(Index,Quiet)
