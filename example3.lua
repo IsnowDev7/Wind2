@@ -1,11 +1,40 @@
 local WindUI = loadstring(game:HttpGet(
-    "https://raw.githubusercontent.com/IsnowDev7/Wind2/548bf9b3ce3bd5ac224ed0a5cd39874c43140e02/windUI3"
+    "https://raw.githubusercontent.com/IsnowDev7/Wind2/57901d78b806fcfd4c2de85b89866aa58751e0c1/windUI3"
 ))()
 
 local Players = game:GetService("Players")
 local TeleportService = game:GetService("TeleportService")
 local LocalPlayer = Players.LocalPlayer
 local Picture = "https://i.imgur.com/kd65fBV.jpeg"
+
+WindUI:Localization({
+    Default = "en-us",
+    OnContinue = function(language)
+        print("Language:", language)
+    end,
+}):Wait()
+
+local Accepted = WindUI:KeySystem({
+    Title = "Wind UI 3",
+    Author = "Key system",
+    Body = "Enter the key to open the hub. The key for this example is: wind",
+    Icon = "solar:bolt-bold",
+    GetKey = "https://example.com",
+    SuccessTitle = "Key accepted",
+    Sound = true,
+
+    Thumbnail = {
+        Image = Picture,
+    },
+
+    OnKey = function(key)
+        return key == "wind"
+    end,
+}):Wait()
+
+if not Accepted then
+    return
+end
 
 local Window = WindUI:Window({
     Title = "Wind UI 3",
@@ -61,10 +90,20 @@ local Places = Window:Tab({
     Group = 2,
 })
 
-local Settings = Window:Tab({
-    Title = "Settings",
-    Icon = "solar:settings-bold",
-    Pinned = true,
+local Combat = Window:Folder({
+    Title = "Combat",
+    Icon = "solar:folder-bold",
+    Opened = true,
+})
+
+local Aimbot = Combat:Tab({
+    Title = "Aimbot",
+    Icon = "solar:target-bold",
+})
+
+local Tools = Combat:Tab({
+    Title = "Tools",
+    Icon = "solar:tuning-2-bold",
 })
 
 local Actions = Main:Card({ Slot = "Small", Title = "Actions" })
@@ -440,63 +479,176 @@ Places:Card({ Slot = "Bottom", Title = "Reset" }):SlideConfirm({
     end,
 })
 
-Settings:Card({ Slot = "Top", Title = "Community" }):Discord({
-    Invite = "https://discord.gg/roblox",
-    Banner = Picture,
-    ButtonTitle = "Join server",
+local Aim = Aimbot:Card({ Slot = "Left", Title = "Aim" })
+
+Aim:Alert({
+    Type = "Good",
+    Title = "Safe to use",
 })
 
-Settings:Card({ Slot = "Small", Title = "Notifications" }):Button({
-    Title = "Send a notification",
+Aim:Toggle({
+    Title = "Aimbot",
+    Value = false,
+    OnSwitch = function(value)
+        print("Aimbot:", value)
+    end,
+})
+
+Aim:Slider({
+    Title = "Range",
+    Value = 120,
+    Min = 10,
+    Max = 500,
+    Step = 5,
+    OnChange = function(value)
+        print("Range:", value)
+    end,
+})
+
+Aim:Dropdown({
+    Title = "Target",
+    Options = {
+        "Head",
+        "Body",
+        "Closest",
+    },
+    Selected = "Head",
+    AllowNone = false,
+    OnChange = function(value)
+        print("Target:", value)
+    end,
+})
+
+Aimbot:Card({ Slot = "Top", Title = "Hits this week" }):Graph({
+    Type = "Area",
+    Labels = { "Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun" },
+    Data = { 20, 34, 28, 45, 39, 62, 58 },
+    FromZero = true,
+})
+
+Aimbot:Card({ Slot = "Right", Title = "Accuracy" }):Ring({
+    Title = "Hits",
+    Value = 82,
+})
+
+Aimbot:Card({ Slot = "Middle", Title = "Mode" }):Choice({
+    Title = "Speed",
+    Options = {
+        "Slow",
+        "Mid",
+        "Fast",
+    },
+    Selected = "Mid",
+    OnChange = function(value)
+        print("Speed:", value)
+    end,
+})
+
+Aimbot:Card({ Slot = "Wide", Title = "Shortcut" }):Link({
+    Title = "Open tools",
+    Icon = "solar:tuning-2-bold",
+    Tab = Tools,
+})
+
+Aimbot:Card({ Slot = "Small", Title = "Hit size" }):Stepper({
+    Title = "Size",
+    Value = 5,
+    Min = 1,
+    Max = 20,
+    Step = 1,
+    OnChange = function(value)
+        print("Hit size:", value)
+    end,
+})
+
+Aimbot:Card({ Slot = "Bottom", Title = "Update" }):LoadButton({
+    Title = "Check for update",
+    Icon = "solar:restart-bold",
+    LoadingTitle = "Checking",
+    DoneTitle = "Up to date",
     OnClick = function()
-        WindUI:Notify({
-            Title = "Hello",
-            Content = "Tap the bell to see me again",
-            Icon = "solar:bell-bold-duotone",
+        task.wait(2)
+        return true
+    end,
+})
+
+local Alerts = Tools:Card({ Slot = "Left", Title = "Alerts" })
+
+Alerts:Alert({
+    Type = "Info",
+    Title = "New version",
+})
+
+Alerts:Alert({
+    Type = "Good",
+    Title = "All working",
+})
+
+Alerts:Alert({
+    Type = "Warn",
+    Title = "Ping is high",
+})
+
+Alerts:Alert({
+    Type = "Bad",
+    Title = "Game not supported",
+})
+
+Tools:Card({ Slot = "Top", Title = "Find a feature" }):Search({
+    Placeholder = "Try speed",
+})
+
+Tools:Card({ Slot = "Right", Title = "Big alert" }):Button({
+    Title = "Show",
+    OnClick = function()
+        Window:Alert({
+            Type = "Warn",
+            Title = "Server restarts soon",
+            Content = "Save your progress now",
         })
     end,
 })
 
-local Interface = Settings:Card({ Slot = "Left", Title = "Interface" })
+Tools:Card({ Slot = "Wide", Title = "Links" }):Link({
+    Title = "Teleport",
+    Icon = "solar:map-point-bold",
+    Value = "3 places",
+    Tab = Places,
+})
 
-Interface:Dropdown({
-    Title = "Theme",
-    Options = {
-        "Wind",
-        "Midnight",
-        "Ocean",
-        "Crimson",
-        "Nord",
-    },
-    Selected = "Wind",
-    AllowNone = false,
-    OnChange = function(value)
-        if value and value ~= "" then
-            WindUI:SetTheme(value)
+Tools:Card({ Slot = "Bottom", Title = "Save" }):LoadButton({
+    Title = "Save my build",
+    Icon = "solar:diskette-bold",
+    LoadingTitle = "Saving",
+    DoneTitle = "Saved",
+    OnClick = function()
+        task.wait(1.5)
+        return true
+    end,
+})
+
+Tools:Card({ Slot = "Small", Title = "Danger" }):Confirm({
+    Title = "Drop all items",
+    Icon = "solar:trash-bin-trash-bold",
+    ConfirmTitle = "Yes, drop",
+    OnConfirm = function()
+        print("Items dropped")
+    end,
+})
+
+Tools:Card({ Slot = "Middle", Title = "Community" }):Button({
+    Title = "Copy Discord",
+    OnClick = function()
+        if setclipboard then
+            setclipboard("https://discord.gg/roblox")
         end
     end,
 })
 
-local Sizes = {
-    Small = 0.85,
-    Auto = 1,
-    Big = 1.2,
-}
-
-Interface:Dropdown({
-    Title = "Window size",
-    Options = {
-        "Small",
-        "Auto",
-        "Big",
+Window:Settings({
+    Language = {
+        Default = "en-us",
     },
-    Selected = "Auto",
-    AllowNone = false,
-    OnChange = function(value)
-        if Sizes[value] then
-            Window:SetSize(Sizes[value])
-        end
-    end,
 })
 
 WindUI:Notify({
