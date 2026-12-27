@@ -1,5 +1,5 @@
 local WindUI = loadstring(game:HttpGet(
-    "https://raw.githubusercontent.com/IsnowDev7/Wind2/ffbae12d916740dc25c942a98fd3163f41d24974/windUI2"
+    "https://raw.githubusercontent.com/IsnowDev7/Wind2/75298eabd4be2f08fe65f36a18fda0260a7b81e2/windUI2"
 ))()
 
 WindUI.Creator.ThemeModule:SetTheme("Gold")
@@ -37,6 +37,8 @@ if UseKeySystem then
         ButtonAccentColor = AccentColor,
         ButtonTitleColor = AccentForegroundColor,
         GetKey = "https://example.com",
+        SuccessTitle = "Key accepted",
+        Sound = true,
 
         Thumbnail = {
             Enabled = true,
@@ -246,6 +248,23 @@ CloseCard = Main:Card({
     OnButton = function()
         CloseCard:SetVisible(false)
         Notify("Icon Button Card", "You pressed X, the card is hidden.")
+    end,
+})
+
+Main:Card({
+    Title = "Arrow Button Card",
+    Content = 'Uses ButtonIcon = "lucide:chevron-right"',
+    Image = ScriptImage,
+    ButtonIcon = "lucide:chevron-right",
+    AccentColor = AccentColor,
+    TitleColor = AccentForegroundColor,
+
+    OnClick = function()
+        Notify("Arrow Button Card", "You pressed the card.")
+    end,
+
+    OnButton = function()
+        Notify("Arrow Button Card", "You pressed >.")
     end,
 })
 
