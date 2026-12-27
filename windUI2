@@ -26375,9 +26375,10 @@ end)()end,
 local K=d(c.Parent.Kit)
 local C=K.C
 local Store=d(c.Parent.Store)
-local f={Enabled=true,Keep={}}
+local f={Online=false,Keep={}}
 local Codes={['ar-001']='ar-SA',['sl-sl']='sl-SI'}
-local Code,Cache,Queue,Asked,Busy,Fails,Stopped,Official
+local Code,Cache,Queue,Asked,Busy,Fails,Stopped,Roblox,Ready
+local Exact,Kept={},0
 local Session=0
 local function Escape(Text)return(string.gsub(Text,'[%^%$%(%)%%%.%[%]%*%+%-%?]','%%%0'))end
 local Known,KnownAt={},-math.huge
@@ -26433,10 +26434,26 @@ local function Fetch(Url)
 	return Ok and type(Body)=='string'and Body or nil
 end
 local Entities={['&#39;']="'",['&quot;']='"',['&lt;']='<',['&gt;']='>',['&amp;']='&'}
+local function FromRoblox(Text)
+	for _,Translator in next,Roblox do
+		local Ok,Out=pcall(function()return Translator:Translate(game,Text)end)
+		if Ok and type(Out)=='string'and Out~=''and Out~=Text then return Out end
+	end
+end
+local function FromGame(Key)
+	local Give=f.Translator
+	local Ok,Out=pcall(function()
+		if type(Give)=='function'then return Give(Key,Code)end
+		return Give:InvokeServer(Key,Code)
+	end)
+	task.wait(0.4)
+	if Ok and type(Out)=='string'and Out~=''and not string.find(Out,'^Error:')then return Out end
+	return nil,'failed'
+end
 local function Ask(Key)
-	if Official then
-		local Ok,Out=pcall(function()return Official:Translate(game,Key)end)
-		if Ok and type(Out)=='string'and Out~=''and Out~=Key then return Out end
+	if f.Translator then
+		local Out,Problem=FromGame(Key)
+		if Out or not f.Online then return Out,Problem end
 	end
 	local Short,Region=string.match(Code,'^(%a+)%-(%w+)$')
 	local To=Codes[Code]or Short..'-'..string.upper(Region)
@@ -26459,7 +26476,7 @@ local function Changed()
 		Due=false
 		if Mine~=Session then return end
 		if f.OnReady then f.OnReady()end
-		if#Queue==0 and Busy==0 then Store:Write('Language_'..Code,Cache)end
+		if#Queue==0 and Busy==0 and next(Cache)then Store:Write('Translated_'..Code,Cache)end
 	end)
 end
 local function Work()
@@ -26494,17 +26511,40 @@ local function Work()
 end
 function f.Start(To)
 	Session+=1
-	Code,Queue,Asked,Busy,Fails,Stopped,Official=To,{},{},0,0,false,nil
-	Cache=Store:Read('Language_'..To)
-	Packs,Packed,KnownAt={},0,-math.huge
+	Code,Queue,Asked,Busy,Fails,Stopped,Roblox,Ready,Exact=To,{},{},0,0,false,{},false,{}
+	Cache=(f.Online or f.Translator)and Store:Read('Translated_'..To)or{}
+	Packs,Packed,Kept,KnownAt={},0,0,-math.huge
 	local Mine=Session
 	task.spawn(function()
-		local Ok,Found=pcall(function()return C.Services.LocalizationService:GetTranslatorForLocaleAsync(To)end)
-		if Ok and Mine==Session then Official=Found end
+		local List={}
+		local Service=C.Services.LocalizationService
+		pcall(function()table.insert(List,Service:GetTranslatorForLocaleAsync(To))end)
+		pcall(function()
+			for _,Table in next,Service:GetCorescriptLocalizations()do
+				pcall(function()table.insert(List,Table:GetTranslator(To))end)
+			end
+		end)
+		if Mine==Session then
+			Roblox,Ready,Exact=List,true,{}
+			Changed()
+		end
+	end)
+	task.delay(12,function()
+		if Mine==Session and not Ready then
+			Ready=true
+			Changed()
+		end
 	end)
 end
 function f.Find(Text)
-	if not f.Enabled or not Code then return Text end
+	if not Code or not Ready then return Text end
+	local Found=Exact[Text]
+	if Found==nil then
+		Found=FromRoblox(Text)or false
+		if Kept<1500 then Exact[Text]=Found Kept+=1 end
+	end
+	if Found then return Found end
+	if not f.Online and not f.Translator then return Text end
 	local Made=Packs[Text]
 	if not Made then
 		Made={Pack(Text)}
@@ -26516,7 +26556,7 @@ function f.Find(Text)
 		Asked[Key]=true
 		if not Stopped and#Queue<600 and Worth(Key)then
 			table.insert(Queue,Key)
-			if Busy<3 then Work()end
+			if Busy<(f.Translator and 1 or 3)then Work()end
 		end
 	end
 	return Text
@@ -26670,7 +26710,8 @@ end
 function f.New(g,o,Library)
 	if f.Open and f.Open.Opened then return f.Open end
 	f.Props=o
-	Auto.Enabled=o.AutoTranslate~=false
+	Auto.Online=o.AutoTranslate==true
+	Auto.Translator=o.Translator
 	Auto.Keep=o.Keep or{}
 	for Code,Strings in next,o.Translations or{}do
 		local Item=Find(Code)
