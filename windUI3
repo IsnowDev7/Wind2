@@ -1075,8 +1075,7 @@ TabType},CurrentTab:string,OnSelectFuncs:{}}type TabModuleType={Init:(self:TabMo
 TabModuleType,ah={Init=nil},ac(ab.Parent.Tag)function ag.Init(ai)local aj:TabModuleInitType={Tabs={},CurrentTab=nil,
 SelectTab=nil,New=nil,OnSelectFuncs={}}
 function aj.SelectTab(ak,al)
-	local Icon=ak.CurrentTab~=al and ak.Tabs[al]and ak.Tabs[al].IconFrame
-	if Icon then
+	local Icon=nil	if Icon then
 		local Pop=Icon:FindFirstChild'Pop'
 		if not Pop then
 			local Slot=ae:New('Frame',{Name='IconSlot',Size=Icon.Size,BackgroundTransparency=1,LayoutOrder=Icon.LayoutOrder,Parent=Icon.Parent})
@@ -1113,15 +1112,15 @@ function aj.SelectTab(ak,al)
  for b,c in next,ak.OnSelectFuncs do
 c(al==b)end for b,c in next,ak.Tabs do if b~=al then c.Selected=false c.ContentFrame.Visible=false local d,e=ae.
 ThemeModule:SetThemeTag(c.TabFrame,'ImageColor3',c.AccentColor),ae.ThemeModule:SetThemeTag(c.TitleFrame,'TextColor3',c.
-TitleColor)ae.TweenModule:Tween(c.TabFrame,0.28,{ImageColor3=d.Color,ImageTransparency=d.Transparency}):Play()ae.
-TweenModule:Tween(c.TitleFrame,0.28,{TextColor3=e.Color,TextTransparency=e.Transparency}):Play()if c.IconFrame then
-local f=ae.ThemeModule:SetThemeTag(c.IconFrame,'ImageColor3',c.IconColor)ae.TweenModule:Tween(c.IconFrame,0.28,{
+TitleColor)ae.TweenModule:Tween(c.TabFrame,0,{ImageColor3=d.Color,ImageTransparency=d.Transparency}):Play()ae.
+TweenModule:Tween(c.TitleFrame,0,{TextColor3=e.Color,TextTransparency=e.Transparency}):Play()if c.IconFrame then
+local f=ae.ThemeModule:SetThemeTag(c.IconFrame,'ImageColor3',c.IconColor)ae.TweenModule:Tween(c.IconFrame,0,{
 ImageColor3=f.Color,ImageTransparency=f.Transparency}):Play()end else c.Selected=true c.ContentFrame.Visible=true local
 d,e=ae.ThemeModule:SetThemeTag(c.TabFrame,'ImageColor3',c.SelectedAccentColor),ae.ThemeModule:SetThemeTag(c.TitleFrame,
-'TextColor3',c.SelectedTitleColor)ae.TweenModule:Tween(c.TabFrame,0.22,{ImageColor3=d.Color,ImageTransparency=d.
-Transparency}):Play()ae.TweenModule:Tween(c.TitleFrame,0.22,{TextColor3=e.Color,TextTransparency=e.Transparency}):Play()
+'TextColor3',c.SelectedTitleColor)ae.TweenModule:Tween(c.TabFrame,0,{ImageColor3=d.Color,ImageTransparency=d.
+Transparency}):Play()ae.TweenModule:Tween(c.TitleFrame,0,{TextColor3=e.Color,TextTransparency=e.Transparency}):Play()
 if c.IconFrame then local f=ae.ThemeModule:SetThemeTag(c.IconFrame,'ImageColor3',c.SelectedIconColor)ae.TweenModule:
-Tween(c.IconFrame,0.22,{ImageColor3=f.Color,ImageTransparency=f.Transparency}):Play()end end end end function aj.New(ak,
+Tween(c.IconFrame,0,{ImageColor3=f.Color,ImageTransparency=f.Transparency}):Play()end end end end function aj.New(ak,
 al)local b:af.TabType={Index=ae:GenerateGUID(),Title=al.Title or'Tab',Icon=al.Icon,IconSize=al.IconSize or 12*ae.
 GlobalScale,Selected=al.Selected or false,IsTopbar=al.IsTopbar~=false,SelectedAccentColor=al.SelectedAccentColor or'Tab'
 ,SelectedTitleColor=al.SelectedTitleColor or'TabTitle',SelectedIconColor=al.SelectedIconColor or'TabIcon',AccentColor=al
@@ -1172,7 +1171,7 @@ function b.Select(i)ak:SelectTab(b.Index)return b end function b.Lock(i,j)j=j or
 j.Window=al.Window j.Library=al.Library j.Parent=h j.Radius=al.Window.Radius-al.Window.Padding return ac(ab.Parent.Lock):New(j)end ak.Tabs[b.Index]=b if b.Selected and ak.CurrentTab==nil then ak:SelectTab(b.Index)end local i,j=false ae:AddSignal(d.
 InputBegan,function(k:InputObject)if ae:IsInputClick(k)and not ae:IsInputExist(k)and not j then j=ae:AddInput(k)i=true
 end end)ae:AddSignal(d.MouseButton1Click,function()if i then ak:SelectTab(b.Index)i=false end end)local function k()ae.
-TweenModule:Tween(e.Highlight,0.12,{ImageTransparency=0.95}):Play()end local function l()ae.TweenModule:Tween(e.
+TweenModule:Tween(e.Highlight,0.12,{ImageTransparency=1}):Play()end local function l()ae.TweenModule:Tween(e.
 Highlight,0.2,{ImageTransparency=1}):Play()end local m,n=true,false ae:AddSignal(d.InputChanged,function(o:InputObject)
 if ae:IsInputMove(o)then for p,q in next,al.IgnoreFrames or{}do if q.Visible and ae:IsPointInFrame(ae:GetCursor(o),q)
 then m=false else m=true end end if m and not n then k()else n=false l()end end end)ae:AddSignal(d.InputEnded,function(o
@@ -6958,7 +6957,7 @@ for _,T in next,{	{'Midnight','#090C16','#111627','#1B2138','#E8ECFF','#5B7CFF',
 end
 return ag end end)()end,
 [106]=function()local aa,ab,ac=a(106)local ad return(function(...)local ae=ac(ab.Parent.Parent.types)return function
-(af:ae.CreatorType)return{DockLens=af:SetColor('White',0.86),MenuGlass=af:SetColor('Black',0.2),CardGlass=af:SetColor('Black',0.46),CardRim=af:SetColor('White',0.35),Soft=af:SetColor('White',0.92),Faint=af:SetColor('Foreground',0.35),DockIcon=af:SetColor('Foreground',0.25),DockTitleHidden=af:SetColor('Foreground',1),ShadowHidden=af:SetColor('Shadow',1),IndicatorHidden=af:SetColor('Indicator',1),IndicatorHover
+(af:ae.CreatorType)return{WindowSolid=af:SetColor('Background',0),PanelSolid=af:SetColor('Panel',0),MarkerSolid=af:SetColor('Element',0),Soft=af:SetColor('White',0.92),Faint=af:SetColor('Foreground',0.35),DockIcon=af:SetColor('Foreground',0.25),DockTitleHidden=af:SetColor('Foreground',1),ShadowHidden=af:SetColor('Shadow',1),IndicatorHidden=af:SetColor('Indicator',1),IndicatorHover
 =af:SetColor('Indicator',0.85),IndicatorHold=af:SetColor('Indicator',0.4),BackgroundTransparent=af:SetColor('Background'
 ,1),BackgroundHalfTransparent=af:SetColor('Background',0.19),PanelHalfTransparent=af:SetColor('Panel',0.19),
 BlackTransparent=af:SetColor('Black',1),Icon='SecondaryForeground',Button='StretchButton2',Button2='StretchButton',
@@ -7025,7 +7024,7 @@ return{Element=d(c.Parent.ui.Element)}
 end)()end,
 [59]=function()local b,c,d=a(59)local e return(function(...)
 local C,K=d(c.Parent.Parent.Parent.modules.creator),d(c.Parent.Kit)
-local TabModule,BottomButton,StretchButton,Button,Tooltip=d(c.Parent.Tab),d(c.Parent.BottomButton),d(c.Parent.StretchButton),d(c.Parent.Button),d(c.Parent.Tooltip)
+local TabModule,BottomButton,StretchButton,Button,Border=d(c.Parent.Tab),d(c.Parent.BottomButton),d(c.Parent.StretchButton),d(c.Parent.Button),d(c.Parent.Border)
 local Elements=c.Parent.Parent.elements
 local f={}
 local Back,Quint,Sine=Enum.EasingStyle.Back,Enum.EasingStyle.Quint,Enum.EasingStyle.Sine
@@ -7041,29 +7040,30 @@ local Places={
 local function New(...)return C:New(...)end
 local function Icon(...)return K.Icon(...)end
 local function At(X,Y)return UDim2.fromOffset(X,Y)end
-local function Ramp(...)
-	local Keys={}
-	for i,Value in next,{...}do Keys[i]=NumberSequenceKeypoint.new(Value[1],Value[2])end
-	return NumberSequence.new(Keys)
+local function Solid(Radius,Tag,Inset,ZIndex,Kids)
+	return C:DynamicShape(Radius-Inset,'Squircle',{Name=Tag,Size=UDim2.new(1,-Inset*2,1,-Inset*2),AnchorPoint=Vector2.new(0.5,0.5),Position=UDim2.new(0.5,0,0.5,0),ZIndex=ZIndex,ThemeTag={ImageColor3=Tag}},Kids)
 end
-local function Glass(Radius,Props,Kids,Tint)
+local function Glass(Radius,Props,Kids,Tag,Inner)
 	local Shell=New('Frame',{BackgroundTransparency=1})
 	for Key,Value in next,Props do Shell[Key]=Value end
 	local Pop=New('UIScale',{Name='Pop',Scale=1})
-	local Blur=New('UIBlur',{Strength='Heavy',Color=Color3.new(1,1,1)})
-	local Turn=New('UIGradient',{Rotation=45,Transparency=Ramp({0,0},{0.3,0.72},{0.7,0.82},{1,0.25})})
-	New('Frame',{Name='Glass',Size=UDim2.new(1,0,1,0),AnchorPoint=Vector2.new(0.5,0.5),Position=UDim2.new(0.5,0,0.5,0),BackgroundTransparency=1,ZIndex=-1,Parent=Shell},{
+	local Base=New('Frame',{Name='Glass',Size=UDim2.new(1,0,1,0),AnchorPoint=Vector2.new(0.5,0.5),Position=UDim2.new(0.5,0,0.5,0),BackgroundTransparency=1,ZIndex=-1,Parent=Shell},{
 		Pop,
-		New('Frame',{Name='Blur',Size=UDim2.new(1,0,1,0),BackgroundTransparency=1,ZIndex=1},{New('UICorner',{CornerRadius=UDim.new(0,Radius)}),Blur}),
-		C:DynamicShape(Radius,'Squircle',{Name='Fill',Size=UDim2.new(1,0,1,0),ZIndex=2,ThemeTag={ImageColor3=Tint or'CardGlass'}}),
-		C:DynamicShape(Radius,'SquircleStroke_Inner_1.4',{Name='Rim',Size=UDim2.new(1,0,1,0),ZIndex=3,ThemeTag={ImageColor3='CardRim'}},{Turn}),
+		Solid(Radius,Tag or'WindowSolid',0,1),
+		Border:Glass{Radius=Radius,Name='GlassRim',ZIndex=4,Light=Tag=='MarkerSolid'},
 	})
+	if Inner then
+		New('Frame',{Name='Shadow',Size=UDim2.new(1,0,1,0),BackgroundTransparency=1,ZIndex=0,Parent=Base},{
+			New('UICorner',{CornerRadius=UDim.new(0,Radius)}),
+			New('UIShadow',{BlurRadius=UDim.new(0,48),ThemeTag={Color='Shadow'}}),
+		})
+		Solid(Radius,'PanelSolid',Inner,2).Parent=Base
+		Border:Glass{Radius=Radius-Inner,Name='PanelRim',Light=true,Size=UDim2.new(1,-Inner*2,1,-Inner*2),AnchorPoint=Vector2.new(0.5,0.5),Position=UDim2.new(0.5,0,0.5,0),ZIndex=3}.Parent=Base
+	end
 	for _,Kid in next,Kids or{}do Kid.Parent=Shell end
 	return Shell,{
-		Blur=Blur,
 		Pop=function(From,Time)Pop.Scale=From K.Tween(Pop,Time,{Scale=1},Back)end,
 		Shrink=function(To,Time)K.Tween(Pop,Time,{Scale=To},Quint,In)end,
-		Sweep=function(Time)Turn.Rotation=45 K.Tween(Turn,Time or 1.1,{Rotation=405})end,
 	}
 end
 local function Tap(Object,Run,Target)
@@ -7082,20 +7082,14 @@ end
 function f.New(g,h,Library)
 	local w={
 		Title=h.Title or'Wind UI 3',Tabs={},Current=nil,Opened=false,Destroyed=false,Collapsed=false,
-		Radius=RADIUS,Padding=6,ElementRadius=20,IsFlat=false,IsRefraction=h.IsRefraction~=false,SidebarOnlyIcon=false,
+		Radius=RADIUS,Padding=6,ElementRadius=18,IsFlat=false,IsRefraction=h.IsRefraction~=false,SidebarOnlyIcon=false,
 		AccentColor=h.AccentColor or'Primary',AccentForegroundColor=h.AccentForegroundColor or'PrimaryForeground',
 		ActiveDialogs={},AllElements={},AllElementsWithFlag={},
 	}
 	table.insert(Library.Windows,w)
 	local Gui=Library.ScreenGui
-	local Links,Sheets,Shells={},{},{}
+	local Links,Shells={},{}
 	local function On(Signal,Run)table.insert(Links,C:AddSignal(Signal,Run))end
-	local function Panel(...)
-		local Shell,Motion=Glass(...)
-		table.insert(Sheets,Motion)
-		return Shell,Motion
-	end
-
 	local Root=New('Frame',{Name='Window',Size=At(WIDTH,HEIGHT),AnchorPoint=Vector2.new(0.5,0.5),Position=UDim2.new(0.5,0,0.5,0),BackgroundTransparency=1,Parent=Gui.Windows})
 	local Static=New('Frame',{Name='Static',Size=UDim2.new(1,0,1,0),BackgroundTransparency=1,Parent=Root})
 	local Fade=New('CanvasGroup',{Name='Fade',Size=UDim2.new(1,BLEED*2,1,BLEED*2),Position=At(-BLEED,-BLEED),BackgroundTransparency=1,GroupTransparency=1,Parent=Root},{
@@ -7119,7 +7113,7 @@ function f.New(g,h,Library)
 		K.Text{Name='Subtitle',Text=h.Subtitle or'Prototype',TextSize=28,Weight='Regular',Color='Faint',AutomaticSize='XY',LayoutOrder=2},
 	})
 
-	local Controls=Panel(999,{Name='Controls',Size=At(92,42),AnchorPoint=Vector2.new(1,0),Position=UDim2.new(1,0,0,0),ZIndex=30,Parent=Body},{
+	local Controls=Glass(999,{Name='Controls',Size=At(92,42),AnchorPoint=Vector2.new(1,0),Position=UDim2.new(1,0,0,0),ZIndex=30,Parent=Body},{
 		New('Frame',{Name='Holder',Size=UDim2.new(1,0,1,0),BackgroundTransparency=1,ZIndex=10},{
 			New('UIListLayout',{FillDirection='Horizontal',HorizontalAlignment='Center',VerticalAlignment='Center',Padding=UDim.new(0,4)}),
 		}),
@@ -7136,9 +7130,8 @@ function f.New(g,h,Library)
 	local Manager=TabModule:Init()
 	for Order,Name in next,Slots do
 		local Place=Places[Name]
-		local Shell,Motion=Panel(RADIUS,{Name=Name,Position=At(Place[1],Place[2]),Size=At(Place[3],Place[4]),Parent=Grid})
+		local Shell,Motion=Glass(RADIUS,{Name=Name,Position=At(Place[1],Place[2]),Size=At(Place[3],Place[4]),Parent=Grid},nil,nil,w.Padding)
 		Shells[Order]={Name=Name,Frame=Shell,Motion=Motion}
-		On(Shell.MouseEnter,function()if w.Opened then Motion.Sweep()end end)
 	end
 	local function Home(Item)
 		local Place=Places[Item.Name]
@@ -7152,7 +7145,6 @@ function f.New(g,h,Library)
 		LogoIcon.Rotation=0
 		K.Tween(LogoIcon,0.8,{Rotation=360},Back)
 		LogoMotion.Pop(0.8,0.6)
-		LogoMotion.Sweep()
 	end
 
 	local Dock=New('Frame',{Name='Dock',AnchorPoint=Vector2.new(0,1),Position=UDim2.new(0,0,1,0),Size=UDim2.new(1,0,0,BAR),BackgroundTransparency=1,ZIndex=20,Parent=Body})
@@ -7160,7 +7152,7 @@ function f.New(g,h,Library)
 	local Arrange
 	local function Group(Key)
 		for _,Item in next,Groups do if Item.Key==Key then return Item end end
-		local Shell,Motion=Panel(999,{Name='Group',Position=At(BAR+GAP,0),Size=At(0,BAR),ZIndex=1,Parent=Dock})
+		local Shell,Motion=Glass(999,{Name='Group',Position=At(BAR+GAP,0),Size=At(0,BAR),ZIndex=1,Parent=Dock})
 		local Mask=New('Frame',{Name='Mask',Position=At(BAR+GAP,0),Size=At(0,BAR),BackgroundTransparency=1,ClipsDescendants=true,ZIndex=3,Parent=Dock})
 		local Item={Key=Key,Shell=Shell,Mask=Mask,Motion=Motion,Cells={}}
 		table.insert(Groups,Item)
@@ -7182,70 +7174,24 @@ function f.New(g,h,Library)
 		return Cell
 	end
 
-	local Marker,MarkerMotion=Glass(999,{Name='Marker',AnchorPoint=Vector2.new(0.5,0.5),Position=At(0,BAR/2),Size=At(CELL,CELL),Visible=false,ZIndex=2,Parent=Dock},nil,'DockLens')
-	local Edge={L=0,R=0,H=CELL,VL=0,VR=0,VH=0,Ready=false,Awake=false}
-	local Hold
-	local function Spring(Value,Speed,Goal,Force,Damp,Step)
-		Speed+=((Goal-Value)*Force-Speed*Damp)*Step
-		return Value+Speed*Step,Speed
-	end
-	local function MarkerGoal()
-		if Hold and Hold.X then return Hold.X-27,Hold.X+27,50 end
+	local Marker,MarkerMotion=Glass(999,{Name='Marker',AnchorPoint=Vector2.new(0.5,0.5),Position=At(0,BAR/2),Size=At(CELL,CELL),Visible=false,ZIndex=2,Parent=Dock},nil,'MarkerSolid')
+	local function PlaceMarker(Go)
 		local Cell=w.Current and w.Current.Cell
-		if not Cell or not Cell.Shown then return BAR+GAP+INSET,BAR+GAP+INSET,CELL end
-		return Cell.X,Cell.X+CELL,CELL
+		local Shown=Cell~=nil and Cell.Shown
+		if Shown then Marker.Visible=true end
+		Go(Marker,{Position=At(Shown and Cell.X+CELL/2 or BAR+GAP+INSET,BAR/2),Size=At(Shown and CELL or 0,CELL)})
 	end
-	local function DrawMarker()
-		local Width=math.max(Edge.R-Edge.L,0)
-		Marker.Visible=Width>12
-		Marker.Position=At((Edge.L+Edge.R)/2,BAR/2)
-		Marker.Size=At(Width,Edge.H*math.clamp((CELL/math.max(Width,CELL))^0.22,0.62,1))
-	end
-	local function WakeMarker()
-		local L,R,H=MarkerGoal()
-		if not Edge.Ready then Edge.L,Edge.R,Edge.H,Edge.Ready=L,R,H,true DrawMarker()end
-		Edge.Awake=true
-	end
-	On(C.Services.RunService.Heartbeat,function(Delta)
-		if not Edge.Awake or w.Destroyed then return end
-		local L,R,H=MarkerGoal()
-		local Right=L+R>Edge.L+Edge.R
-		local Left=math.min(Delta,0.05)
-		while Left>0 do
-			local Step=math.min(Left,1/120)
-			Left-=Step
-			Edge.L,Edge.VL=Spring(Edge.L,Edge.VL,L,Right and 190 or 460,Right and 23 or 31,Step)
-			Edge.R,Edge.VR=Spring(Edge.R,Edge.VR,R,Right and 460 or 190,Right and 31 or 23,Step)
-			Edge.H,Edge.VH=Spring(Edge.H,Edge.VH,H,380,24,Step)
-		end
-		if math.abs(Edge.VL)+math.abs(Edge.VR)+math.abs(Edge.VH)<0.6 and math.abs(Edge.L-L)+math.abs(Edge.R-R)<0.3 then
-			Edge.L,Edge.R,Edge.H,Edge.VL,Edge.VR,Edge.VH=L,R,H,0,0,0
-			Edge.Awake=Hold~=nil
-		end
-		DrawMarker()
-	end)
+	local function Snap(Object,Goal)for Key,Value in next,Goal do Object[Key]=Value end end
 
-	local Hint=Tooltip:New{Title='Tab',IsCartouche=false,Parent=Dock}
-	Hint.HolderFrame.ZIndex=50
-	local HintTurn=0
-	local function Name(Text,X,Stay)
-		HintTurn+=1
-		local Mine=HintTurn
-		if not Text then Hint:Hide()return end
-		Hint.TooltipFrame.Title.Text=Text
-		Hint.HolderFrame.Position=At(X,-8)
-		Hint:Show()
-		if Stay then task.delay(Stay,function()if Mine==HintTurn then Hint:Hide()end end)end
-	end
-
-	local Chevron=StretchButton:New{Icon='lucide:chevron-left',Size=CELL,IconSize=20,Parent=Dock,Window=w,OnClick=function()w:ToggleSidebar()end}
+	local Chevron=StretchButton:New{Icon='lucide:chevron-left',Size=CELL,IconSize=20,AccentColor='WindowSolid',Parent=Dock,Window=w,OnClick=function()w:ToggleSidebar()end}
 	Chevron.HolderFrame.Position=At(BAR+GAP,INSET)
+	Border:Glass{Radius=999,Name='GlassRim',ZIndex=5,Parent=Chevron.ButtonFrame}
 	w.SidebarToggle=Chevron
 	local Rolled=true
 	function Arrange(Time,Style,Way)
 		local X=BAR+GAP
 		local function Go(Object,Goal,Wait)
-			if Time<=0 then for Key,Value in next,Goal do Object[Key]=Value end return end
+			if Time<=0 then return Snap(Object,Goal)end
 			K.Tween(Object,Time+(Wait or 0),Goal,Style,Way)
 		end
 		for Index,Item in next,Groups do
@@ -7270,61 +7216,19 @@ function f.New(g,h,Library)
 			end
 		end
 		Go(Chevron.HolderFrame,{Position=At(X,INSET)},#Groups*0.07)
-		WakeMarker()
+		PlaceMarker(Go)
+		if Rolled then task.delay(Time*0.7,function()if Rolled then Marker.Visible=false end end)end
 	end
 	function w.SetSidebar(_,Collapsed)
 		Collapsed=Collapsed==true
 		if w.Collapsed==Collapsed then return w end
 		w.Collapsed=Collapsed
 		if Collapsed and w.Seeking then w:Search(false)end
-		Name()
 		Arrange(0.55,Collapsed and Quint or Back)
 		if Chevron.IconFrame then K.Tween(Chevron.IconFrame,0.55,{Rotation=Collapsed and 180 or 0},Back)end
-		for _,Item in next,Groups do Item.Motion.Sweep()end
 		return w
 	end
 	function w.ToggleSidebar()return w:SetSidebar(not w.Collapsed)end
-
-	local function Under(X)
-		local Best,Gap=nil,math.huge
-		for _,Tab in next,w.Tabs do
-			local Far=math.abs(Tab.Cell.X+CELL/2-X)
-			if Tab.Cell.Shown and Far<Gap then Best,Gap=Tab,Far end
-		end
-		return Best
-	end
-	local function Reach(Input)return(Input.Position.X-Dock.AbsolutePosition.X)/C.UIScale end
-	local function Swell(Tab)
-		if Hold.Tab==Tab then return end
-		if Hold.Tab then K.Tween(Hold.Tab.Cell.Icon,0.25,{Scale=1})end
-		Hold.Tab=Tab
-		K.Tween(Tab.Cell.Icon,0.35,{Scale=1.22},Back)
-	end
-	On(C.Services.UserInputService.InputChanged,function(Input)
-		if not Hold or not C:IsInputMove(Input)then return end
-		local X=Reach(Input)
-		if not Hold.X and math.abs(X-Hold.From)<10 then return end
-		local First,Last
-		for _,Tab in next,w.Tabs do
-			if Tab.Cell.Shown then
-				First=math.min(First or math.huge,Tab.Cell.X+CELL/2)
-				Last=math.max(Last or 0,Tab.Cell.X+CELL/2)
-			end
-		end
-		if not First then return end
-		Hold.X=math.clamp(X,First,Last)
-		Swell(Under(Hold.X))
-		Name(Hold.Tab.Title,Hold.X)
-		WakeMarker()
-	end)
-	On(C.Services.UserInputService.InputEnded,function(Input)
-		if not Hold or not C:IsInputClick(Input)then return end
-		local Tab,Moved=Hold.Tab,Hold.X
-		Hold=nil
-		if Tab then K.Tween(Tab.Cell.Icon,0.3,{Scale=1},Back)end
-		if Tab and Moved then Tab:Select()Name(Tab.Title,Tab.Cell.X+CELL/2,0.7)end
-		WakeMarker()
-	end)
 
 	local SeekBox=New('TextBox',{Name='Raw',Text='',PlaceholderText='Search',ClearTextOnFocus=false,BackgroundTransparency=1,FontFace=C:SetFont'Medium',TextSize=16,TextXAlignment='Left',ClipsDescendants=true,Position=At(44,0),Size=UDim2.new(1,-54,1,0),ZIndex=71,Visible=false,ThemeTag={TextColor3='Foreground',PlaceholderColor3='Faint'}})
 	local Lens=Icon('solar:magnifer-bold',22,'DockIcon')
@@ -7348,7 +7252,6 @@ function f.New(g,h,Library)
 		w.Seeking=State
 		SeekBox.Visible=State
 		Seek.Width=State and 200 or CELL
-		Name()
 		Arrange(0.5,State and Back or Quint)
 		Lens.Rotation=State and-50 or 0
 		K.Tween(Lens,0.6,{Rotation=0},Back)
@@ -7357,16 +7260,14 @@ function f.New(g,h,Library)
 	end
 	On(SeekBox:GetPropertyChangedSignal'Text',Sift)
 	On(SeekBox.FocusLost,function()if SeekBox.Text==''and w.Seeking then w:Search(false)end end)
-	local SeekTap=Tap(LensHold,function()
+	Tap(LensHold,function()
 		if not w.Seeking then w:Search(true)elseif SeekBox.Text~=''then w:Search(false)end
 	end,Lens)
-	On(SeekTap.MouseEnter,function()if not w.Seeking then Name('Search',Seek.X+CELL/2)end end)
-	On(SeekTap.MouseLeave,function()Name()end)
 
 	local ClockText=K.Text{Name='Clock',Text='',TextSize=19,Weight='SemiBold',Color='Foreground',TextXAlignment='Center',Size=UDim2.new(1,0,1,0)}
 	local Face=Icon((h.Profile or{}).Icon or'solar:user-bold',24,'Foreground')
 	local Profile=New('Frame',{Name='Profile',Size=At(CELL,CELL),AnchorPoint=Vector2.new(1,0),Position=UDim2.new(1,-INSET,0,INSET),BackgroundTransparency=1},{Face})
-	local Time,ProfileMotion=Panel(999,{Name='Time',Size=At(136,BAR),AnchorPoint=Vector2.new(1,0),Position=UDim2.new(1,0,0,0),Parent=Dock},{
+	local Time,ProfileMotion=Glass(999,{Name='Time',Size=At(136,BAR),AnchorPoint=Vector2.new(1,0),Position=UDim2.new(1,0,0,0),Parent=Dock},{
 		New('Frame',{Name='Mask',Position=At(8,0),Size=UDim2.new(1,-CELL-INSET-10,1,0),BackgroundTransparency=1,ClipsDescendants=true},{ClockText}),
 		Profile,
 	})
@@ -7396,7 +7297,7 @@ function f.New(g,h,Library)
 	local Sheet=New('Frame',{Name='Sheet',Size=At(236,Tall),AnchorPoint=Vector2.new(1,1),Position=UDim2.new(1,0,1,0),BackgroundTransparency=1},{Title,Tagline,Buttons})
 	local Menu,MenuMotion=Glass(26,{Name='ProfileMenu',Size=At(BAR,BAR),AnchorPoint=Vector2.new(1,1),Position=UDim2.new(1,0,0,BAR),Active=true,Visible=false,ZIndex=40,Parent=Dock},{
 		New('Frame',{Name='Mask',Size=UDim2.new(1,0,1,0),BackgroundTransparency=1,ClipsDescendants=true},{Sheet}),
-	},'MenuGlass')
+	},'WindowSolid')
 	local MenuOpen,MenuTurn=false,0
 	function w.ShowProfile(_,State)
 		if State==MenuOpen then return w end
@@ -7405,8 +7306,6 @@ function f.New(g,h,Library)
 		local Mine=MenuTurn
 		if State then
 			Menu.Visible=true
-			ProfileMotion.Sweep()
-			MenuMotion.Sweep(1.4)
 			K.Tween(Face,0.5,{Rotation=-14},Back)
 			K.Tween(Menu,0.5,{Size=At(236,Tall),Position=UDim2.new(1,0,0,-GAP)},Back)
 			for i,Kid in next,{Title,Tagline,Buttons}do
@@ -7443,42 +7342,21 @@ function f.New(g,h,Library)
 	local function MakeCard(Order)
 		local Shell=Shells[Order]
 		local W=Places[Shell.Name][3]
-		local Card={Name=Shell.Name,Elements={},Turn=0}
+		local Card={Name=Shell.Name,Elements={}}
 		local Page=New('Frame',{Name='Page',Size=UDim2.new(1,0,1,0),BackgroundTransparency=1,Visible=false,Parent=Shell.Frame})
-		local Veil=New('CanvasGroup',{Name='Veil',Size=UDim2.new(1,0,1,0),BackgroundTransparency=1,GroupTransparency=1,Visible=false,Parent=Shell.Frame})
-		local Label=K.Text{Name='Title',Text='',TextSize=17,Weight='SemiBold',Color='Foreground',Position=At(20,14),Size=UDim2.new(1,-40,0,20),TextTruncate='AtEnd',Visible=false,Parent=Page}
-		local List=New('ScrollingFrame',{Name='List',Position=At(8,8),Size=UDim2.new(1,-16,1,-16),BackgroundTransparency=1,BorderSizePixel=0,ScrollingDirection='Y',ScrollBarThickness=0,CanvasSize=UDim2.new(),AutomaticCanvasSize='Y',Parent=Page},{
+		local Label=K.Text{Name='Title',Text='',TextSize=17,Weight='SemiBold',Color='Foreground',Position=At(22,17),Size=UDim2.new(1,-44,0,20),TextTruncate='AtEnd',Visible=false,Parent=Page}
+		local List=New('ScrollingFrame',{Name='List',Position=At(12,12),Size=UDim2.new(1,-24,1,-24),BackgroundTransparency=1,BorderSizePixel=0,ScrollingDirection='Y',ScrollBarThickness=0,CanvasSize=UDim2.new(),AutomaticCanvasSize='Y',Parent=Page},{
 			New('UIListLayout',{FillDirection='Vertical',HorizontalAlignment='Center',Padding=UDim.new(0,4)}),
 		})
 		List:SetAttribute('WindUIBoxGroup',true)
 		Card.Holder,Card.List=Shell.Frame,List
 		local Narrow=W<380
-		function Card.Move(State,Way,Wait)
-			Card.Turn+=1
-			local Mine=Card.Turn
-			if#Card.Elements==0 and not Label.Visible then
-				Page.Parent,Page.Visible,Veil.Visible=Shell.Frame,State,false
-				return
-			end
-			Page.Parent,Page.Visible,Veil.Visible=Veil,true,true
-			if State then
-				Veil.GroupTransparency=1
-				Veil.Position=At(26*Way,0)
-			end
-			task.delay(Wait,function()
-				if Mine~=Card.Turn then return end
-				local Time=State and 0.45 or 0.16
-				K.Tween(Veil,Time,{GroupTransparency=State and 0 or 1,Position=At(State and 0 or-18*Way,0)},Quint,State and Out or In)
-				task.wait(Time+0.02)
-				if Mine~=Card.Turn or w.Destroyed then return end
-				Page.Parent,Page.Visible,Veil.Visible=Shell.Frame,State,false
-			end)
-		end
+		Card.Page=Page
 		function Card.SetTitle(_,Text)
 			Label.Text=Text or''
 			Label.Visible=Text~=nil and Text~=''
-			local Down=Label.Visible and 42 or 8
-			List.Position,List.Size=At(8,Down),UDim2.new(1,-16,1,-Down-8)
+			local Down=Label.Visible and 44 or 12
+			List.Position,List.Size=At(12,Down),UDim2.new(1,-24,1,-Down-12)
 			return Card
 		end
 		local function Add(Kind,Props)
@@ -7519,7 +7397,7 @@ function f.New(g,h,Library)
 				p.OnChange=function(Value)Row.Value=Value if Change then Change(Value)end end
 				p.Parent=Strip
 				p.IsLabel=p.IsLabel~=false
-				p.Width=p.Width or UDim.new(0,W-16-26-(p.IsLabel and 50 or 0))
+				p.Width=p.Width or UDim.new(0,W-24-26-(p.IsLabel and 50 or 0))
 				local Control=d(c.Parent.Slider):New(p)
 				Control.HolderFrame.AnchorPoint=Vector2.new(1,0)
 				Control.HolderFrame.Position=UDim2.new(1,0,0,0)
@@ -7542,27 +7420,9 @@ function f.New(g,h,Library)
 		local Last=w.Current
 		w.Current=Tab
 		w:ShowProfile(false)
-		if w.Collapsed then Arrange(0.45)else WakeMarker()end
-		if Last and w.Opened then
-			Name(Tab.Title,Tab.Cell.X+CELL/2,0.9)
-			Tab.Home.Motion.Sweep()
-		end
-		local Way=1
-		if Last then
-						Way=Tab.Cell.Rank>Last.Cell.Rank and 1 or-1
-			for _,Card in next,Last.Cards do Card.Move(false,Way,0)end
-		end
-		for Order,Card in next,Tab.Cards do
-			local Wait=Last and w.Opened and 0.1+Order*0.045 or 0
-			Card.Move(true,Way,Wait)
-			if Last and w.Opened then
-				task.delay(Wait,function()
-					if w.Current~=Tab then return end
-					Shells[Order].Motion.Pop(0.965,0.5)
-					Shells[Order].Motion.Sweep(1.2)
-				end)
-			end
-		end
+		if w.Collapsed then Arrange(0)else PlaceMarker(Snap)end
+		if Last then for _,Card in next,Last.Cards do Card.Page.Visible=false end end
+		for _,Card in next,Tab.Cards do Card.Page.Visible=true end
 	end
 
 	function w.Tab(_,Props)
@@ -7579,11 +7439,6 @@ function f.New(g,h,Library)
 		Tab.Cell=AddCell(Key,{Frame=Tab.HolderFrame,Icon=Shown})
 		Tab.HolderFrame.ClipsDescendants=true
 		table.insert(w.Tabs,Tab)
-		On(Tab.HolderFrame.InputBegan,function(Input)
-			if C:IsInputClick(Input)and not Hold then Hold={From=Reach(Input)}end
-		end)
-		On(Tab.HolderFrame.MouseEnter,function()if not Hold then Name(Tab.Title,Tab.Cell.X+CELL/2)end end)
-		On(Tab.HolderFrame.MouseLeave,function()if not Hold then Name()end end)
 		for Order,Name in next,Slots do
 			local Card=MakeCard(Order)
 			Tab.Cards[Order],Tab[Name]=Card,Card
@@ -7617,14 +7472,6 @@ function f.New(g,h,Library)
 		local Time=State and 0.6 or 0.26
 		local Style,Way=State and Back or Quint,State and Out or In
 		K.Tween(Fade,State and 0.4 or Time,{GroupTransparency=State and 0 or 1},Sine,Out)
-		for _,Motion in next,Sheets do
-			if State then
-				Motion.Blur.Transparency=1
-				K.Tween(Motion.Blur,0.5,{Transparency=0},Sine)
-			else
-				K.Tween(Motion.Blur,Time,{Transparency=1},Sine)
-			end
-		end
 		local function Slide(Object,Rest,Offset,Wait)
 			if State then Object.Position=Rest+Offset end
 			task.delay(State and Wait or 0,function()
@@ -7634,7 +7481,6 @@ function f.New(g,h,Library)
 		Slide(Names,At(0,0),At(-40,0),0.05)
 		Slide(Controls,UDim2.new(1,0,0,0),At(40,0),0.1)
 		Slide(Dock,UDim2.new(0,0,1,0),At(0,40),0.12)
-		Name()
 		if State then
 			Rolled=true
 			Arrange(0)
@@ -7642,7 +7488,6 @@ function f.New(g,h,Library)
 				if Mine~=Turn then return end
 				Rolled=false
 				Arrange(0.75,Back)
-				for Index,Item in next,Groups do task.delay(Index*0.1,Item.Motion.Sweep)end
 			end)
 		else
 			Rolled=true
@@ -7654,7 +7499,6 @@ function f.New(g,h,Library)
 			Slide(Item.Frame,Rest,At(0,State and 44 or 24),Wait)
 			if State then
 				Item.Motion.Pop(0.86,0.7+Wait)
-				task.delay(0.1+Wait,function()if Mine==Turn then Item.Motion.Sweep(1.4)end end)
 			else
 				Item.Motion.Shrink(0.86,Time)
 			end
