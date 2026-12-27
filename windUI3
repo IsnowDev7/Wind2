@@ -15,6 +15,15 @@ function f.Init(g,Parent)
 end
 function f.Window(g,h)return d(c.components.ui.Window):New(h or{},g)end
 function f.SetTheme(g,Name)g.Creator.ThemeModule:SetTheme(Name)return g end
+function f.Notify(g,Props)
+	local Island=g.Island
+	if not Island then warn'[WindUI 3] Create a window before sending a notification.'return end
+	return Island:Notify(Props)
+end
+f.Notification=f.Notify
+function f.OpenHistory(g)if g.Island then g.Island:Open()end return g end
+function f.CloseHistory(g)if g.Island then g.Island:Close()end return g end
+function f.ClearHistory(g)if g.Island then g.Island:Clear()end return g end
 _G.WindUI3=f
 return f:Init(f.HUI)
 end)()end,
@@ -6665,9 +6674,7 @@ function f.New(g,h)
 		local Link='https://discord.gg/'..Code
 		if h.OnJoin then task.spawn(h.OnJoin,Link)return i end
 		local Copied=pcall(function()setclipboard(Link)end)
-		Status.Text=Copied and'Invite copied, paste it in Discord'or Link
-		Button:SetTitle(Copied and'Copied'or Label)
-		task.delay(2.5,function()if Holder.Parent and i.State=='Ready'then Show('Ready',K.Commas(i.Online,0)..' online  ·  '..K.Commas(i.Members,0)..' members')end end)
+		h.Library:Notification{Title=Copied and'Invite copied'or'Discord invite',Content=Copied and'Paste it in Discord or your browser.'or Link,Icon='solar:link-bold',Duration=4}
 		return i
 	end
 
@@ -6907,6 +6914,81 @@ function f.New(g,h)
 	Draw()
 	i:SetContent(i.Content)
 	return i:SetTags(h.Tags)
+end
+return f
+end)()end,
+[145]=function()local b,c,d=a(145)local e return(function(...)
+local C=d(c.Parent.Parent.Parent.modules.creator)
+local f={Folder='WindUI'}
+local function Json()return C.Services.HttpService end
+function f.Read(g,Name)
+	local Ok,Data=pcall(function()
+		local Path=f.Folder..'/'..Name..'.json'
+		if not C.FileSystemModule:IsFile(Path)then return{}end
+		return Json():JSONDecode(C.FileSystemModule:ReadFile(Path))
+	end)
+	return Ok and type(Data)=='table'and Data or{}
+end
+function f.Write(g,Name,Data)
+	return(pcall(function()
+		if not C.FileSystemModule:IsFolder(f.Folder)then C.FileSystemModule:MakeFolder(f.Folder)end
+		C.FileSystemModule:WriteFile(f.Folder..'/'..Name..'.json',Json():JSONEncode(Data))
+	end))
+end
+function f.Name(g,Text)return C.FileSystemModule:FixFilename((string.gsub(tostring(Text),'%.json$','')))end
+function f.Plain(g,V,Depth)
+	Depth=Depth or 0
+	local Kind=typeof(V)
+	if Kind=='string'or Kind=='boolean'then return V end
+	if Kind=='number'then return V==V and math.abs(V)<math.huge and V or nil end
+	if Kind=='Color3'then return'#'..V:ToHex()end
+	if Kind=='EnumItem'then return V.Name end
+	if Kind=='table'and Depth<4 then
+		local Out={}
+		for A,B in next,V do if type(A)=='string'or type(A)=='number'then Out[A]=f:Plain(B,Depth+1)end end
+		return Out
+	end
+	return nil
+end
+local Letters='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_'
+local Back={}
+for N=1,64 do Back[string.byte(Letters,N)]=N-1 end
+local function Sum(Text)
+	local S=7
+	for N=1,#Text do S=(S*31+string.byte(Text,N))%1048573 end
+	return S
+end
+function f.Encode(g,Data)
+	local Text=Json():JSONEncode(Data)
+	local Out={}
+	for N=1,#Text,3 do
+		local A,B,D=string.byte(Text,N,N+2)
+		local V=A*65536+(B or 0)*256+(D or 0)
+		for M=3,B and(D and 0 or 1)or 2,-1 do
+			local At=V//64^M%64+1
+			table.insert(Out,string.sub(Letters,At,At))
+		end
+	end
+	return'WIND.'..table.concat(Out)..'.'..Sum(Text)
+end
+function f.Decode(g,Code)
+	local Body,Check=string.match((string.gsub(tostring(Code),'%s','')),'^WIND%.([%w%-_]+)%.(%d+)$')
+	if not Body then return nil,'This is not a complete share code.'end
+	local Out,Bits,Have={},0,0
+	for N=1,#Body do
+		Bits=Bits*64+Back[string.byte(Body,N)]
+		Have+=6
+		if Have>=8 then
+			Have-=8
+			table.insert(Out,string.char(Bits//2^Have))
+			Bits%=2^Have
+		end
+	end
+	local Text=table.concat(Out)
+	if Sum(Text)~=tonumber(Check)then return nil,'The code is damaged or was cut off.'end
+	local Ok,Data=pcall(function()return Json():JSONDecode(Text)end)
+	if not Ok or type(Data)~='table'then return nil,'The code could not be read.'end
+	return Data
 end
 return f
 end)()end,
@@ -7978,7 +8060,7 @@ for _,T in next,{	{'Midnight','#090C16','#111627','#1B2138','#E8ECFF','#5B7CFF',
 end
 return ag end end)()end,
 [106]=function()local aa,ab,ac=a(106)local ad return(function(...)local ae=ac(ab.Parent.Parent.types)return function
-(af:ae.CreatorType)return{WindowSolid=af:SetColor('Background',0),PanelSolid=af:SetColor('Panel',0),MarkerSolid=af:SetColor('Element',0),Soft=af:SetColor('White',0.92),Faint=af:SetColor('Foreground',0.35),DockIcon=af:SetColor('Foreground',0.25),DockTitleHidden=af:SetColor('Foreground',1),ShadowHidden=af:SetColor('Shadow',1),IndicatorHidden=af:SetColor('Indicator',1),IndicatorHover
+(af:ae.CreatorType)return{IslandRow=af:SetColor('IslandForeground',0.91),WindowSolid=af:SetColor('Background',0),PanelSolid=af:SetColor('Panel',0),MarkerSolid=af:SetColor('Element',0),Soft=af:SetColor('White',0.92),Faint=af:SetColor('Foreground',0.35),DockIcon=af:SetColor('Foreground',0.25),DockTitleHidden=af:SetColor('Foreground',1),ShadowHidden=af:SetColor('Shadow',1),IndicatorHidden=af:SetColor('Indicator',1),IndicatorHover
 =af:SetColor('Indicator',0.85),IndicatorHold=af:SetColor('Indicator',0.4),BackgroundTransparent=af:SetColor('Background'
 ,1),BackgroundHalfTransparent=af:SetColor('Background',0.19),PanelHalfTransparent=af:SetColor('Panel',0.19),
 BlackTransparent=af:SetColor('Black',1),Icon='SecondaryForeground',Button='StretchButton2',Button2='StretchButton',
@@ -8112,6 +8194,8 @@ function f.New(g,h,Library)
 		Size=h.Size or 1,ActiveDialogs={},AllElements={},AllElementsWithFlag={},
 	}
 	table.insert(Library.Windows,w)
+	Library.Island=Library.Island or d(c.Parent.Island):New(Library)
+	local Island=Library.Island
 	local Gui=Library.ScreenGui
 	local Links,Shells={},{}
 	local function On(Signal,Run)table.insert(Links,C:AddSignal(Signal,Run))end
@@ -8133,6 +8217,7 @@ function f.New(g,h,Library)
 		local Scale=math.max(math.min(Best*w.Size,Most),0.3)
 		if math.abs(Scale-C.UIScale)>0.001 then C:SetUIScale(Scale)end
 		Root.Position=UDim2.new(0.5,0,0.5,Bar/2/Scale)
+		Island:Fit()
 	end
 	function w.SetSize(_,Value)
 		w.Size=math.clamp(tonumber(Value)or 1,0.5,2)
@@ -8178,8 +8263,7 @@ function f.New(g,h,Library)
 	end
 
 	local LogoIcon=Icon(h.Icon or'solar:bolt-bold',25,h.IconColor or w.AccentColor)
-	local Logo,LogoMotion=Glass(999,{Name='Logo',Size=At(BAR,BAR),AnchorPoint=Vector2.new(0,1),Position=UDim2.new(0,0,1,0),Parent=Root},{LogoIcon})
-	Tap(Logo,function()w:Toggle()end,LogoIcon)
+	local Logo,LogoMotion=Glass(999,{Name='Logo',Size=At(BAR,BAR),ZIndex=2},{LogoIcon})
 	local function Spin()
 		LogoIcon.Rotation=0
 		K.Tween(LogoIcon,0.8,{Rotation=360},Back)
@@ -8187,6 +8271,7 @@ function f.New(g,h,Library)
 	end
 
 	local Dock=New('Frame',{Name='Dock',AnchorPoint=Vector2.new(0,1),Position=UDim2.new(0,0,1,0),Size=UDim2.new(1,0,0,BAR),BackgroundTransparency=1,ZIndex=20,Parent=Body})
+	Logo.Parent=Dock
 	local Groups,Counts={},{}
 	local Arrange
 	local function Group(Key)
@@ -8639,6 +8724,7 @@ function f.New(g,h,Library)
 		w.Opened=true
 		Spin()
 		Show(true)
+		Island:SetWindow(w)
 		return w
 	end
 	function w.Close()
@@ -8647,8 +8733,8 @@ function f.New(g,h,Library)
 		CloseDialogs()
 		w:ShowProfile(false)
 		if w.Seeking then w:Search(false)end
-		Spin()
 		Show(false)
+		Island:SetWindow(w)
 		return w
 	end
 	function w.Toggle()return w.Opened and w:Close()or w:Open()end
@@ -8659,15 +8745,14 @@ function f.New(g,h,Library)
 		K.Tween(w.CloseButton.IconFrame,0.3,{Rotation=180},Back)
 		if w.Opened then Show(false)end
 		w.Destroyed=true
-		K.Tween(Logo,0.3,{Position=UDim2.new(0,0,1,30)},Back,In)
-		LogoMotion.Shrink(0,0.3)
-		K.Tween(LogoIcon,0.28,{ImageTransparency=1,Rotation=-180})
+		local Index=table.find(Library.Windows,w)
+		if Index then table.remove(Library.Windows,Index)end
+		if#Library.Windows==0 then Island:Destroy()else Island:SetWindow(Library.Windows[#Library.Windows])end
 		task.delay(0.34,function()
 			for _,Link in next,Links do Link:Disconnect()end
 			Root:Destroy()
-			local Index=table.find(Library.Windows,w)
-			if Index then table.remove(Library.Windows,Index)end
 			if#Library.Windows==0 then
+				Library.Island=nil
 				for _,Link in next,C.Signals do Link:Disconnect()end
 				table.clear(C.Signals)
 				Gui:Destroy()
@@ -8681,15 +8766,450 @@ function f.New(g,h,Library)
 			if not Busy and Input.KeyCode==h.ToggleKey then w:Toggle()end
 		end)
 	end
+	function w.Notify(_,Props)return Island:Notify(Props)end
+	w.Notification=w.Notify
+	Island:SetWindow(w,h.Icon or'solar:bolt-bold',h.IconColor or w.AccentColor)
 	task.defer(function()w:Open()end)
 	return w
+end
+return f
+end)()end,
+[4]=function()local b,c,d=a(4)local e return(function(...)
+local K,Store,Border=d(c.Parent.Kit),d(c.Parent.Store),d(c.Parent.Border)
+local C=K.C
+local Back,Quint,Sine=Enum.EasingStyle.Back,Enum.EasingStyle.Quint,Enum.EasingStyle.Sine
+local In,Out,Both=Enum.EasingDirection.In,Enum.EasingDirection.Out,Enum.EasingDirection.InOut
+local HIGH,GAP,PANEL=40,8,340
+local BELL='solar:bell-bold-duotone'
+local f={}
+local function New(...)return C:New(...)end
+local function At(X,Y)return UDim2.fromOffset(X,Y)end
+local function Cut(Text,Most)
+	Text=tostring(Text)
+	local Long=utf8.len(Text)
+	if not Long then return string.sub(Text,1,Most)end
+	if Long<=Most then return Text end
+	return string.sub(Text,1,utf8.offset(Text,Most)-1)..'…'
+end
+local function Ago(When)
+	local Gone=math.max(os.time()-When,0)
+	if Gone<60 then return'Now'end
+	if Gone<3600 then return Gone//60 ..'m'end
+	if Gone<86400 then return Gone//3600 ..'h'end
+	return Gone//86400 ..'d'
+end
+local function File()return'WindUI3_History_'..tostring(game.PlaceId)end
+
+local function BellIcon(Size,Y)
+	local Icons={}
+	for Index=1,2 do
+		local Icon=K.Icon(BELL,Size,'IslandForeground')
+		Icon.Position=UDim2.new(0.5,0,0.5,Y or 0)
+		Icons[Index]=Icon
+	end
+	return Icons
+end
+
+function f.New(g,Library)
+	local i={List={},Queue={},Unread=0,Limit=50,State='Rest',Current=nil,Window=nil,Gone=false}
+	local Gui=Library.ScreenGui
+	local Scale,Width=1,0
+	local Root=New('Frame',{Name='WindIsland',Size=At(0,0),AnchorPoint=Vector2.new(0.5,0),Position=UDim2.new(0.5,0,0,10),BackgroundTransparency=1,ZIndex=900000,Parent=Gui.Overlay})
+	local Zoom=New('UIScale',{Name='Zoom',Scale=1,Parent=Root})
+	local function Ruler(Size,Weight)
+		return New('TextLabel',{Name='Raw',Text='',TextSize=Size,FontFace=C:SetFont(Weight),TextTransparency=1,BackgroundTransparency=1,Size=At(2000,20),Position=At(0,-400),Parent=Root})
+	end
+	local RestRuler,TitleRuler,TextRuler=Ruler(15,'SemiBold'),Ruler(15,'SemiBold'),Ruler(14,'Medium')
+	local function Long(Label)return math.ceil(Label.TextBounds.X/Scale)end
+
+	local function Shape(Name,Size,ZIndex)
+		local Press=New('UIScale',{Name='Press',Scale=1})
+		local Object=New('TextButton',{Name=Name,Text='',AutoButtonColor=false,BackgroundTransparency=1,AnchorPoint=Vector2.new(0.5,0),Size=Size,ZIndex=ZIndex,Parent=Root},{
+			Press,
+			New('UICorner',{CornerRadius=UDim.new(0,HIGH/2)}),
+			New('UIShadow',{BlurRadius=UDim.new(0,30),ThemeTag={Color='IslandShadow'}}),
+			C:DynamicShape(HIGH/2,'Squircle',{Name='Fill',Size=UDim2.new(1,0,1,0),ThemeTag={ImageColor3='Island'}}),
+			Border:Glass{Radius=HIGH/2,Name='GlassRim',ZIndex=6},
+		})
+		local function To(Value,Time,Style)K.Tween(Press,Time,{Scale=Value},Style)end
+		C:AddSignal(Object.MouseButton1Down,function()if i.State~='Panel'then To(0.93,0.12)end end)
+		C:AddSignal(Object.MouseButton1Up,function()To(1,0.45,Back)end)
+		C:AddSignal(Object.MouseLeave,function()To(1,0.3)end)
+		return Object,Press
+	end
+	local Bell,BellPress=Shape('Bell',At(HIGH,HIGH),1)
+	Bell.Visible=false
+	local Pill=Shape('Pill',At(HIGH,HIGH),2)
+	local Mask=New('Frame',{Name='Mask',Size=UDim2.new(1,0,1,0),BackgroundTransparency=1,ClipsDescendants=true,ZIndex=3,Parent=Pill})
+
+	local function Layer(Name,Size)
+		local Turn=0
+		local Group=New('CanvasGroup',{Name=Name,Size=Size,AnchorPoint=Vector2.new(0.5,0),Position=UDim2.new(0.5,0,0,0),BackgroundTransparency=1,GroupTransparency=1,Visible=false,Parent=Mask})
+		local Still=New('Frame',{Name=Name..'Still',Size=Size,AnchorPoint=Vector2.new(0.5,0),Position=UDim2.new(0.5,0,0,0),BackgroundTransparency=1,Visible=false,Parent=Mask})
+		local Hold=New('Frame',{Name='Hold',Size=UDim2.new(1,0,1,0),BackgroundTransparency=1,Parent=Group})
+		local L={Hold=Hold}
+		function L.Resize(_,To)Group.Size,Still.Size=To,To end
+		function L.Fade(_,Shown,Wait)
+			Turn+=1
+			local Mine=Turn
+			Hold.Parent=Group
+			Group.Visible=true
+			Still.Visible=false
+			local Time=Shown and 0.28 or 0.12
+			task.delay(Wait or 0,function()
+				if Mine~=Turn then return end
+				K.Tween(Group,Time,{GroupTransparency=Shown and 0 or 1},Sine)
+				if Shown then
+					Hold.Position=At(0,8)
+					K.Tween(Hold,0.45,{Position=At(0,0)})
+				end
+				task.delay(Time+0.02,function()
+					if Mine~=Turn then return end
+					Group.Visible=false
+					if Shown then
+						K.Tween(Hold,0.01,{Position=At(0,0)})
+						Hold.Parent=Still
+						Still.Visible=true
+					elseif L.Once then
+						Group:Destroy()
+						Still:Destroy()
+					end
+				end)
+			end)
+		end
+		return L
+	end
+
+	local Rest=Layer('Rest',UDim2.new(1,0,1,0))
+	local RestIcon=New('Frame',{Name='Icon',Position=At(14,0),Size=UDim2.new(0,20,1,0),BackgroundTransparency=1,Parent=Rest.Hold})
+	local RestTitle=K.Text{Name='Title',Text='',TextSize=15,Weight='SemiBold',Color='IslandForeground',Position=At(42,0),Size=UDim2.new(1,-50,1,0),Parent=Rest.Hold}
+
+	local Panel=Layer('History',At(PANEL,150))
+	local Head=New('Frame',{Name='Head',Size=UDim2.new(1,0,0,46),BackgroundTransparency=1,Parent=Panel.Hold},{
+		New('Frame',{Name='Icon',Position=At(16,0),Size=UDim2.new(0,20,1,0),BackgroundTransparency=1},BellIcon(20)),
+	})
+	local Words=New('Frame',{Name='Words',Position=At(44,0),Size=UDim2.new(1,-120,1,0),BackgroundTransparency=1,Parent=Head},{
+		New('UIListLayout',{FillDirection='Horizontal',VerticalAlignment='Center',Padding=UDim.new(0,7)}),
+		K.Text{Name='Title',Text='Notifications',Weight='SemiBold',Color='IslandForeground',TextSize=16,AutomaticSize='X',Size=UDim2.new(0,0,1,0)},
+	})
+	local Total=K.Text{Name='Raw',Text='',Color='IslandContent',TextSize=13,AutomaticSize='X',Size=UDim2.new(0,0,1,0),LayoutOrder=2,Parent=Words}
+	local Wipe=K.Button{Name='Clear',Text='Clear',Color='IslandForeground',Height=26,Parent=Head,OnClick=function()i:Clear()end}
+	Wipe.TextSize=12
+	Wipe.AnchorPoint=Vector2.new(1,0.5)
+	Wipe.Position=UDim2.new(1,-12,0.5,0)
+	local Rows=New('ScrollingFrame',{Name='List',Position=At(10,46),Size=UDim2.new(1,-20,1,-56),BackgroundTransparency=1,BorderSizePixel=0,ScrollBarThickness=0,ScrollingDirection='Y',CanvasSize=UDim2.new(),AutomaticCanvasSize='Y',Parent=Panel.Hold},{
+		New('UIListLayout',{Padding=UDim.new(0,5)}),
+	})
+	local Empty=K.Text{Name='Empty',Text='Nothing here yet',Color='IslandContent',TextSize=13,TextXAlignment='Center',Position=At(0,46),Size=UDim2.new(1,0,1,-56),Parent=Panel.Hold}
+
+	local Pivot=New('Frame',{Name='Pivot',AnchorPoint=Vector2.new(0.5,0.5),Position=UDim2.new(0.5,0,0.5,-8),Size=At(HIGH,HIGH),BackgroundTransparency=1,ZIndex=3,Parent=Bell},BellIcon(21,8))
+	local Badge=New('TextLabel',{Name='Raw',Text='',TextSize=10,FontFace=C:SetFont'Bold',TextColor3=Color3.new(1,1,1),AnchorPoint=Vector2.new(0.5,0.5),Position=UDim2.new(1,-7,0,7),Size=At(17,17),Visible=false,ZIndex=8,ThemeTag={BackgroundColor3='Red'},Parent=Bell},{
+		New('UICorner',{CornerRadius=UDim.new(1,0)}),
+		New('UIStroke',{Thickness=2,ApplyStrokeMode='Border',ThemeTag={Color='Island'}}),
+	})
+
+	local BellOut,BellTurn,Ringing=false,0,0
+	local function Count()
+		Badge.Visible=i.Unread>0
+		Badge.Text=i.Unread>9 and'9+'or tostring(i.Unread)
+		Badge.Size=At(i.Unread>9 and 22 or 17,17)
+	end
+	local function Swing()
+		Ringing+=1
+		local Mine=Ringing
+		local Wave=New('Frame',{Name='Wave',AnchorPoint=Vector2.new(0.5,0.5),Position=UDim2.new(0.5,0,0.5,0),Size=At(18,18),BackgroundTransparency=1,ZIndex=2,Parent=Bell},{
+			New('UICorner',{CornerRadius=UDim.new(1,0)}),
+			New('UIStroke',{Thickness=1.5,ThemeTag={Color='IslandForeground'}}),
+		})
+		Wave.UIStroke.Transparency=0.35
+		K.Tween(Wave,0.7,{Size=At(HIGH,HIGH)})
+		K.Tween(Wave.UIStroke,0.7,{Transparency=1})
+		task.spawn(function()
+			for _,Angle in next,{24,-21,18,-15,11,-7,4,0}do
+				if Mine~=Ringing or i.Gone then break end
+				K.Tween(Pivot,0.09,{Rotation=Angle},Sine,Both)
+				task.wait(0.09)
+			end
+			Wave:Destroy()
+		end)
+	end
+
+	local function Wide()
+		local Room=Gui.AbsoluteSize.X/Scale-24
+		if i.State=='Panel'then return math.min(PANEL,Room)end
+		if i.State=='Note'and i.Current then return math.min(i.Current.Wide(Room),Room)end
+		return math.min(42+Long(RestRuler)+18,Room-HIGH-GAP)
+	end
+	local function Tall()
+		if i.State~='Panel'then return HIGH end
+		local Room=(Gui.AbsoluteSize.Y-Root.AbsolutePosition.Y)/Scale-16
+		return math.max(math.min(56+math.max(#i.List,1)*55,330,Room),120)
+	end
+	local function Place(Time,Style)
+		local Out=BellOut
+		local W,T=Wide(),Tall()
+		Width=W
+		local Side=Out and-(HIGH+GAP)/2 or 0
+		K.Tween(Pill,Time,{Size=At(W,T),Position=At(Side,0)},Style)
+		K.Tween(Bell,Time,{Position=At(Out and Side+W/2+GAP+HIGH/2 or math.max(W/2-HIGH/2,0),0)},Style)
+		if i.State=='Panel'then Panel:Resize(At(W,T))end
+	end
+	local function Split(Shown)
+		if BellOut==Shown then return end
+		BellOut=Shown
+		BellTurn+=1
+		local Mine=BellTurn
+		if Shown then
+			Bell.Visible=true
+			Count()
+			BellPress.Scale=0.5
+			K.Tween(BellPress,0.6,{Scale=1},Back)
+			Place(0.6,Back)
+			if i.Unread>0 then task.delay(0.4,function()if Mine==BellTurn and not i.Gone then Swing()end end)end
+		else
+			Badge.Visible=false
+			K.Tween(BellPress,0.25,{Scale=0.6})
+			task.delay(0.26,function()if Mine==BellTurn then Bell.Visible=false end end)
+		end
+	end
+
+	local Step=0
+	local function Turn(State)
+		Step+=1
+		local Last=i.State
+		i.State=State
+		Mask.Active=State=='Panel'
+		if Last=='Rest'and State~='Rest'then Rest:Fade(false)end
+		if Last=='Panel'and State~='Panel'then Panel:Fade(false)end
+		if State~='Rest'then Split(false)end
+		Place(State=='Panel'and 0.5 or 0.55,State=='Note'and Back or Quint)
+		if State=='Rest'then
+			Rest:Fade(true,Last=='Rest'and 0 or 0.16)
+			local Mine=Step
+			task.delay(Last=='Note'and 0.42 or 0.2,function()
+				if Mine==Step and#i.List>0 and not i.Gone then Split(true)end
+			end)
+		elseif State=='Panel'then
+			Panel:Fade(true,0.12)
+		end
+	end
+
+	local function Row(Item,Order)
+		local Has=Item.Content~=nil and Item.Content~=''
+		local Box=C:DynamicShape(14,'Squircle',{Name='Entry',Size=UDim2.new(1,0,0,0),AutomaticSize='Y',LayoutOrder=Order,ThemeTag={ImageColor3='IslandRow'},Parent=Rows},{
+			New('Frame',{Name='Icon',Size=At(40,Has and 48 or 38),BackgroundTransparency=1},{K.Icon(Item.Icon or BELL,20,Item.Color or'IslandForeground')}),
+		})
+		local Side=New('Frame',{Name='Side',Position=At(40,0),Size=UDim2.new(1,-50,0,0),AutomaticSize='Y',BackgroundTransparency=1,Parent=Box},{
+			New('UIListLayout',{Padding=UDim.new(0,1)}),
+			New('UIPadding',{PaddingTop=UDim.new(0,Has and 8 or 10),PaddingBottom=UDim.new(0,Has and 8 or 10)}),
+		})
+		local Top=New('Frame',{Name='Top',Size=UDim2.new(1,0,0,17),BackgroundTransparency=1,Parent=Side})
+		K.Text{Name='Title',Text=Item.Title,Weight='SemiBold',Color='IslandForeground',TextSize=14,TextTruncate='AtEnd',Size=UDim2.new(1,-62,1,0),Parent=Top}
+		K.Text{Name='When',Text=(Item.Times>1 and'×'..Item.Times..'  'or'')..Ago(Item.When),Color='IslandContent',TextSize=11,TextXAlignment='Right',AnchorPoint=Vector2.new(1,0),Position=UDim2.new(1,0,0,0),Size=UDim2.new(0,60,1,0),Parent=Top}
+		if Has then
+			K.Text{Name='Content',Text=Item.Content,Color='IslandContent',TextSize=12,TextWrapped=true,Size=UDim2.new(1,0,0,0),AutomaticSize='Y',LayoutOrder=2,Parent=Side}
+		end
+	end
+	local function Fill()
+		for _,Child in next,Rows:GetChildren()do if Child.Name=='Entry'then Child:Destroy()end end
+		Empty.Visible=#i.List==0
+		Wipe.Visible=#i.List>0
+		Total.Text=#i.List>0 and tostring(#i.List)or''
+		for Order,Item in next,i.List do Row(Item,Order)end
+	end
+
+	for _,Item in next,Store:Read(File())do
+		if type(Item)=='table'and type(Item.Title)=='string'and type(Item.When)=='number'and#i.List<i.Limit then
+			table.insert(i.List,{
+				Title=Item.Title,When=Item.When,Times=type(Item.Times)=='number'and Item.Times or 1,
+				Content=type(Item.Content)=='string'and Item.Content or nil,
+				Icon=type(Item.Icon)=='string'and Item.Icon or nil,
+				Color=type(Item.Color)=='string'and Item.Color or nil,
+			})
+		end
+	end
+	local Writing=false
+	local function Write()
+		if Writing then return end
+		Writing=true
+		task.delay(1.5,function()Writing=false Store:Write(File(),i.List)end)
+	end
+	local function Record(o)
+		local Title=Cut(o.Title or'Notification',80)
+		local Content=o.Content~=nil and Cut(o.Content,300)or nil
+		local First=i.List[1]
+		if First and First.Title==Title and First.Content==Content then
+			First.Times+=1
+			First.When=os.time()
+		else
+			table.insert(i.List,1,{Title=Title,Content=Content,Icon=type(o.Icon)=='string'and o.Icon or nil,Color=type(o.IconColor)=='string'and o.IconColor or nil,When=os.time(),Times=1})
+			while#i.List>i.Limit do table.remove(i.List)end
+		end
+		if i.State=='Panel'then
+			Fill()
+			Place(0.4)
+		else
+			i.Unread+=1
+		end
+		Write()
+	end
+
+	local function Draw(Note)
+		local o=Note.Options
+		local Color=o.IconColor or'IslandForeground'
+		local Title,Content=Cut(o.Title or'Notification',60),o.Content~=nil and o.Content~=''and Cut(o.Content,200)or nil
+		local Page=Layer('Note',UDim2.new(1,0,1,0))
+		Page.Once=true
+		local Slot=New('Frame',{Name='Icon',AnchorPoint=Vector2.new(0,0.5),Position=UDim2.new(0,14,0.5,0),Size=At(22,22),BackgroundTransparency=1,Parent=Page.Hold},{K.Icon(o.Icon or BELL,21,Color)})
+		local Name=K.Text{Name='Title',Text=Title,TextSize=15,Weight='SemiBold',Color='IslandForeground',Position=At(46,0),Size=UDim2.new(0,0,1,0),TextTruncate='AtEnd',Parent=Page.Hold}
+		local Text=K.Text{Name='Content',Text=Content or'',TextSize=14,Color='IslandContent',Size=UDim2.new(0,0,1,0),TextTruncate='AtEnd',Parent=Page.Hold}
+		function Note.Wide(Room)
+			TitleRuler.Text,TextRuler.Text=Title,Content or''
+			local One,Two=Long(TitleRuler)+2,Content and Long(TextRuler)+2 or 0
+			local Free=math.min(Room,560)-46-18-(Content and 12 or 0)
+			One=math.min(One,Content and math.max(Free*0.55,Free-Two)or Free)
+			Two=math.min(Two,Free-One)
+			Name.Size=UDim2.new(0,One,1,0)
+			Text.Position=At(46+One+12,0)
+			Text.Size=UDim2.new(0,Two,1,0)
+			return 46+One+(Content and 12+Two or 0)+18
+		end
+		Note.Page=Page
+		Page:Fade(true,0.1)
+		task.spawn(function()
+			task.wait(0.35)
+			for _,Angle in next,{-16,14,-10,7,0}do
+				if Note.Gone or i.Gone then return end
+				K.Tween(Slot,0.1,{Rotation=Angle},Sine)
+				task.wait(0.1)
+			end
+		end)
+	end
+	local Busy=false
+	local function Next()
+		if Busy or i.Gone or i.State=='Panel'or#i.Queue==0 then return end
+		Busy=true
+		task.spawn(function()
+			while#i.Queue>0 and i.State~='Panel'and not i.Gone do
+				local Note=table.remove(i.Queue,1)
+				if not Note.Gone then
+					i.Current=Note
+					Draw(Note)
+					Turn'Note'
+					local Left=(Note.Options.Duration or 3)+0.4
+					while Left>0 and not Note.Gone and not i.Gone and i.State=='Note'do
+						Left-=task.wait(0.05)or 0.05
+						if#i.Queue>1 then Left=math.min(Left,1.2)end
+					end
+					Note.Gone=true
+					Note.Page:Fade(false)
+				end
+			end
+			i.Current=nil
+			Busy=false
+			if i.State=='Note'and not i.Gone then Turn'Rest'end
+		end)
+	end
+
+	function i.Notify(_,o)
+		o=type(o)=='table'and table.clone(o)or{Title=tostring(o)}
+		local Note={Options=o,Title=o.Title,Content=o.Content,Gone=false}
+		function Note.Close(_)Note.Gone=true return Note end
+		if o.History~=false then Record(o)end
+		if i.State~='Panel'then
+			table.insert(i.Queue,Note)
+			Next()
+		end
+		return Note
+	end
+	function i.Open()
+		if i.State=='Panel'or i.Gone then return i end
+		table.clear(i.Queue)
+		if i.Current then i.Current.Gone=true end
+		i.Unread=0
+		Fill()
+		Turn'Panel'
+		return i
+	end
+	function i.Close()
+		if i.State~='Panel'then return i end
+		Turn'Rest'
+		return i
+	end
+	function i.Clear()
+		table.clear(i.List)
+		i.Unread=0
+		Fill()
+		Count()
+		Write()
+		if i.State=='Panel'then Place(0.45)elseif BellOut then Split(false)Place(0.45)end
+		return i
+	end
+	function i.Refresh()
+		local w=i.Window
+		if not w then return end
+		local Text=(w.Opened and''or'Open ')..w.Title
+		RestTitle.Text,RestRuler.Text=Text,Text
+		if i.State=='Rest'then Place(0.45,Back)end
+	end
+	function i.SetWindow(_,w,Icon,Color)
+		i.Window=w
+		if Icon then w.IslandIcon={Icon,Color}end
+		for _,Child in next,RestIcon:GetChildren()do Child:Destroy()end
+		K.Icon(w.IslandIcon[1],20,w.IslandIcon[2]).Parent=RestIcon
+		i:Refresh()
+	end
+	function i.Fit()
+		local Screen=Gui.AbsoluteSize
+		if Screen.X<=0 or Screen.Y<=0 then return end
+		Scale=math.clamp(Screen.Y/720,0.8,1)
+		local Bar=C.Services.GuiService:GetGuiInset().Y
+		local Top=math.max(Bar/2-HIGH*Scale/2,8)
+		if Screen.X<600 then Top=Bar+6 end
+		Zoom.Scale=Scale/C.UIScale
+		Root.Position=UDim2.new(0.5,0,0,Top/C.UIScale)
+		Place(0.01)
+	end
+	function i.Destroy()
+		if i.Gone then return end
+		i.Gone=true
+		K.Tween(Zoom,0.3,{Scale=0},Back,In)
+	end
+
+	C:AddSignal(Pill.MouseButton1Click,function()
+		if i.State=='Note'and i.Current then
+			local Note=i.Current
+			if Note.Options.OnClick then task.spawn(Note.Options.OnClick,Note)end
+			Note.Gone=true
+		elseif i.State=='Rest'and i.Window then
+			i.Window:Toggle()
+		end
+	end)
+	C:AddSignal(Bell.MouseButton1Click,function()i:Open()end)
+	C:AddSignal(C.Services.UserInputService.InputBegan,function(Input)
+		if i.State=='Panel'and C:IsInputClick(Input)and not C:IsPointInFrame(C:GetCursor(Input),Pill)then i:Close()end
+	end)
+	for _,Label in next,{RestRuler,TitleRuler,TextRuler}do
+		C:AddSignal(Label:GetPropertyChangedSignal'TextBounds',function()if i.State~='Panel'then Place(0.3)end end)
+	end
+	C:AddSignal(Gui:GetPropertyChangedSignal'AbsoluteSize',function()i:Fit()end)
+	i.Root,i.Pill,i.Bell=Root,Pill,Bell
+	i:Fit()
+	task.delay(0.9,function()if not i.Gone and i.State=='Rest'then Turn'Rest'end end)
+	task.spawn(function()
+		while not i.Gone do
+			task.wait(9)
+			if i.Unread>0 and BellOut and not i.Gone then Swing()end
+		end
+	end)
+	return i
 end
 return f
 end)()end,
 [62]=function()local b,c,d=a(62)local e return(function(...)
 return{IconsType='lucide',Icons={lucide=d(c.Parent.lucide.dist.Icons),solar=d(c.Parent.solar.dist.Icons)}}
 end)()end,
-[108]=function()return{}end},{{1,2,{'windui-3'},{{103,2,{'themes'},{{107,2,{'Light'}},{105,2,{'Emerald'}},{104,2,{'Dark'}},{106,2,{'Fallbacks'}}}},{60,1,{'modules'},{{61,1,{'Icons'},{{80,1,{'solar'},{{81,1,{'dist'},{{82,2,{'Icons'}}}}}},{74,1,{'lucide'},{{75,1,{'dist'},{{76,2,{'Icons'}}}}}},{62,2,{'Main-v2'}}}},{85,2,{'creator'},{{97,2,{'Signal'}},{91,2,{'FileSystem'}},{89,2,{'Drag'}},{94,2,{'Language'}},{95,2,{'New'}},{96,2,{'Services'}},{87,2,{'Color'}},{88,2,{'DefaultProperties'}},{90,2,{'DynamicShape'}},{93,2,{'Icons'}},{100,2,{'Tween'}},{92,2,{'Highlighter'}},{98,2,{'Text'}},{99,2,{'Theme'}},{86,2,{'CloneRef'}}}},{101,2,{'refraction'}}}},{108,2,{'types'}},{2,1,{'components'},{{12,2,{'elements'},{{20,2,{'Dropdown'}},{29,2,{'Slider'}},{31,2,{'Switch'}},{14,2,{'Button'}},{126,2,{'Stat'}},{135,2,{'Ring'}},{138,2,{'Graph'}},{141,2,{'Discord'}},{142,2,{'Card'}}}},{34,1,{'ui'},{{54,2,{'Switch'}},{44,2,{'Element'}},{125,2,{'Kit'}},{39,2,{'Button'}},{38,2,{'BottomButton'}},{53,2,{'StretchButton'}},{55,2,{'Tab'}},{56,2,{'Tag'}},{59,2,{'Window'}},{37,2,{'Border'}},{57,2,{'Tooltip'}},{52,2,{'Slider'}},{43,2,{'Dropdown'}},{45,2,{'Image'}}}}}}}}},'3.0.0','windui_runtime',string,task,setmetatable,error,next,table,unpack,
+[108]=function()return{}end},{{1,2,{'windui-3'},{{103,2,{'themes'},{{107,2,{'Light'}},{105,2,{'Emerald'}},{104,2,{'Dark'}},{106,2,{'Fallbacks'}}}},{60,1,{'modules'},{{61,1,{'Icons'},{{80,1,{'solar'},{{81,1,{'dist'},{{82,2,{'Icons'}}}}}},{74,1,{'lucide'},{{75,1,{'dist'},{{76,2,{'Icons'}}}}}},{62,2,{'Main-v2'}}}},{85,2,{'creator'},{{97,2,{'Signal'}},{91,2,{'FileSystem'}},{89,2,{'Drag'}},{94,2,{'Language'}},{95,2,{'New'}},{96,2,{'Services'}},{87,2,{'Color'}},{88,2,{'DefaultProperties'}},{90,2,{'DynamicShape'}},{93,2,{'Icons'}},{100,2,{'Tween'}},{92,2,{'Highlighter'}},{98,2,{'Text'}},{99,2,{'Theme'}},{86,2,{'CloneRef'}}}},{101,2,{'refraction'}}}},{108,2,{'types'}},{2,1,{'components'},{{12,2,{'elements'},{{20,2,{'Dropdown'}},{29,2,{'Slider'}},{31,2,{'Switch'}},{14,2,{'Button'}},{126,2,{'Stat'}},{135,2,{'Ring'}},{138,2,{'Graph'}},{141,2,{'Discord'}},{142,2,{'Card'}}}},{34,1,{'ui'},{{54,2,{'Switch'}},{44,2,{'Element'}},{125,2,{'Kit'}},{39,2,{'Button'}},{38,2,{'BottomButton'}},{53,2,{'StretchButton'}},{55,2,{'Tab'}},{56,2,{'Tag'}},{59,2,{'Window'}},{4,2,{'Island'}},{145,2,{'Store'}},{37,2,{'Border'}},{57,2,{'Tooltip'}},{52,2,{'Slider'}},{43,2,{'Dropdown'}},{45,2,{'Image'}}}}}}}}},'3.0.0','windui_runtime',string,task,setmetatable,error,next,table,unpack,
 coroutine,script,type,require,pcall,tostring,tonumber,_VERSION local av,aw,ax,ay,az,aA,aB=aj.insert,aj.remove,aj.freeze
 or function(av)return av end,am.wrap,ae.sub,ae.match,ae.gmatch if at and az(at,1,4)=='Lune'then local aC,aD=aq(ap,
 '@lune/task')if aC and aD then af=aD end end local aC=af and af.defer local aD,aE,aF,aG,aH,aI,aJ,aK,aL=aC or function(aD
