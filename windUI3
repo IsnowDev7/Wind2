@@ -9643,6 +9643,11 @@ local function New(...)return C:New(...)end
 local function Icon(...)return K.Icon(...)end
 local function At(X,Y)return UDim2.fromOffset(X,Y)end
 local Glass=Box.Shell
+local function Edge(Shell)
+	local Glow=Border:Glass{Radius=BAR/2,Name='GlassRim',Light=true,ZIndex=4,Parent=Shell.Glass}.Glow
+	Glow.ImageTransparency=0.5
+	Glow.UIGradient.Transparency=NumberSequence.new{NumberSequenceKeypoint.new(0,0),NumberSequenceKeypoint.new(0.5,0.6),NumberSequenceKeypoint.new(1,0.25)}
+end
 local function Share(Space,Small,Big,Most,Least)
 	return Most+(Least-Most)*math.clamp((Space-Small)/(Big-Small),0,1)
 end
@@ -9778,6 +9783,7 @@ function f.New(g,h,Library)
 		if not LogoIcon.Photo.Visible then LogoIcon.Size=At(25,25)end
 	end
 	local Logo,LogoMotion=Glass(999,{Name='Logo',Size=At(BAR,BAR),ZIndex=6},{LogoIcon})
+	Edge(Logo)
 	local function Spin()
 		LogoIcon.Rotation=0
 		K.Tween(LogoIcon,0.8,{Rotation=360},Back)
@@ -9791,6 +9797,7 @@ function f.New(g,h,Library)
 	local function Group(Key)
 		for _,Item in next,Groups do if Item.Key==Key then return Item end end
 		local Shell,Motion=Glass(999,{Name='Group',Position=At(BAR+GAP,0),Size=At(0,BAR),ZIndex=1,Parent=Dock})
+		Edge(Shell)
 		local Mask=New('Frame',{Name='Mask',Position=At(BAR+GAP,0),Size=At(0,BAR),BackgroundTransparency=1,ClipsDescendants=true,ZIndex=3,Parent=Dock})
 		local Item={Key=Key,Shell=Shell,Mask=Mask,Motion=Motion,Cells={}}
 		table.insert(Groups,Item)
@@ -10016,6 +10023,7 @@ function f.New(g,h,Library)
 		New('Frame',{Name='Mask',Position=At(8,0),Size=UDim2.new(1,-CELL-INSET-10,1,0),BackgroundTransparency=1,ClipsDescendants=true},{ClockText}),
 		Profile,
 	})
+	Edge(Time)
 	task.spawn(function()
 		while not w.Destroyed do
 			local Now=string.gsub(os.date(w.Clock24 and'%H:%M'or'%I:%M'),'^0','')
