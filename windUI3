@@ -1473,7 +1473,7 @@ or h.Parent h.Parent=i.Frame.Right local j=h.OnSwitch h.OnSwitch=function(...)i.
 DisabledAccentColor=k.DisabledAccentColor i.DisabledBarColor=k.DisabledBarColor i.Value=k.Value function i.Set(l,...)k:
 Set(...)i.Value=...return l end end return i end return f end)()end,
 [37]=function()local b,c,d=a(37)local e return(function(...)local f,g=d(c.Parent.Parent.Parent.
-modules.creator),{}function g.New(h,i)return f:New('Frame',{Name='Border',Size=UDim2.new(1,0,1,0),BackgroundTransparency
+modules.creator),{Shapes=setmetatable({},{__mode='k'})}function g.New(h,i)return f:New('Frame',{Name='Border',Size=UDim2.new(1,0,1,0),BackgroundTransparency
 =1},{i.IsShadow and f:New('Frame',{Size=UDim2.new(1,0,1,0),BackgroundTransparency=1,Name='Shadow'},{f:New('UICorner',{
 CornerRadius=UDim.new(0,i.Radius or 999)}),f:New('UIShadow',{BlurRadius=UDim.new(0,7),ShowBehindParent=false,ThemeTag={
 Color=i.ShadowColor or'Shadow'}})})or nil,f:DynamicShape(i.Radius or 999,'Squircle',{Size=UDim2.new(1,0,1,0),ImageColor3
@@ -1508,15 +1508,18 @@ function g.Glass(h,i)
 
 not i.Light and f:New('UIShadow',{BlurRadius=UDim.new(0,i.Blur or 12),ShowBehindParent=false,Color=Color3.fromHex'#000000',Transparency=0.4})or nil,
 	})
+	local Shapes
 	for _,Layer in next,
 {{1.4,i.Power or 0.12}}
 do
-		f:DynamicShape(i.Radius,'SquircleStroke_Inner_'..Layer[1],{Name='Glow',Size=UDim2.new(1,0,1,0),ImageColor3=Color3.fromHex'#ffffff',
+		local _,Shape=f:DynamicShape(i.Radius,'SquircleStroke_Inner_'..Layer[1],{Name='Glow',Size=UDim2.new(1,0,1,0),ImageColor3=Color3.fromHex'#ffffff',
 ImageTransparency=1-Layer[2]
 ,Parent=j},{
 			f:New('UIGradient',{Rotation=90,Transparency=NumberSequence.new{NumberSequenceKeypoint.new(0,0),NumberSequenceKeypoint.new(0.5,0.5),NumberSequenceKeypoint.new(1,0.15)}}),
 		})
+		Shapes=Shape
 	end
+	g.Shapes[j]=Shapes
 	for k,l in next,i do
 if k~='Radius'and k~='Strength'and k~='Blur'and k~='Light'and k~='Power'then
  j[k]=l end end
@@ -10959,14 +10962,17 @@ function f.New(g,Library)
 	local RestRuler,TitleRuler,TextRuler=Ruler(15,'SemiBold'),Ruler(15,'SemiBold'),Ruler(14,'Medium')
 	local function Long(Label)return math.ceil(Label.TextBounds.X/Scale)end
 
+	local FillShape
 	local function Shape(Name,Size,ZIndex)
+		local Fill
+		if Name~='Bell'then Fill,FillShape=C:DynamicShape(HIGH/2,'Squircle',{Name='Fill',Size=UDim2.new(1,0,1,0),ThemeTag={ImageColor3='Island'}})end
 		local Press=New('UIScale',{Name='Press',Scale=1})
 		local Object=New('TextButton',{Name=Name,Text='',AutoButtonColor=false,BackgroundTransparency=1,AnchorPoint=Vector2.new(0.5,Name=='Bell'and 0.5 or 0),Size=Size,ZIndex=ZIndex,Parent=Root},{
 			Press,
 			New('UICorner',{CornerRadius=UDim.new(0,HIGH/2)}),
 			New('Frame',{Name='Solid',AnchorPoint=Vector2.new(0.5,0.5),Position=UDim2.new(0.5,0,0.5,0),Size=Name=='Bell'and UDim2.new(1,0,1,0)or UDim2.new(1,-1,1,-1),BorderSizePixel=0,ThemeTag={BackgroundColor3='Island'}},{New('UICorner',{CornerRadius=Name=='Bell'and UDim.new(1,0)or UDim.new(0,HIGH/2)})}),
-			Name~='Bell'and C:DynamicShape(HIGH/2,'Squircle',{Name='Fill',Size=UDim2.new(1,0,1,0),ThemeTag={ImageColor3='Island'}})or nil,
 			Border:Glass{Radius=HIGH/2,Name='GlassRim',Light=true,ZIndex=6},
+			Fill,
 		})
 		local function To(Value,Time,Style)K.Tween(Press,Time,{Scale=Value},Style)end
 		C:AddSignal(Object.MouseButton1Down,function()
@@ -10980,6 +10986,14 @@ function f.New(g,Library)
 	local Bell,BellPress=Shape('Bell',At(HIGH,HIGH),1)
 	Bell.Visible=false
 	local Pill=Shape('Pill',At(HIGH,HIGH),2)
+	local Corners,Bent={Pill.UICorner,Pill.Solid.UICorner,Pill.GlassRim.UICorner},HIGH/2
+	local function Bend(Radius)
+		if math.abs(Radius-Bent)<0.05 then return end
+		Bent=Radius
+		for _,Corner in next,Corners do Corner.CornerRadius=UDim.new(0,Radius)end
+		Border.Shapes[Pill.GlassRim]:SetRadius(Radius)
+		FillShape:SetRadius(Radius)
+	end
 	local Mask=New('Frame',{Name='Mask',Size=UDim2.new(1,0,1,0),BackgroundTransparency=1,ClipsDescendants=true,ZIndex=3,Parent=Pill})
 
 	local function Layer(Name,Size)
@@ -11127,7 +11141,7 @@ function f.New(g,Library)
 		Drops[Index]=New('Frame',{Name='Drop',AnchorPoint=Vector2.new(0.5,0.5),Position=At(0,HIGH/2),Size=At(2,2),BorderSizePixel=0,BackgroundTransparency=1,Parent=Bridge},{New('UICorner',{CornerRadius=UDim.new(1,0)})})
 	end
 	for _,Object in next,{Pill,Bell}do table.insert(Rims,{Object.GlassRim.Glow,Object.GlassRim.Glow.ImageTransparency})end
-	local Now={Wide=HIGH,Tall=HIGH,Side=0,Bell=0,Drop=1,Stick=0}
+	local Now={Wide=HIGH,Tall=HIGH,Round=HIGH/2,Side=0,Bell=0,Drop=1,Stick=0}
 	local Moves,Loop={},nil
 	local function Pour()
 		local Used=0
@@ -11178,6 +11192,7 @@ function f.New(g,Library)
 	end
 	local function Render()
 		Pill.Size,Pill.Position=At(Now.Wide,Now.Tall),At(Now.Side,0)
+		Bend(math.min(Now.Round,Now.Tall/2))
 		Bell.Position=At(Now.Bell,HIGH/2)
 		if Moves.Drop then BellPress.Scale=Now.Drop end
 		Pour()
@@ -11213,6 +11228,7 @@ function f.New(g,Library)
 		local Side=BellOut and-(HIGH+GAP)/2 or 0
 		Move('Wide',W,Time,Style)
 		Move('Tall',T,Time,Style)
+		Move('Round',i.State=='Card'and TALL/2 or HIGH/2,Time,Style)
 		Move('Side',Side,Time,Style)
 		Move('Bell',BellOut and Side+W/2+GAP+HIGH/2 or math.max(W/2-HIGH/2,0),Time,Style)
 		if i.State=='Panel'then Panel:Resize(At(W,T))end
