@@ -1,5 +1,5 @@
 local WindUI = loadstring(game:HttpGet(
-    "https://raw.githubusercontent.com/IsnowDev7/Wind2/a846e24c30d4b028d8543b5abf11fef79c0d4b29/windUI3"
+    "https://raw.githubusercontent.com/IsnowDev7/Wind2/102e639c792b45d6dc86075afde37e5bba9339a5/windUI3"
 ))()
 
 local Players = game:GetService("Players")
@@ -279,8 +279,8 @@ Main:Card({ Slot = "Middle", Title = "Featured" }):Card({
 local Cash = Main:Card({ Slot = "Wide", Title = "Earnings" }):Stat({
     Title = "Cash",
     Icon = "solar:wallet-money-bold",
-    Value = 40000,
     Prefix = "$",
+    Data = { 51340, 51700, 52050, 51800, 51200, 50600, 50300, 50700, 51400, 52200, 52000, 52800, 53500, 53200, 54000, 54460 },
 })
 
 local Quest = Main:Card({ Slot = "Bottom", Title = "Quest" }):Progress({
