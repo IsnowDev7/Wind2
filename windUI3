@@ -262,6 +262,7 @@ GlobalScale),Container=nil,LastID=0},ac(ab.Parent.Button),ac(ab.Parent.StretchBu
 		ae:New('UIListLayout',{FillDirection='Vertical',VerticalAlignment='Top',HorizontalAlignment='Right',Padding=UDim.new(0,aj.Padding)}),
 		ae:New('UIPadding',{PaddingTop=UDim.new(0,aj.Padding),PaddingLeft=UDim.new(0,aj.Padding),PaddingRight=UDim.new(0,aj.Padding),PaddingBottom=UDim.new(0,aj.Padding)}),
 	})
+	ae.Zooms[aj.Container]=aj.Zoom
 	aj:Fit()
 end
 function ag.Fit(aj)
@@ -1447,7 +1448,7 @@ TextXAlignment=i.TextXAlignment end i.Frame.Left.UIListLayout.HorizontalAlignmen
 Creator:AddSignal(i.Frame.MouseButton1Click,function()h.OnClick()end)end end return i end return f end)()end,
 [20]=function()local b,c,d=a(20)
 local e return(function(...)local f={}local function g(h)local i={}for j,k in next,h do table.insert(i,tostring(k))end
-return#i>0 and table.concat(i,', ')or'--'end function f.New(h,i)local j=d(c.Parent).Element:New(i)if j and j.Frame then
+return#i>2 and i[1]..' +'..#i-1 or#i>0 and table.concat(i,', ')or'--'end function f.New(h,i)local j=d(c.Parent).Element:New(i)if j and j.Frame then
 j.Frame.Right.Visible=true local k j.Selected=i.Selected or(j.IsMulti and{}or'')local l=d(c.Parent.Parent.ui.Button):New
 {Parent=j.Frame.Right,Window=i.Window,Library=i.Library,IsTitleBold=true,AutoTitleSize=false,Radius=i.Window.
 ElementRadius-6,Title=j.ButtonTitle or(not j.IsMulti and j.Selected or g(j.Selected)),Icon='lucide:chevron-down',
@@ -1750,6 +1751,111 @@ local Finder=ae:New('Frame',{Name='Search',AnchorPoint=Vector2.new(0.5,0),Positi
 })
 local Empty=ae:New('TextLabel',{Name='Empty',Text='No results',BackgroundTransparency=1,FontFace=ae:SetFont'Medium',TextSize=15,Visible=false,Size=UDim2.new(1,0,0,Line+Gap*2),ThemeTag={TextColor3='SearchBarPlaceholder'},Parent=Sheet})
 
+local CHIP,Quick,Recent=32,false,{}
+local Tray=ae:New('ScrollingFrame',{Name='Quick',AnchorPoint=Vector2.new(0.5,0),Size=UDim2.new(1,-Gap*2,0,CHIP),BackgroundTransparency=1,BorderSizePixel=0,ScrollBarThickness=0,ScrollingDirection='X',CanvasSize=UDim2.new(),AutomaticCanvasSize='X',Visible=false,Parent=Sheet},{
+	ae:New('UIListLayout',{FillDirection='Horizontal',VerticalAlignment='Center',Padding=UDim.new(0,6)}),
+})
+local function Room()
+	local Count=0
+	for _ in next,b do Count+=1 end
+	return not ai.Max or Count<ai.Max
+end
+local function Typo(Word)
+	local Row={}
+	for N=0,#Word do Row[N]=N end
+	for Y=1,#Query do
+		local Last=Row[0]
+		Row[0]=Y
+		for X=1,#Word do
+			local Old=Row[X]
+			local Cost=string.byte(Query,Y)==string.byte(Word,X)and 0 or 1
+			Row[X],Last=math.min(Old+1,Row[X-1]+1,Last+Cost),Old
+		end
+	end
+	local Best=math.huge
+	for N=0,#Word do Best=math.min(Best,Row[N])end
+	return Best
+end
+local function Rank(Opt)
+	local Title=string.lower(tostring(Opt.Title))
+	local From=string.find(Title,Query,1,true)
+	if From==1 then return 0 end
+	if From then return string.sub(Title,From-1,From-1)==' 'and 1 or 2 end
+	if string.find(string.lower(tostring(Opt.Content or'')..' '..tostring(Opt.Keywords or'')),Query,1,true)then return 3 end
+	local Best=math.huge
+	for Word in string.gmatch(Title,'%S+')do Best=math.min(Best,Typo(Word))end
+	return Best<=math.max(#Query//3,1)and#Query>2 and 4+Best or nil
+end
+local function Ideas()
+	local Out,Used={},{}
+	local function Put(Opt)
+		if Opt and not Used[Opt]and not Opt.Selected and#Out<(ai.Most or 5)then
+			Used[Opt]=true
+			table.insert(Out,Opt)
+		end
+	end
+	if Query~=''then
+		local Ranked,Real={},false
+		for Order,Opt in next,al do
+			local Score=Rank(Opt)
+			Real=Real or Score~=nil and Score<4
+			if Score then table.insert(Ranked,{Opt,Score*1000+Order})end
+		end
+		table.sort(Ranked,function(A,B)return A[2]<B[2]end)
+		for _,Item in next,Ranked do if not Real or Item[2]<4000 then Put(Item[1])end end
+		if#Ranked>0 then return Out end
+	end
+	for _,Names in next,{Recent,ai.Suggestions or{}}do
+		for _,Name in next,Names do
+			for _,Opt in next,al do if Opt.Title==Name then Put(Opt)end end
+		end
+	end
+	for _,Opt in next,al do Put(Opt)end
+	return Out
+end
+local function Chip(Order,Title,Icon,Run)
+	local Made=ae:New('TextButton',{Name='Chip',Text='',AutoButtonColor=false,BackgroundTransparency=1,AutomaticSize='X',Size=UDim2.new(0,0,1,0),LayoutOrder=Order,Parent=Tray},{
+		ae:DynamicShape(aj.Radius-Gap,'Squircle',{Name='Fill',Size=UDim2.new(1,0,1,0),ImageColor3=Color3.fromHex'#ffffff',ImageTransparency=0.92}),
+		ac(ab.Parent.Border):Glass{Radius=aj.Radius-Gap,Name='Rim',Light=true,Power=0.2,ZIndex=3},
+		ae:New('Frame',{Name='Row',AutomaticSize='X',Size=UDim2.new(0,0,1,0),BackgroundTransparency=1,ZIndex=2},{
+			ae:New('UIListLayout',{FillDirection='Horizontal',VerticalAlignment='Center',Padding=UDim.new(0,6)}),
+			ae:New('UIPadding',{PaddingLeft=UDim.new(0,11),PaddingRight=UDim.new(0,12)}),
+			ae:New('Frame',{Name='Mark',Size=UDim2.fromOffset(14,14),BackgroundTransparency=1},{Kit.Icon(Icon,14,'SearchBarPlaceholder')}),
+			Kit.Text{Name='Title',Text=Title,TextSize=14,Color='SearchBarForeground',AutomaticSize='X',Size=UDim2.new(0,0,1,0),LayoutOrder=2},
+		}),
+	})
+	ae:AddSignal(Made.MouseButton1Click,function()if c and not d then Run()end end)
+end
+local function Chips()
+	if not Quick then return end
+	for _,Child in next,Tray:GetChildren()do if Child.Name=='Chip'then Child:Destroy()end end
+	Tray.CanvasPosition=Vector2.zero
+	if aj.IsMulti then
+		Chip(1,'Select all','lucide:check-check',function()
+			for _,Opt in next,al do if Opt.Frame.Visible and not b[Opt.Index]and Room()then b[Opt.Index]=Opt.Title end end
+			aj:Select(b)
+		end)
+		Chip(2,'Clear','lucide:x',function()
+			local First
+			for _,Opt in next,al do if b[Opt.Index]then First=First or Opt.Title end end
+			aj:Select(not aj.AllowNone and First and{First}or{})
+		end)
+	end
+	if not ai.Suggest then return end
+	for Order,Opt in next,Ideas()do
+		Chip(Order+2,Opt.Title,Opt.Icon or'lucide:sparkles',function()
+			if aj.IsMulti then
+				if not Room()then return end
+				b[Opt.Index]=Opt.Title
+				aj:Select(b)
+			else
+				aj:Select(Opt.Title)
+			end
+			if Opt.OnClick then task.spawn(Opt.OnClick,aj)end
+		end)
+	end
+end
+
 local h,i=ae:New('Frame',{Size=UDim2.new(0,math.round(ai.HoldFrame.AbsoluteSize.X/
 ae.UIScale),0,math.round(ai.HoldFrame.AbsoluteSize.Y/ae.UIScale)),AnchorPoint=Vector2.new(1,0.5),Position=UDim2.new(1,0,
 0.5,0),Name='Background',BackgroundTransparency=1},{ae:New('CanvasGroup',{Size=UDim2.new(1,0,1,0),BackgroundTransparency
@@ -1817,14 +1923,18 @@ local function Sift()
 	end
 	Wipe.Visible=Seek.Text~=''
 	Empty.Visible=Head>0 and Found==0 and Query~=''
+	Empty.Text=Empty.Visible and ai.Suggest and#Ideas()>0 and'Did you mean one of these?'or'No results'
 	e.Visible=not Empty.Visible
 	e.CanvasPosition=Vector2.zero
+	Chips()
 	m()
 end
 local function Header()
 	local On=aj.IsSearchBar
 	if On==nil then On=not aj.Advanced and#al>8 end
-	Head=On and Line+Gap or 0
+	Quick=not aj.Advanced and(aj.IsMulti or ai.Suggest==true)
+	Head=(On and Line+Gap or 0)+(Quick and CHIP+Gap or 0)
+	Tray.Visible,Tray.Position=Quick,UDim2.new(0.5,0,0,Gap+(On and Line+Gap or 0))
 	Finder.Visible=On
 	if not On and Query~=''then Query=''Seek.Text=''end
 	e.Position,Empty.Position=UDim2.new(0.5,0,0,Head),UDim2.new(0,0,0,Head)
@@ -1847,6 +1957,8 @@ ae:AddSignal(Seek.FocusLost,function(Enter)
 			return
 		end
 	end
+	local Best=ai.Suggest and Ideas()[1]
+	if Best and Rank(Best)then aj:Select(Best.Title)end
 end)
 local function Lift()
 	local Keys=ae.Services.UserInputService
@@ -1882,7 +1994,7 @@ local function GlassTargetRow()
 	local Row
 	for _,Opt in next,al do
 
-if Opt.Selected and Opt.Frame and Opt.Frame.Parent and Opt.Frame.Visible then Row=Opt.Frame end
+if not aj.IsMulti and Opt.Selected and Opt.Frame and Opt.Frame.Parent and Opt.Frame.Visible then Row=Opt.Frame end
 	end
 	return Row,false
 end
@@ -1985,7 +2097,7 @@ if Input.UserInputType~=Enum.UserInputType.Touch and Input.UserInputType~=Enum.U
 				local Count=0
 				for _ in next,b do Count+=1 end
 				if aj.AllowNone or Count>1 then b[Opt.Index]=nil end
-			else
+			elseif Room()then
 				b[Opt.Index]=Opt.Title
 			end
 			aj:Select(b)
@@ -2046,8 +2158,8 @@ p,q in next,al do if q.Title==o then return q end end return nil end function aj
 if not o.IsMulti and typeof(p)=='table'then return end if not o.IsMulti and not o.AllowNone and(p==nil or p=='')then p=o
 .Selected end if aj.IsMulti then local r={}if typeof(p)=='string'then local s=n(p)if s then r[s.Index]=s.Title end else
 for s,t in next,p or{}do local u=n(t)if u then r[u.Index]=u.Title end end end b=r end o.Selected=o.IsMulti and b or p
-local r={}if o.IsMulti then for s,t in next,o.Selected do table.insert(r,t)end end o.Value=o.IsMulti and r or o.Selected
-if not q and ai.OnChange then ai.OnChange(o.Value)end for s,t in next,al do if(o.IsMulti and b[t.Index]or nil)or(o.Selected==t.Title)then t.Selected=true t:Set'Selected'else t.Selected=false t:Set''end end if not GlassDrag then GlassRefresh(q==true)end if ai.OnChange2 then ai.
+local r={}if o.IsMulti then for s,t in next,al do if b[t.Index]then table.insert(r,t.Title)end end end o.Value=o.IsMulti and r or o.Selected
+if not q and ai.OnChange then ai.OnChange(o.Value)end for s,t in next,al do if(o.IsMulti and b[t.Index]or nil)or(o.Selected==t.Title)then t.Selected=true t:Set'Selected'else t.Selected=false t:Set''end end if not q and not o.IsMulti and p and p~=''then local At=table.find(Recent,p)if At then table.remove(Recent,At)end table.insert(Recent,1,p)end Chips()if not GlassDrag then GlassRefresh(q==true)end if ai.OnChange2 then ai.
 OnChange2(o.Value)end if ai.Config then ai.Config:SaveChanges(ai)end return o end function aj.SetOptions(o,p)o.Options=p
 al={}for q,r in next,e:GetChildren()do if not table.find({'UIListLayout','UIPadding'},r.ClassName)then r:Destroy()end
 end for q,r in next,o.Options do local s=typeof(r)=='table'and r or{}local t,u={Index=ae:GenerateGUID(),Title=s.Title or
@@ -2079,7 +2191,7 @@ UDim.new(0,A),PaddingRight=UDim.new(0,A),PaddingBottom=UDim.new(0,aj.Padding)})}
 .new(1,0,0,0),AutomaticSize='Y',BackgroundTransparency=1,Parent=e},{C,ae:DynamicShape(aj.Radius-aj.Padding,'Squircle',{
 Name='Highlight',Size=UDim2.new(1,0,1,0),ImageTransparency=1})})function t.Set(E,F)local G,H=ae.ThemeModule:SetThemeTag(
 C,'ImageColor3',F=='Selected'and t.SelectedOptionColor or t.OptionColor),ae.ThemeModule:SetThemeTag(y,'TextColor3',F==
-'Selected'and t.SelectedTitleColor or t.TitleColor)if aj.IsTween then ae.TweenModule:Tween(C,0.08,{ImageColor3=G.Color,ImageTransparency=F=='Selected'and GlassOn and 1 or G.Transparency}):Play()ae.TweenModule:Tween(y,0.08,{TextColor3=H.Color,TextTransparency=H.Transparency
+'Selected'and t.SelectedTitleColor or t.TitleColor)if aj.IsTween then ae.TweenModule:Tween(C,0.08,{ImageColor3=G.Color,ImageTransparency=F=='Selected'and GlassOn and not aj.IsMulti and 1 or G.Transparency}):Play()ae.TweenModule:Tween(y,0.08,{TextColor3=H.Color,TextTransparency=H.Transparency
 }):Play()end if z then local I=ae.ThemeModule:SetThemeTag(z,'TextColor3',F=='Selected'and t.SelectedContentColor or t.
 ContentColor)if aj.IsTween then ae.TweenModule:Tween(z,0.08,{TextColor3=I.Color,TextTransparency=I.Transparency}):Play()
 end end if v and not t.Color then local I=ae.ThemeModule:SetThemeTag(v,'ImageColor3',F=='Selected'and t.
@@ -2093,7 +2205,7 @@ GlassOption=t GlassTo(D,true)
 	if e.AbsoluteCanvasSize.Y<=e.AbsoluteWindowSize.Y+1 then e.ScrollingEnabled=false
 	else task.delay(0.2,function()if GlassDrag and GlassPress==t then e.ScrollingEnabled=false end end)end
 
-end end)ae:AddSignal(C.MouseButton1Click,function()if aj.IsMulti then if b[t.Index]then local E=0 for F in next,b do E+=1 end if aj.AllowNone or E>1 then b[t.Index]=nil end else
+end end)ae:AddSignal(C.MouseButton1Click,function()if aj.IsMulti then if b[t.Index]then local E=0 for F in next,b do E+=1 end if aj.AllowNone or E>1 then b[t.Index]=nil end elseif Room()then
 b[t.Index]=t.Title end aj:Select(b)else aj:Select(o.AllowNone and(o.Selected~=t.Title and t.Title or'')or t.Title)end if
 t.OnClick then pcall(function(...)t.OnClick(aj)end)end end)ae.ThemeModule.OnThemeChange:Connect(function()D.Highlight.
 ImageColor3=ae.ThemeModule:GetProperty(t.OptionColor).Transparency<0.5 and(ae.ColorModule:GetPerceivedBrightness(ae.
@@ -2228,9 +2340,8 @@ BackgroundTransparency=1,AnchorPoint=Vector2.new(0.5,0.5),Position=UDim2.new(e,0
 ZIndex=99},{ae:New('UICorner',{CornerRadius=UDim.new(1,0)}),ae:New('UIShadow',{ThemeTag={Color='StretchButtonShadow'},
 BlurRadius=UDim.new(0,14),Offset=UDim2.new(0,0,0,3),ShowBehindParent=false}),ae:New('UIScale',{Scale=1}),ae:
 DynamicShape(999,'Squircle',{Size=UDim2.new(1,0,1,0),BackgroundTransparency=1,ThemeTag={ImageColor3='Element'},
-AnchorPoint=Vector2.new(0.5,0.5),Position=UDim2.new(0.5,0,0.5,0),Name='GlassSSBackground',ImageTransparency=0,Visible=b.
-Window.IsRefraction},nil,nil,false,nil,Vector2.new(d.X.Offset,d.Y.Offset),false),ae:New('ImageLabel',{Name='Refraction',
-BackgroundTransparency=1,Size=UDim2.new(1,0,1,0),Visible=b.Window.IsRefraction}),not b.Window.IsFlat and ah:New{IsSlice=
+AnchorPoint=Vector2.new(0.5,0.5),Position=UDim2.new(0.5,0,0.5,0),Name='GlassSSBackground',ImageTransparency=0,Visible=false},nil,nil,false,nil,Vector2.new(d.X.Offset,d.Y.Offset),false),ae:New('ImageLabel',{Name='Refraction',
+BackgroundTransparency=1,Size=UDim2.new(1,0,1,0),Visible=false}),not b.Window.IsFlat and ah:New{IsSlice=
 false,IsChange=false,Size=Vector2.new(d.X.Offset*1.67,d.Y.Offset*1.67),IsTransparent=true}or nil,ae:New('Frame',{Size=
 UDim2.new(0,0,0,0),Position=UDim2.new(0.5,0,c.IsTooltipOnBottom and 1 or 0,12*(c.IsTooltipOnBottom and 1 or-1)),
 AnchorPoint=Vector2.new(0.5,1),BackgroundTransparency=1,Name='TooltipHolder'}),ae:DynamicShape(999,'Squircle',{Size=
@@ -2245,45 +2356,28 @@ if c.IsTooltip and k and b.Library and b.Library.ScreenGui then
 k.HolderFrame.Parent=b.Library.ScreenGui
 ae:AddSignal(j.Destroying,function()k.HolderFrame:Destroy()end)
 end
+local function Ink()
+if b.TooltipTitleColor then return end
+local Fill=typeof(c.TooltipAccentColor)=='Color3'and c.TooltipAccentColor or ac(ab.Parent.Kit).ColorOf(c.TooltipAccentColor)
+k.TooltipFrame.Title.TextColor3=Fill.R*0.299+Fill.G*0.587+Fill.B*0.114>0.6 and Color3.new(0.07,0.07,0.07)or Color3.new(1,1,1)
+end
 local function Place()
-if not c.IsTooltip then return end
 local Root=b.Library and b.Library.ScreenGui
 if not(k and Root and k.HolderFrame.Parent==Root and j.Parent)then return end
 local At=j.AbsolutePosition-Root.AbsolutePosition
 local Below=c.IsTooltipOnBottom
 local Gap=math.round(12*ae.GlobalScale)
 k.HolderFrame.AnchorPoint=Vector2.new(0.5,Below and 0 or 1)
-
-if not b.TooltipTitleColor then
-local Fill=typeof(c.TooltipAccentColor)=='Color3'and c.TooltipAccentColor or ac(ab.Parent.Kit).ColorOf(c.TooltipAccentColor)
-local Ink=Fill.R*0.299+Fill.G*0.587+Fill.B*0.114>0.6 and Color3.new(0.07,0.07,0.07)or Color3.new(1,1,1)
-k.TooltipFrame.Title.TextColor3=Ink
+k.HolderFrame.Position=UDim2.fromOffset(At.X+j.AbsoluteSize.X/2,Below and At.Y+j.AbsoluteSize.Y+Gap or At.Y-Gap)
 end
-k.HolderFrame.Position=UDim2.fromOffset(At.X+j
-.AbsoluteSize.X/2,Below and At.Y+j.AbsoluteSize.Y+Gap or At.Y-Gap)
-end
-ae:AddSignal(j:GetPropertyChangedSignal'AbsoluteSize',Place)
-
-local l=ae:DynamicShape(b.Window.Radius,'Squircle',{Size=UDim2.new(e,math.round(c.Thickness*2)
-,1,0),Position=UDim2.new(0,-math.round(c.Thickness*2),0,0),ThemeTag={ImageColor3=c.AccentColor}},{})local m,n=(ae:
+local l=ae:New('Frame',{Name='Fill',BorderSizePixel=0,ThemeTag={BackgroundColor3=c.AccentColor}},{ae:New('UICorner',{CornerRadius=UDim.new(0,b.Window.Radius)})})local m,n=(ae:
 DynamicShape(b.Window.Radius,'Squircle',{Size=UDim2.new(c.Width.Scale,c.Width.Offset,0,c.Thickness),ThemeTag={
-ImageColor3=c.SecondaryColor},Name='Line',ZIndex=9999999999},{ae:New('CanvasGroup',{Size=UDim2.new(1,0,1,0),
-BackgroundTransparency=1},{ae:New('UICorner',{CornerRadius=UDim.new(0,b.Window.Radius)}),l}),ae:New('Frame',{Size=UDim2.
+ImageColor3=c.SecondaryColor},Name='Line',ZIndex=9999999999},{l,ae:New('Frame',{Size=UDim2.
 new(1,c.Thickness>d.Height.Offset and(-d.Width.Offset-(c.Thickness-d.Height.Offset))or-c.Thickness,0,0),Position=UDim2.
 new(0.5,0,0.5,0),AnchorPoint=Vector2.new(0.5,0.5),BackgroundTransparency=1,Name='Content'},{}),ae:New('Frame',{Size=
 UDim2.new(1,(-d.Width.Offset-(c.Thickness>d.Height.Offset and c.Thickness-d.Height.Offset or 0)),0,math.round(16*ae.
 GlobalScale)),Position=UDim2.new(0.5,0,0.5,0),AnchorPoint=Vector2.new(0.5,0.5),BackgroundTransparency=1,Name='BarHolder'
-,ZIndex=9999999999},{c.IsBar and j or nil})}))n=ae:New('Frame',{Size=UDim2.new(0,m.AbsoluteSize.X/ae.UIScale,0,c.
-Thickness),BackgroundTransparency=1,Visible=false},{ae:DynamicShape(999,'Squircle',{Size=UDim2.new(1,0,1,0),ThemeTag={
-ImageColor3=c.SecondaryColor},Name='Line'},{ae:New('Frame',{Size=UDim2.new(1,c.Thickness>d.Height.Offset and(-d.Width.
-Offset-(c.Thickness-d.Height.Offset))or-c.Thickness,0,0),Position=UDim2.new(0.5,0,0.5,0),AnchorPoint=Vector2.new(0.5,0.5
-),BackgroundTransparency=1,Name='Content'},{})}),ae:DynamicShape(b.Window.Radius,'Squircle',{Size=UDim2.new(e,0,1,0),
-Position=UDim2.new(0,0,0,0),ThemeTag={ImageColor3=c.AccentColor},Name='AccentLine'}),ae:New('Frame',{Size=UDim2.new(1,(-
-d.Width.Offset-(c.Thickness>d.Height.Offset and c.Thickness-d.Height.Offset or 0)),0,math.round(16*ae.GlobalScale)),
-Position=UDim2.new(0.5,0,0.5,0),AnchorPoint=Vector2.new(0.5,0.5),BackgroundTransparency=1,Name='BarHolder'},{ae:New(
-'Frame',{Size=UDim2.new(0,d.X.Offset*1.67,0,d.Y.Offset*1.67),BackgroundTransparency=1,Position=UDim2.new(e,0,0.5,0),
-AnchorPoint=Vector2.new(0.5,0.5),Name='Bar'})})})ae:AddSignal(m:GetPropertyChangedSignal'AbsoluteSize',function(...)n.
-Size=UDim2.new(0,m.AbsoluteSize.X/ae.UIScale,0,c.Thickness)end)local o=ae:New('Frame',{Size=UDim2.new(0,0,1,0),
+,ZIndex=9999999999},{c.IsBar and j or nil})}))local o=ae:New('Frame',{Size=UDim2.new(0,0,1,0),
 AutomaticSize='X',Parent=b.Parent,BackgroundTransparency=1},{ae:New('UIListLayout',{FillDirection='Horizontal',
 VerticalAlignment='Center',HorizontalAlignment='Right',Padding=UDim.new(0,18)}),not c.IsLabelOnBar and i or nil,m})b.
 RefractionLayers={}if b.RefractionLayers and n then table.insert(b.RefractionLayers,n.Line)table.insert(b.
@@ -2296,68 +2390,87 @@ round(3.5*ae.GlobalScale)-2),AnchorPoint=Vector2.new(0.5,0.5),Position=UDim2.new
 0),Name='Dot',ThemeTag={BackgroundColor3='SliderDots'},Parent=n.Line.Content},{ae:New('UICorner',{CornerRadius=UDim.new(
 0,b.Window.Radius)})})table.insert(b.RefractionLayers,s)end end end end p()local function q()if c.Max-c.Min>(m.
 AbsoluteSize.X/ae.UIScale)then f=true else f=false end end if c.AutoSensitivity then ae:AddSignal(m:
-GetPropertyChangedSignal'AbsoluteSize',q)q()end local function r(s,t)ae.TweenModule:Tween(l,t,{Size=UDim2.new(s,s==0 and
-0+math.round(c.Thickness*2)or(c.Thickness<d.Height.Offset and(1-s)*c.Thickness or(1-s)*(d.Width.Offset+math.max((c.
-Thickness-d.Height.Offset),0)))+math.round(c.Thickness*2),1,0)},Enum.EasingStyle.Exponential,Enum.EasingDirection.Out):
-Play()if n then local u=s==0 and ae.ThemeModule:SetThemeTag(n.AccentLine,'ImageColor3','Transparent')or ae.ThemeModule:
-SetThemeTag(n.AccentLine,'ImageColor3',c.AccentColor)ae.TweenModule:Tween(n.AccentLine,t,{Size=UDim2.new(s,s==0 and 0+
-math.round(c.Thickness*2)or(c.Thickness<d.Height.Offset and(1-s)*c.Thickness or(1-s)*(d.Width.Offset+math.max((c.
-Thickness-d.Height.Offset),0))),1,0),ImageTransparency=u.Transparency},Enum.EasingStyle.Exponential,Enum.EasingDirection
-.Out):Play()end if c.IsBar then ae.TweenModule:Tween(j,t,{Position=UDim2.new(s,0,0.5,0)},Enum.EasingStyle.Exponential,
-Enum.EasingDirection.Out):Play()if n then ae.TweenModule:Tween(n.BarHolder.Bar,t,{Position=UDim2.new(s,0,0.5,0)},Enum.
-EasingStyle.Exponential,Enum.EasingDirection.Out):Play()end end end r(e,h)function c.Set(s,t,u)s.Value=math.clamp(ak(t,s
-.Min,s.Step),s.Min,s.Max)i.Text=c.Value if k then k.TooltipFrame.Title.Text=c.Value end r(GetValuePos(c.Value,c.Min,c.
-Max),u and 0 or h)if s.OnChange then s.OnChange(s.Value)end if b.Config then b.Config:SaveChanges(b)end return s end
-function c.SetMin(s,t)s.Min=t s:Set(s.Value)return s end function c.SetMax(s,t)s.Min=t s:Set(s.Value)return s end if c.
+GetPropertyChangedSignal'AbsoluteSize',q)q()end local Spot,Want,Pull,Tug,Held,Finger,Before,Loop=e,e,0,0,false,nil,nil,nil
+local Drag
+local function Draw()
+	local Edge=c.Thickness<d.Height.Offset and c.Thickness or d.Width.Offset+math.max(c.Thickness-d.Height.Offset,0)
+	l.Size=UDim2.new(Spot,Spot==0 and 0 or(1-Spot)*Edge,1,0)
+	if not c.IsBar then return end
+	local Room=m.BarHolder.AbsoluteSize/ae.UIScale
+	local Long,High=0,0
+	if Room.X>0 and Room.Y>0 then Long,High=Pull/Room.X,Pull/Room.Y end
+	j.Position=UDim2.new(Spot+Long*0.36,0,0.5,0)
+	j.Size=d+UDim2.new(math.abs(Long)*0.1,0,-math.abs(High)*0.077,0)
+	if Held then Place()end
+end
+local function Step(Delta)
+	if Finger then
+		local X=Finger
+		Finger=nil
+		Drag(X)
+	end
+	local Part=1-math.exp(-Delta*(Held and 32 or 14))
+	Spot+=(Want-Spot)*Part
+	Pull+=(Tug-Pull)*Part
+	local Still=math.abs(Want-Spot)<0.0005 and math.abs(Tug-Pull)<0.05
+	if Still then Spot,Pull=Want,Tug end
+	Draw()
+	if Still or not o.Parent then
+		Loop:Disconnect()
+		Loop=nil
+	end
+end
+local function Go()
+	if not Loop then Loop=ae.Services.RunService.RenderStepped:Connect(Step)end
+end
+function Drag(X,First)
+	local Bar=m.BarHolder
+	local Raw=(X-Bar.AbsolutePosition.X)/Bar.AbsoluteSize.X
+	if f and not First then
+		if Before then Raw=GetValuePos(Before[2]+(X-Before[1])*c.Step,c.Min,c.Max)else Before={X,c.Value}end
+	end
+	local Value=ak(c.Min+math.clamp(Raw,0,1)*(c.Max-c.Min),c.Min,c.Step)
+	if Value~=c.Value then c:Set(Value,c.IsNoAnim)end
+	Tug=not First and not c.IsNoAnim and not b.Window.IsFlat and ae:GetStretch(Raw,Bar.AbsoluteSize.X/ae.UIScale)or 0
+	Go()
+end
+Draw()
+function c.Set(s,t,u)
+	s.Value=math.clamp(ak(t,s.Min,s.Step),s.Min,s.Max)
+	local Text=tostring(s.Value)
+	if i.Text~=Text then i.Text=Text end
+	if k then k.TooltipFrame.Title.Text=Text end
+	Want=GetValuePos(s.Value,s.Min,s.Max)
+	if u then Spot=Want Draw()else Go()end
+	if s.OnChange then s.OnChange(s.Value)end
+	if b.Config then b.Config:SaveChanges(b)end
+	return s
+end
+function c.SetMin(s,t)s.Min=t s:Set(s.Value)return s end function c.SetMax(s,t)s.Max=t s:Set(s.Value)return s end if c.
 IsBar and not c.IsTooltip and not c.IsLabelOnBar then ae:AddSignal(i.FocusLost,function(s)if i.Text and tonumber(i.Text)
 then c:Set(tonumber(i.Text)or c.Value)else i.Text=c.Value end end)end do if c.IsBar then local function s(t:number):
-number return(t-m.BarHolder.AbsolutePosition.X)/m.BarHolder.AbsoluteSize.X end local t,u,v,w,x,y,z,A,C=false,0,os.clock(
-),0,false,0 local function D()if b.Window.IsRefraction then local E=aj.Render(n.BarHolder.Bar,b.RefractionLayers,{Radius
-=b.Window.Radius,Bezel=15.03,Thickness=16.7,UIScale=ae.UIScale,MinSize=150,MaxSize=150,Static=b.RefractionLayers})j.
-Refraction.ImageContent=Content.fromObject(E)end end ae:AddSignal(o.InputBegan,function(E:InputObject)if ae:
-IsInputClick(E)and not ae:IsInputExist(E)and not z then z=ae:AddInput(E)t=true u=ae:GetCursor(E).X v=os.clock()w=0 if b.
-ScrollFrame then b.ScrollFrame.ScrollingEnabled=false end j.GlassSSBackground.Visible=b.Window.IsRefraction j.Refraction
-.Visible=b.Window.IsRefraction local F=s(ae:GetCursor(E).X)local G=math.clamp(F,0,1)e=G g=F local H=ak(c.Min+G*(c.Max-c.
-Min),c.Min,c.Step)if H~=c.Value then c:Set(H,c.IsNoAnim)else r(GetValuePos(c.Value,c.Min,c.Max),h)end if not c.IsNoAnim
+number return(t-m.BarHolder.AbsolutePosition.X)/m.BarHolder.AbsoluteSize.X end local t,z=false,nil ae:AddSignal(o.InputBegan,function(E:InputObject)if ae:
+IsInputClick(E)and not ae:IsInputExist(E)and not z then z=ae:AddInput(E)t=true Finger,Before=nil,nil Held=true if b.
+ScrollFrame then b.ScrollFrame.ScrollingEnabled=false end Drag(ae:GetCursor(E).X,true)if not c.IsNoAnim
 and not b.Window.IsFlat then ae.TweenModule:CustomTween(j.UIScale,0.67,{Scale=1.67},'Spring')ae.TweenModule:Tween(j.
 Background,0.18,{ImageTransparency=0.88}):Play()ae.TweenModule:Tween(j.Border.BlackBorder,0.18,{ImageTransparency=0.9}):
 Play()ae.TweenModule:Tween(j.Border.WhiteBorder,0.18,{ImageTransparency=0.8}):Play()ae.TweenModule:Tween(j.Border.
 BlackShade,0.18,{ImageTransparency=0.78}):Play()ae.TweenModule:Tween(j.Border.WhiteShade,0.18,{ImageTransparency=0.78}):
 Play()if c.IsLabelOnBar then local I=ae.ThemeModule:SetThemeTag(i,'TextColor3','Transparent')ae.TweenModule:Tween(i,0.2,
 {TextColor3=I.Color,TextTransparency=I.Transparency}):Play()end end
-if k then Place()k:Show()end end end)
+if k then Ink()Place()k:Show()end end end)
 ae:AddSignal(ae.
 Services.UserInputService.InputEnded,function(E:InputObject)if ae:IsInputClick(E)and ae:IsInputExist(E)and ae:
-CompareInputs(z,E)then if not t then return end z=ae:RemoveInput(E)t=false A=nil C=nil if b.ScrollFrame then b.
+CompareInputs(z,E)then if not t then return end z=ae:RemoveInput(E)t=false if Finger then Drag(Finger)end Finger,Held,Tug=nil,false,0 Go()if b.ScrollFrame then b.
 ScrollFrame.ScrollingEnabled=true end if not c.IsNoAnim and not b.Window.IsFlat then ae.TweenModule:Tween(j.UIScale,0.54
-,{Scale=1},Enum.EasingStyle.Quint,Enum.EasingDirection.Out):Play()ae.TweenModule:Tween(j,0.18,{Size=d,Position=UDim2.
-new(GetValuePos(c.Value,c.Min,c.Max),0,0.5,0)}):Play()if n then ae.TweenModule:Tween(n.BarHolder.Bar,0.18,{Size=UDim2.
-new(0,d.X.Offset*1.67,0,d.Y.Offset*1.67),Position=UDim2.new(GetValuePos(c.Value,c.Min,c.Max),0,0.5,0)}):Play()end ae.
+,{Scale=1},Enum.EasingStyle.Quint,Enum.EasingDirection.Out):Play()ae.
 TweenModule:Tween(j.Background,0.18,{ImageTransparency=0}):Play()ae.TweenModule:Tween(j.Border.BlackBorder,0.18,{
 ImageTransparency=1}):Play()ae.TweenModule:Tween(j.Border.WhiteBorder,0.18,{ImageTransparency=1}):Play()ae.TweenModule:
 Tween(j.Border.BlackShade,0.18,{ImageTransparency=1}):Play()ae.TweenModule:Tween(j.Border.WhiteShade,0.18,{
 ImageTransparency=1}):Play()if c.IsLabelOnBar then local F=ae.ThemeModule:SetThemeTag(i,'TextColor3',c.LabelOnBarColor)
 ae.TweenModule:Tween(i,0.2,{TextColor3=F.Color,TextTransparency=F.Transparency}):Play()end end if k then k:Hide()end end
 end)ae:AddSignal(ae.Services.UserInputService.InputChanged,function(E:InputObject)if ae:IsInputMove(E)and ae:
-IsInputExist(E)and ae:CompareInputs(z,E)then if not t then return end local F=s(ae:GetCursor(E).X)if f then if A and C
-then local G=ae:GetCursor(E).X-A local H=C+(G*c.Step)F=GetValuePos(H,c.Min,c.Max)else A=ae:GetCursor(E).X C=c.Value end
-end local G=math.clamp(F,0,1)if F==g then return end e=G g=F local H=ak(c.Min+G*(c.Max-c.Min),c.Min,c.Step)if H~=c.Value
-then c:Set(H,c.IsNoAnim)end local I,J=ae:GetCursor(E).X,os.clock()local K=math.max(J-v,4.166666666666667E-3)local L=math
-.abs(I-u)/K w=w+(L-w)*0.35 u=I v=J local M,N,O=math.clamp(w/2000,0,1),not b.Window.IsFlat and 0.65 or 0.16,not b.Window.
-IsFlat and 0.14 or 0.08 local P=c.IsNoAnim and 0 or(N-(N-O)*M)h=P local Q=m.BarHolder local R,S=Q.AbsoluteSize.X/ae.
-UIScale,Q.AbsoluteSize.Y/ae.UIScale local T=ae:GetStretch(F,R)local U,V=not c.IsNoAnim and not b.Window.IsFlat and(T/R)
-or 0,not c.IsNoAnim and not b.Window.IsFlat and(T/S)or 0 ae.TweenModule:Tween(j,P,{Position=T~=0 and UDim2.new(
-GetValuePos(c.Value,c.Min,c.Max)+U*0.36,0,0.5,0)or nil,Size=d+UDim2.new(math.abs(U)*0.1,0,(-math.abs(V)*0.077),0)},Enum.
-EasingStyle.Quint,Enum.EasingDirection.Out):Play()if n then ae.TweenModule:Tween(n.BarHolder.Bar,P,{Position=T~=0 and
-UDim2.new(GetValuePos(c.Value,c.Min,c.Max)+U*0.36,0,0.5,0)or nil,Size=UDim2.new(0,d.X.Offset*1.67,0,d.Y.Offset*1.67)+
-UDim2.new(math.abs(U)*0.1,0,(-math.abs(V)*0.077),0)},Enum.EasingStyle.Quint,Enum.EasingDirection.Out):Play()end end end)
-ae:AddSignal(j:GetPropertyChangedSignal'AbsolutePosition',function()
-Place()
-if y~=l.AbsoluteSize.X then local E=l.AbsoluteSize.X
-local F=E-y if c.IsTooltip then local G=-math.min(math.abs(F)/1.1,35)ae.TweenModule:Tween(j.TooltipHolder,h,{Rotation=G*
-(F>0 and 1 or-1)*(c.IsTooltipOnBottom and-1 or 1)},Enum.EasingStyle.Exponential,Enum.EasingDirection.Out):Play()else ae.
-TweenModule:Tween(j.TooltipHolder,h,{Rotation=0},Enum.EasingStyle.Exponential,Enum.EasingDirection.Out):Play()end y=E
-end if b.Window.IsRefraction then if not c.IsNoAnim then if x then if t then D()end end x=not x end end end)end end
+IsInputExist(E)and ae:CompareInputs(z,E)then if t then Finger=ae:GetCursor(E).X Go()end end end)end end
 return c end return ag end)()end,
 [53]=function()local aa,ab,ac=a(53)local ad return(function(...)local ae,af=ac(ab.
 Parent.Parent.Parent.modules.creator),ac(ab.Parent.Parent.Parent.types)type StretchButtonModuleType={New:(self:
@@ -8605,7 +8718,7 @@ aG]=math.floor(aI*255+0.5)end end local az,aA=av.IsRight,av.IsBottom and J-1-_ o
 buffer.copy(V,az and aB+(I-as)*4 or aB,W,0,as*4)end for aC=as,at-1 do buffer.writeu8(V,aB+(az and I-1-aC or aC)*4+3,Z[aC
 ])end end end end local ap=Vector2.new(I,J)local aq,ar=pcall(function()return ae:CreateEditableImage{Size=ap}end)if not
 aq or not ar then return nil end ar:WritePixelsBuffer(Vector2.zero,ap,V)return{Content=Content.fromObject(ar),Rect=Rect.
-new(E,G,E+2,G+2),Radius=w}end local function ap(aq,ar,as,at)if h.Shapes[aq]then return h.Shapes[aq]end local au,av,aw=k(
+new(E,G,E+2,G+2),Radius=w}end local function Zoomed(Object)for Root,Zoom in next,i.Zooms do if Object:IsDescendantOf(Root)then return math.max(Zoom.Scale,0.05)end end return 1 end local function ap(aq,ar,as,at)if h.Shapes[aq]then return h.Shapes[aq]end local au,av,aw=k(
 aq)if au=='Inner'and aw*2>=math.min(as,at)then au,aw='Fill',nil end if au=='Outer'then as-=aw*2 at-=aw*2 end ar=math.
 max(ar,1)local ax=ao[#ao]for ay,az in next,ao do if az>=ar*b then ax=az break end end if aw then local ay=ar*(1+ai)+aw
 ax=math.max(math.min(ax,math.floor(ar*d/ay)),1)end local function ay(az,aA)local aB=aA and az/2 or az local aC=math.
@@ -8614,12 +8727,12 @@ ay(at,(av.TL or av.TR)and(av.BL or av.BR)),0 if au=='Outline'or au=='Glass'then 
 2)aB=math.max(aB,0.5)elseif aw then aB=math.round(aw*ax/ar*4)/4 end local aC=(av.TL and'1'or'0')..(av.TR and'1'or'0')..(
 av.BL and'1'or'0')..(av.BR and'1'or'0')local aD=table.concat({au,aC,ax,az,aA,aB},'_')if not e[aD]then e[aD]=t(au,av,ax,
 az,aA,aB)if not e[aD]then warn'[ DynamicShape ] Failed to create EditableImage'return g end end return e[aD]end function
-h.Init(aq,ar)i=ar return aq.New end function h.New(aq,ar,as,at,au,av,aw,ax,ay,az)az=az~=false local aA:af.WrapperType,aB
+h.Init(aq,ar)i=ar i.Zooms={} return aq.New end function h.New(aq,ar,as,at,au,av,aw,ax,ay,az)az=az~=false local aA:af.WrapperType,aB
 ,aC,aD,aE={Radius=ar or 0,Type=as or'Circle',GetRadius=nil,GetType=nil,SetRadius=nil,SetType=nil},false,0,(i:New(av and
 'ImageButton'or'ImageLabel',{Image='',ScaleType=aw~=false and'Slice'or nil,SliceScale=1,ThemeTag=at and at.ThemeTag or
 nil,BackgroundTransparency=1},au))local function aF(aG)if aG==aE then return end aE=aG if aG.Content then aD.
 ImageContent=aG.Content else aD.Image=aG.Image end if aw~=false then aD.SliceCenter=aG.Rect end end function aA.
-SetRadius(aG,aH,aI,aJ,u)aA.Radius=aH aA.Type=u or aA.Type local v=i.UIScale*(ax and ax.Scale or 1)local w,x=ay and ay.X
+SetRadius(aG,aH,aI,aJ,u)aA.Radius=aH aA.Type=u or aA.Type local v=i.UIScale*(ax and ax.Scale or 1)*Zoomed(aD)local w,x=ay and ay.X
 or math.round(aD.AbsoluteSize.X/v),ay and ay.Y or math.round(aD.AbsoluteSize.Y/v)if w<=0 or x<=0 or(aB and not aI)then
 return aA end local y,z,A=k(aA.Type)local C=y=='Outer'and A*2 or 0 if w<=C or x<=C then return aA end local D=math.min(w
 -C,x-C)/2 local E=math.min(aH,D)if A then E=math.max(E,1)end local F,G=aE and aD.SliceScale*aE.Radius if aw~=false then
@@ -8627,7 +8740,7 @@ G=ap(aA.Type,E,w,x)else G=ap(aA.Type,aH>0 and math.min(aH,D)or D,w,x)end aF(G)lo
 then if F then aD.SliceScale=math.max(F/G.Radius,0.0001)end i.TweenModule:Tween(aD,aJ,{SliceScale=H},Enum.EasingStyle.
 Quint,Enum.EasingDirection.Out):Play()aB=true aC+=1 local I=aC task.delay(aJ,function()if I==aC then aB=false aA:
 SetRadius(aA.Radius)end end)else aD.SliceScale=H end return aA end function aA.SetType(aG,aH)aA.Type=aH or'Circle'aA:
-SetRadius(aA.Radius)return aA end function aA.GetRadius(aG)return aA.Radius end function aA.GetType(aG)return aA.Type
+SetRadius(aA.Radius)return aA end function aA.Hold(aG,State)aB=State end function aA.Slide(aG,Radius)aA.Radius=Radius if aE then aD.SliceScale=math.max(Radius/aE.Radius,0.0001)end end function aA.GetRadius(aG)return aA.Radius end function aA.GetType(aG)return aA.Type
 end if az then i:AddSignal(aD:GetPropertyChangedSignal'AbsoluteSize',function()aA:SetRadius(aA.Radius)end)end for aG,aH
 in next,at or{}do if not table.find({'ThemeTag'},aG)then aD[aG]=aH end end task.spawn(function()aA:SetRadius(aA.Radius)
 end)return aD,aA end return h end)()end,
@@ -10294,6 +10407,18 @@ function f.New(g,h,Library)
 				return d(Elements.Dropdown):New(p)
 			end,Props)
 		end
+		function Card.SearchDropdown(_,Props)
+			Props=table.clone(Props or{})
+			if Props.IsSearchBar==nil then Props.IsSearchBar=true end
+			if Props.Suggest==nil then Props.Suggest=true end
+			return Card:Dropdown(Props)
+		end
+		function Card.MultiDropdown(_,Props)
+			Props=table.clone(Props or{})
+			if Props.IsSearchBar==nil then Props.IsSearchBar=true end
+			Props.IsMulti,Props.Selected=true,Props.Selected or{}
+			return Card:Dropdown(Props)
+		end
 		for _,Kind in next,{'Wheel','Buttons','Choice','Text','Roll','Stepper','SlideConfirm','MiniLine','Skeleton','Status','Swipe','Confirm','LoadButton','Link','Search','Alert','Configs','Themes'}do
 			Card[Kind]=function(_,Props)
 				return Add(function(p)
@@ -10517,7 +10642,7 @@ function f.New(g,h,Library)
 			if type(Slot)=='table'and Slot.Title then Card:SetTitle(Slot.Title)end
 			return Card
 		end
-		for _,Kind in next,{'Button','Toggle','Switch','Slider','Dropdown','Progress','Image','Colorpicker','Ring','Stat','Graph','Discord','Wheel','Buttons','Choice','Text','Roll','Stepper','SlideConfirm','MiniLine','Skeleton','Status','Swipe','Confirm','LoadButton','Link','Search','Alert','Configs','Themes'}do
+		for _,Kind in next,{'Button','Toggle','Switch','Slider','Dropdown','SearchDropdown','MultiDropdown','Progress','Image','Colorpicker','Ring','Stat','Graph','Discord','Wheel','Buttons','Choice','Text','Roll','Stepper','SlideConfirm','MiniLine','Skeleton','Status','Swipe','Confirm','LoadButton','Link','Search','Alert','Configs','Themes'}do
 			Tab[Kind]=function(_,p)return Tab.Left[Kind](Tab.Left,p)end
 		end
 		Manager.OnSelectFuncs[Tab.Index]=function(State)if State then Enter(Tab)end end
@@ -10911,13 +11036,12 @@ local Back,Quint,Sine=Enum.EasingStyle.Back,Enum.EasingStyle.Quint,Enum.EasingSt
 local In,Out,Both=Enum.EasingDirection.In,Enum.EasingDirection.Out,Enum.EasingDirection.InOut
 local HIGH,GAP,PANEL=40,8,340
 local BELL='solar:bell-bold-duotone'
-local STICK,DROPS=46,56
+local STICK,FLOW=46,0.95
 local CARD,TALL,HOLD=360,66,0.35
 local SPREAD=64
 local Ease={
 	Quint=function(A)return 1-(1-A)^5 end,
-	Back=function(A)A-=1 return 1+2.7*A^3+1.7*A^2 end,
-	Drop=function(A)A-=1 return 1+4.4*A^3+3.4*A^2 end,
+	Glide=function(A)return 1-(1-A)^3 end,
 	Sine=function(A)return(1-math.cos(math.pi*A))/2 end,
 }
 local f={}
@@ -10956,6 +11080,9 @@ function f.New(g,Library)
 	local function Large()return i.State=='Panel'or i.State=='Card'end
 	local Root=New('Frame',{Name='WindIsland',Size=At(0,0),AnchorPoint=Vector2.new(0.5,0),Position=UDim2.new(0.5,0,0,10),BackgroundTransparency=1,ZIndex=900000,Parent=Gui.Overlay})
 	local Zoom=New('UIScale',{Name='Zoom',Scale=1,Parent=Root})
+	C.Zooms[Root]=Zoom
+	local function Snap(Value)return math.round(Value*Scale)/Scale end
+	local function Even(Value)return math.round(Value*Scale/2)*2/Scale end
 	local function Ruler(Size,Weight)
 		return New('TextLabel',{Name='Raw',Text='',TextSize=Size,FontFace=C:SetFont(Weight),TextTransparency=1,BackgroundTransparency=1,Size=At(2000,20),Position=At(0,-400),Parent=Root})
 	end
@@ -10971,7 +11098,7 @@ function f.New(g,Library)
 			Press,
 			New('UICorner',{CornerRadius=UDim.new(0,HIGH/2)}),
 			New('Frame',{Name='Solid',AnchorPoint=Vector2.new(0.5,0.5),Position=UDim2.new(0.5,0,0.5,0),Size=Name=='Bell'and UDim2.new(1,0,1,0)or UDim2.new(1,-1,1,-1),BorderSizePixel=0,ThemeTag={BackgroundColor3='Island'}},{New('UICorner',{CornerRadius=Name=='Bell'and UDim.new(1,0)or UDim.new(0,HIGH/2)})}),
-			Border:Glass{Radius=HIGH/2,Name='GlassRim',Light=true,Power=0.5,ZIndex=6},
+			Border:Glass{Radius=HIGH/2,Name='GlassRim',Light=true,Power=0.36,ZIndex=6},
 			Fill,
 		})
 		local function To(Value,Time,Style)K.Tween(Press,Time,{Scale=Value},Style)end
@@ -10986,13 +11113,14 @@ function f.New(g,Library)
 	local Bell,BellPress=Shape('Bell',At(HIGH,HIGH),1)
 	Bell.Visible=false
 	local Pill=Shape('Pill',At(HIGH,HIGH),2)
+	local PillRim=Border.Shapes[Pill.GlassRim]
 	local Corners,Bent={Pill.UICorner,Pill.Solid.UICorner,Pill.GlassRim.UICorner},HIGH/2
 	local function Bend(Radius)
 		if math.abs(Radius-Bent)<0.05 then return end
 		Bent=Radius
 		for _,Corner in next,Corners do Corner.CornerRadius=UDim.new(0,Radius)end
-		Border.Shapes[Pill.GlassRim]:SetRadius(Radius)
-		FillShape:SetRadius(Radius)
+		FillShape:Slide(Radius)
+		PillRim:Slide(Radius)
 	end
 	local Mask=New('Frame',{Name='Mask',Size=UDim2.new(1,0,1,0),BackgroundTransparency=1,ClipsDescendants=true,ZIndex=3,Parent=Pill})
 
@@ -11136,65 +11264,75 @@ function f.New(g,Library)
 		local Room=(Gui.AbsoluteSize.Y-Root.AbsolutePosition.Y)/Scale-16
 		return math.max(math.min(56+math.max(#i.List,1)*55,330,Room),120)
 	end
-	local Bridge=New('Frame',{Name='Droplet',Size=At(0,0),BackgroundTransparency=1,ZIndex=0,Parent=Root})
-	local Drops,Rims,Poured={},{},0
-	for Index=1,DROPS do
-		Drops[Index]=New('Frame',{Name='Drop',AnchorPoint=Vector2.new(0.5,0.5),Position=At(0,HIGH/2),Size=At(2,2),BorderSizePixel=0,BackgroundTransparency=1,Parent=Bridge},{New('UICorner',{CornerRadius=UDim.new(1,0)})})
+	local Flow=New('ImageLabel',{Name='Flow',BackgroundTransparency=1,Visible=false,ZIndex=0,ThemeTag={ImageColor3='Island'},Parent=Root})
+	local Canvas,Pixels
+	local function Sheet()
+		local Size=Vector2.new(math.ceil((HIGH*1.5+GAP)*Scale)+4,HIGH*Scale+2)
+		if Canvas and Pixels.Size==Size then return true end
+		if Canvas==false then return false end
+		local Made,Image=pcall(function()return C.Services.AssetService:CreateEditableImage{Size=Size}end)
+		Canvas=Made and Image or false
+		if not Canvas then return false end
+		Pixels={Size=Size,Data=buffer.create(Size.X*Size.Y*4)}
+		Flow.ImageContent=Content.fromObject(Canvas)
+		Flow.Size=At(Size.X/Scale,Size.Y/Scale)
+		return true
 	end
+	local Rims={}
 	for _,Object in next,{Pill,Bell}do table.insert(Rims,{Object.GlassRim.Glow,Object.GlassRim.Glow.ImageTransparency})end
 	local Now={Wide=HIGH,Tall=HIGH,Round=HIGH/2,Side=0,Bell=0,Drop=1,Stick=0}
 	local Moves,Loop={},nil
 	local function Pour()
-		local Used=0
 		local Stick=Bell.Visible and Now.Stick or 0
-		for _,Rim in next,Rims do Rim[1].ImageTransparency=1-(1-Rim[2])*(1-math.min(Stick/12,1))end
-		if Stick>1 then
-			local Left,Right=Now.Side+Now.Wide/2-HIGH/2,Now.Bell
-			local One,Two=HIGH/2,HIGH/2*Now.Drop
-			local Reach=Right-Left
-			local Color=K.ColorOf'Island'
-			local function Field(X,Y)
+		local Bending=Moves.Round and 1 or 0
+		for Index,Rim in next,Rims do
+			local Fade=math.max(math.min(Stick/12,1),Index==1 and Bending or 0)
+			Rim[1].ImageTransparency=1-(1-Rim[2])*(1-Fade)
+		end
+		local Wet=Stick>0.05 and Sheet()
+		Bell.Solid.BackgroundTransparency=Wet and 1 or 0
+		Flow.Visible=Wet
+		if not Wet then return end
+		local W,H,Data=Pixels.Size.X,Pixels.Size.Y,Pixels.Data
+		local One=HIGH*Scale/2
+		local Left=math.round((Snap(Now.Side)+Even(Now.Wide)/2)*Scale-One)
+		local Two,Reach=One*Now.Drop,math.max(Now.Bell*Scale-Left,0)
+		Stick*=Scale
+		Flow.Position=At(Left/Scale,-1/Scale)
+		for Row=0,H/2-1 do
+			local Y=H/2-Row-0.5
+			local Up,Down=Row*W*4,(H-1-Row)*W*4
+			for Column=0,W-1 do
+				local X=Column+0.5
 				local A,B=math.sqrt(X*X+Y*Y)-One,math.sqrt((X-Reach)^2+Y*Y)-Two
-				local Blend=math.max(Stick-math.abs(A-B),0)/Stick
-				return math.min(A,B)-Blend*Blend*Stick/4
-			end
-			local Tops={}
-			for X=0,math.floor(Reach)do
-				local Low,High=0,One+(Two-One)*X/Reach
-				if Field(X,0)<0 then
-					if Field(X,High)<0 then Low=High else
-						for _=1,9 do
-							local Y=(Low+High)/2
-							if Field(X,Y)<0 then Low=Y else High=Y end
-						end
-					end
+				local Far=B
+				if X<Reach then
+					local Blend=math.max(Stick-math.abs(A-B),0)/Stick
+					Far=math.max(math.min(A,B)-Blend*Blend*Stick/4,Y-One-(Two-One)*X/Reach)
 				end
-				Tops[X]=Low
-			end
-			local Step=math.max(Reach/(DROPS-1),1)
-			local X=0
-			while X<=Reach and Used<DROPS do
-				local Round=math.huge
-				for Spot,Top in next,Tops do Round=math.min(Round,(Spot-X)^2+Top*Top)end
-				Round=math.sqrt(Round)
-				if Round>0.6 then
-					Used+=1
-					local Drop=Drops[Used]
-					Drop.BackgroundColor3=Color
-					Drop.BackgroundTransparency=0
-					Drop.Position=At(Left+X,HIGH/2)
-					Drop.Size=At(Round*2,Round*2)
-				end
-				X+=Step
+				local Pixel=math.floor(math.clamp(0.5-Far,0,1)*255+0.5)*0x1000000+0xffffff
+				buffer.writeu32(Data,Up+Column*4,Pixel)
+				buffer.writeu32(Data,Down+Column*4,Pixel)
 			end
 		end
-		for Index=Used+1,Poured do Drops[Index].BackgroundTransparency=1 end
-		Poured=Used
+		Canvas:WritePixelsBuffer(Vector2.zero,Pixels.Size,Data)
+	end
+	local Held=false
+	local function Hold(State)
+		if Held==State then return end
+		Held=State
+		FillShape:Hold(State)
+		PillRim:Hold(State)
+		if not State then
+			FillShape:SetRadius(Bent)
+			PillRim:SetRadius(Bent)
+		end
 	end
 	local function Render()
-		Pill.Size,Pill.Position=At(Now.Wide,Now.Tall),At(Now.Side,0)
+		if Moves.Tall or Moves.Round then Hold(true)end
+		Pill.Size,Pill.Position=At(Even(Now.Wide),Snap(Now.Tall)),At(Snap(Now.Side),0)
 		Bend(math.min(Now.Round,Now.Tall/2))
-		Bell.Position=At(Now.Bell,HIGH/2)
+		Bell.Position=At(Snap(Now.Bell),HIGH/2)
 		if Moves.Drop then BellPress.Scale=Now.Drop end
 		Pour()
 	end
@@ -11213,6 +11351,11 @@ function f.New(g,Library)
 		for Key,Move in next,Moves do
 			if Move.Done then Moves[Key]=nil else Left=true end
 		end
+		if Held and not Moves.Tall and not Moves.Round then
+			Hold(false)
+			local Rim=Rims[1]
+			if Rim[1].ImageTransparency>=1 then K.Tween(Rim[1],0.2,{ImageTransparency=Rim[2]})end
+		end
 		if not Left or not Root.Parent then
 			Loop:Disconnect()
 			Loop=nil
@@ -11225,13 +11368,13 @@ function f.New(g,Library)
 		if not Loop then Loop=C.Services.RunService.RenderStepped:Connect(Frame)end
 	end
 	local function Place(Time,Style)
-		local W,T=Wide(),Tall()
-		local Side=BellOut and-(HIGH+GAP)/2 or 0
+		local W,T=Even(Wide()),Snap(Tall())
+		local Side=BellOut and Snap(-(HIGH+GAP)/2)or 0
 		Move('Wide',W,Time,Style)
 		Move('Tall',T,Time,Style)
 		Move('Round',i.State=='Card'and TALL/2 or HIGH/2,Time,Style)
 		Move('Side',Side,Time,Style)
-		Move('Bell',BellOut and Side+W/2+GAP+HIGH/2 or math.max(W/2-HIGH/2,0),Time,Style)
+		Move('Bell',BellOut and Snap(Side+W/2+GAP+HIGH/2)or math.max(W/2-HIGH/2,0),Time,Style)
 		if i.State=='Panel'then Panel:Resize(At(W,T))end
 		if i.State=='Card'then Card:Resize(At(W,T))end
 	end
@@ -11248,10 +11391,10 @@ function f.New(g,Library)
 			Now.Stick=STICK
 			Moves.Bell,Moves.Drop,Moves.Stick=nil,nil,nil
 			BellPress.Scale=0.7
-			Move('Drop',1,0.75,'Sine')
-			Move('Stick',0,1,'Sine',0.3)
-			Place(1.35,'Drop')
-			task.delay(1.3,function()
+			Move('Drop',1,FLOW*0.7,'Sine')
+			Move('Stick',0,FLOW*0.75,'Sine',FLOW*0.25)
+			Place(FLOW,'Glide')
+			task.delay(FLOW+0.05,function()
 				if Mine~=BellTurn or i.Gone then return end
 				Count()
 				if i.Unread>0 then Swing()end
@@ -11280,7 +11423,7 @@ function f.New(g,Library)
 		if Last=='Panel'and State~='Panel'then Panel:Fade(false)end
 		if Last=='Card'and State~='Card'then Card:Fade(false)end
 		if State~='Rest'then Split(false)end
-		Place(State=='Panel'and 0.5 or 0.55,State=='Note'and'Back'or'Quint')
+		Place(State=='Panel'and 0.5 or 0.55)
 		if State=='Rest'then
 			Rest:Fade(true,Last=='Rest'and 0 or 0.16)
 			local Mine=Step
@@ -11595,7 +11738,7 @@ function f.New(g,Library)
 		if not w then return end
 		local Text=(w.Opened and''or'Open ')..w.Title
 		RestTitle.Text,RestRuler.Text=Text,Text
-		if i.State=='Rest'then Place(0.45,'Back')end
+		if i.State=='Rest'then Place(0.45)end
 		if i.State=='Card'then Face(w)end
 	end
 	function i.SetWindow(_,w,Icon,Color)
@@ -13854,6 +13997,8 @@ function f.New(g,h,Library)
 	local function On(Signal,Run)table.insert(Links,C:AddSignal(Signal,Run))end
 	local Root=New('Frame',{Name='StatOverlay',AnchorPoint=Vector2.new(0,0.5),Size=At(HIGH,HIGH),BackgroundTransparency=1,Visible=false,ZIndex=899990,Parent=Gui.Overlay})
 	local Zoom=New('UIScale',{Name='Zoom',Scale=1,Parent=Root})
+	C.Zooms[Root]=Zoom
+	On(Root.Destroying,function()C.Zooms[Root]=nil end)
 	local Pop=New('UIScale',{Name='Pop',Scale=0.6})
 	local Pill=New('TextButton',{Name='Pill',Text='',AutoButtonColor=false,Active=true,AnchorPoint=Vector2.new(0.5,0.5),Position=UDim2.new(0.5,0,0.5,0),Size=UDim2.new(1,0,1,0),BackgroundTransparency=1,Parent=Root},{
 		Pop,
