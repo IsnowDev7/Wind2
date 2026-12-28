@@ -9659,7 +9659,7 @@ for _,T in next,{	{'Midnight','#090C16','#111627','#1B2138','#E8ECFF','#5B7CFF',
 end
 return ag end end)()end,
 [106]=function()local aa,ab,ac=a(106)local ad return(function(...)local ae=ac(ab.Parent.Parent.types)return function
-(af:ae.CreatorType)return{IslandRow=af:SetColor('IslandForeground',0.91),WindowSolid=af:SetColor('Background',0),PopSolid=af:SetColor('Background',0),AlertSolid='MarkerOpaque',ShadeSolid='MarkerSolid',MarkerOpaque=af:SetColor('Element',0),PanelSolid=af:SetColor('Panel',0),MarkerSolid=af:SetColor('Element',0),Soft=af:SetColor('Foreground',0.92),Clear=af:SetColor('Foreground',1),Faint=af:SetColor('Foreground',0.35),DockIcon=af:SetColor('Foreground',0.25),DockTitleHidden=af:SetColor('Foreground',1),ShadowHidden=af:SetColor('Shadow',1),IndicatorHidden=af:SetColor('Indicator',1),IndicatorHover
+(af:ae.CreatorType)return{IslandRow=af:SetColor('IslandForeground',0.91),WindowSolid=af:SetColor('Background',0),PopSolid=af:SetColor('Background',0),GlassSolid=af:SetColor('Background',0.55),AlertSolid='MarkerOpaque',ShadeSolid='MarkerSolid',MarkerOpaque=af:SetColor('Element',0),PanelSolid=af:SetColor('Panel',0),MarkerSolid=af:SetColor('Element',0),Soft=af:SetColor('Foreground',0.92),Clear=af:SetColor('Foreground',1),Faint=af:SetColor('Foreground',0.35),DockIcon=af:SetColor('Foreground',0.25),DockTitleHidden=af:SetColor('Foreground',1),ShadowHidden=af:SetColor('Shadow',1),IndicatorHidden=af:SetColor('Indicator',1),IndicatorHover
 =af:SetColor('Indicator',0.85),IndicatorHold=af:SetColor('Indicator',0.4),BackgroundTransparent=af:SetColor('Background'
 ,1),BackgroundHalfTransparent=af:SetColor('Background',0.19),PanelHalfTransparent=af:SetColor('Panel',0.19),
 BlackTransparent=af:SetColor('Black',1),Icon='SecondaryForeground',Button='StretchButton2',Button2='StretchButton',
@@ -9726,7 +9726,7 @@ return{Element=d(c.Parent.ui.Element)}
 end)()end,
 [59]=function()local b,c,d=a(59)local e return(function(...)
 local C,K=d(c.Parent.Parent.Parent.modules.creator),d(c.Parent.Kit)
-local TabModule,BottomButton,StretchButton,Button,Border=d(c.Parent.Tab),d(c.Parent.BottomButton),d(c.Parent.StretchButton),d(c.Parent.Button),d(c.Parent.Border)
+local TabModule,Button,Border=d(c.Parent.Tab),d(c.Parent.Button),d(c.Parent.Border)
 local Box,Hub,Tag,Language,Suggest,Setup=d(c.Parent.Box),d(c.Parent.Hub),d(c.Parent.Tag),d(c.Parent.Language),d(c.Parent.Suggest),d(c.Parent.Settings)
 local Dialog=d(c.Parent.Dialog)
 local Elements,Notice=c.Parent.Parent.elements,d(c.Parent.Notification)
@@ -9859,6 +9859,19 @@ local function Tap(Object,Run,Target)
 	return Button
 end
 
+local function Round(o)
+	local Picture=Icon(o.Icon,o.IconSize or 22,'DockIcon')
+	local Shell,Motion=Glass(999,{Name=o.Name,Size=At(o.Size,o.Size),AnchorPoint=o.AnchorPoint or Vector2.zero,Position=o.Position or UDim2.new(),ZIndex=o.ZIndex or 1,Parent=o.Parent},{
+		New('Frame',{Name='Frost',Size=UDim2.new(1,-2,1,-2),AnchorPoint=Vector2.new(0.5,0.5),Position=UDim2.new(0.5,0,0.5,0),BackgroundTransparency=1,ZIndex=-2},{
+			New('UICorner',{CornerRadius=UDim.new(1,0)}),
+			New('UIBlur',{Strength='Heavy'}),
+		}),
+		Border:Glass{Radius=o.Size/2,Name='GlassRim',Light=true,ZIndex=4},
+		Picture,
+	},'GlassSolid')
+	return{HolderFrame=Shell,ButtonFrame=Tap(Shell,o.OnClick,Picture),IconFrame=Picture,Motion=Motion}
+end
+
 local Paints={'#2F8CFF','#2FCB6B','#FF8A2B','#9B5CFF','#F5458F','#17C3DD','#FFC727'}
 
 function f.New(g,h,Library)
@@ -9919,17 +9932,8 @@ function f.New(g,h,Library)
 		K.Text{Name='Subtitle',Text=w.Subtitle,TextSize=28,Weight='Regular',Color='Faint',AutomaticSize='XY',LayoutOrder=2},
 	})
 
-	local Controls=Glass(999,{Name='Controls',Size=At(42,42),AnchorPoint=Vector2.new(1,0),Position=UDim2.new(1,0,0,0),ZIndex=30,Parent=Body},{
-		New('Frame',{Name='Holder',Size=UDim2.new(1,0,1,0),BackgroundTransparency=1,ZIndex=10},{
-			New('UIListLayout',{FillDirection='Horizontal',HorizontalAlignment='Center',VerticalAlignment='Center',Padding=UDim.new(0,4)}),
-		}),
-	})
-	local Official=BottomButton.Init(BottomButton,{Holder=Controls.Holder,Window=w})
-	local Caption=Controls.Lens.Title
-	Caption.AnchorPoint,Caption.Position=Vector2.new(0.5,0),UDim2.new(0.5,0,1,6)
-	w.MinimizeButton=Official:New{Title='Minimize',Icon='lucide:minus',IconSize=20,OnClick=function()w:Close()end}
-	Official.Enabled=true
-	Official:Show()
+	w.MinimizeButton=Round{Name='Controls',Icon='lucide:minus',Size=CELL,AnchorPoint=Vector2.new(1,0),Position=UDim2.new(1,0,0,0),ZIndex=30,Parent=Body,OnClick=function()w:Close()end}
+	local Controls=w.MinimizeButton.HolderFrame
 
 	local Grid=New('Frame',{Name='Grid',Position=At(0,TOP),Size=UDim2.new(1,0,0,GRID),BackgroundTransparency=1,Parent=Body})
 	local Manager=TabModule:Init()
@@ -10021,9 +10025,7 @@ function f.New(g,h,Library)
 	end
 	local function Snap(Object,Goal)for Key,Value in next,Goal do Object[Key]=Value end end
 
-	local Chevron=StretchButton:New{Icon='lucide:chevron-left',Size=CELL,IconSize=20,AccentColor='WindowSolid',Parent=Dock,Window=w,OnClick=function()w:ToggleSidebar()end}
-	Chevron.HolderFrame.Position=At(BAR+GAP,INSET)
-	Chevron.ButtonFrame.Border:Destroy()
+	local Chevron=Round{Name='Collapse',Icon='lucide:chevron-left',Size=BAR,Position=At(BAR+GAP,0),Parent=Dock,OnClick=function()w:ToggleSidebar()end}
 	w.SidebarToggle=Chevron
 	local Rolled=true
 	local function Room(Cell)return Cell.Text and math.min(math.ceil(Cell.Text.AbsoluteSize.X/C.UIScale),130)+12 or 0 end
@@ -10072,7 +10074,7 @@ function f.New(g,h,Library)
 			Go(Item.Shell,{Position=Spot,Size=Size},Late)
 			Go(Item.Mask,{Position=Spot,Size=Size},Late)
 		end
-		Go(Chevron.HolderFrame,{Position=At(X,INSET)},(Calm or Rolled or w.Collapsed)and 0 or#Groups*0.07)
+		Go(Chevron.HolderFrame,{Position=At(X,0)},(Calm or Rolled or w.Collapsed)and 0 or#Groups*0.07)
 		PlaceMarker(Go)
 		local function Finish()
 			if Mine~=Tidy or w.Destroyed then return end
@@ -10094,7 +10096,7 @@ function f.New(g,h,Library)
 		w.Collapsed=Collapsed
 		if Collapsed and w.Seeking then w:Search(false)end
 		Arrange(Collapsed and 0.8 or 0.65,Collapsed and Quint or Back)
-		if Chevron.IconFrame then K.Tween(Chevron.IconFrame,0.65,{Rotation=Collapsed and 180 or 0},Back)end
+		K.Tween(Chevron.IconFrame,0.65,{Rotation=Collapsed and 180 or 0},Back)
 		return w
 	end
 	function w.ToggleSidebar()return w:SetSidebar(not w.Collapsed)end
