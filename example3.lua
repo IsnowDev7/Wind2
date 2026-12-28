@@ -1,5 +1,5 @@
 local WindUI = loadstring(game:HttpGet(
-    "https://raw.githubusercontent.com/IsnowDev7/Wind2/102e639c792b45d6dc86075afde37e5bba9339a5/windUI3"
+    "https://raw.githubusercontent.com/IsnowDev7/Wind2/5339418c13536c4e8c6367ae73c8c1f2df25332f/windUI3"
 ))()
 
 local Players = game:GetService("Players")
@@ -44,6 +44,7 @@ end
 local Window = WindUI:Window({
     Title = "Wind UI 3",
     Subtitle = "Prototype",
+    Author = "by IsnowDev",
     Icon = Picture,
     ToggleKey = Enum.KeyCode.RightShift,
 
