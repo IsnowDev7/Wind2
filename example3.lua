@@ -1,5 +1,5 @@
 local WindUI = loadstring(game:HttpGet(
-    "https://raw.githubusercontent.com/IsnowDev7/Wind2/94ef17eda328475f30311c12093a339b95365419/windUI3"
+    "https://raw.githubusercontent.com/IsnowDev7/Wind2/b409ed2d9edd52a037a972249ff1e876dfdead88/windUI3"
 ))()
 
 local Players = game:GetService("Players")
@@ -105,6 +105,12 @@ local Places = Window:Tab({
 local Notices = Window:Tab({
     Title = "Notify",
     Icon = "solar:bell-bold",
+    Group = 2,
+})
+
+local Dialogs = Window:Tab({
+    Title = "Dialogs",
+    Icon = "solar:chat-square-bold",
     Group = 2,
 })
 
@@ -780,6 +786,100 @@ Notices:Card({ Slot = "Bottom", Title = "History" }):Button({
     OnClick = function()
         WindUI:OpenHistory()
     end,
+})
+
+local Guide = Dialogs:Card({ Slot = "Left", Title = "Paragraphs" })
+
+Guide:Paragraph({
+    Title = "Welcome",
+    Content = "This is a paragraph. Use it to explain a feature, show the rules or write your update notes. It grows to fit your text.",
+})
+
+Guide:Paragraph({
+    Title = "Before you start",
+    Content = "Turn on auto save in Settings so you <b>never lose</b> your config.",
+    Icon = "solar:info-circle-bold",
+    IconColor = "Blue",
+})
+
+Dialogs:Card({ Slot = "Middle", Title = "With buttons" }):Paragraph({
+    Title = "Need help?",
+    Content = "Join the Discord and ask us anything.",
+    Icon = "solar:chat-round-bold",
+    IconColor = "Primary",
+    Buttons = {
+        {
+            Title = "Copy link",
+            Icon = "lucide:copy",
+            Accent = true,
+            OnClick = function()
+                if setclipboard then
+                    setclipboard("https://discord.gg/roblox")
+                end
+            end,
+        },
+    },
+})
+
+Dialogs:Card({ Slot = "Top", Title = "Two buttons" }):Button({
+    Title = "Create dialog",
+    OnClick = function()
+        Window:Dialog({
+            Title = "Dialog example",
+            Content = "The panels turn see-through while this is open. Tap a button or tap outside to close it.",
+            Buttons = {
+                { Title = "Cancel" },
+                {
+                    Title = "Continue",
+                    Accent = true,
+                    OnClick = function()
+                        WindUI:Notify({ Title = "You pressed Continue", Type = "Good" })
+                    end,
+                },
+            },
+        })
+    end,
+})
+
+Dialogs:Card({ Slot = "Small", Title = "Three buttons" }):Button({
+    Title = "Create advanced dialog",
+    OnClick = function()
+        Window:Dialog({
+            Title = "Delete this config?",
+            Content = "You cannot undo this.",
+            Icon = "solar:trash-bin-trash-bold",
+            IconColor = "Red",
+            CanClose = false,
+            Buttons = {
+                { Title = "Delete", AccentColor = "Red" },
+                { Title = "Save a copy first" },
+                { Title = "Keep it" },
+            },
+        })
+    end,
+})
+
+Dialogs:Card({ Slot = "Right", Title = "One button" }):Button({
+    Title = "What is new",
+    OnClick = function()
+        Window:Dialog({
+            Title = "What is new",
+            Content = "Dialogs, paragraphs and a blurred background.",
+        })
+    end,
+})
+
+Dialogs:Card({ Slot = "Wide", Title = "Rules" }):Paragraph({
+    Title = "Be fair",
+    Content = "Do not share your key with other people.",
+    Icon = "solar:shield-check-bold",
+    IconColor = "Green",
+})
+
+Dialogs:Card({ Slot = "Bottom", Title = "Background" }):Paragraph({
+    Title = "Blur is in Settings",
+    Icon = "solar:eye-bold",
+    IconColor = "Orange",
 })
 
 local Alerts = Tools:Card({ Slot = "Left", Title = "Alerts" })
