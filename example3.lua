@@ -1,5 +1,5 @@
 local WindUI = loadstring(game:HttpGet(
-    "https://raw.githubusercontent.com/IsnowDev7/Wind2/4c4a53a0554eaf482f7d252a44aa30d58185d3bb/windUI3"
+    "https://raw.githubusercontent.com/IsnowDev7/Wind2/fe55ae6fa5683b7a41171d65c2882520103dfac9/windUI3"
 ))()
 
 local Players = game:GetService("Players")
@@ -832,7 +832,7 @@ Window:Settings({
 
 WindUI:Notify({
     Title = "Wind UI 3",
-    Content = "Loaded, tap the island to hide the window",
+    Content = "Tap the island to hide, hold it to unload",
     Icon = "solar:check-circle-bold",
     IconColor = "Green",
     Duration = 4,
