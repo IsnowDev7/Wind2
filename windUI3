@@ -11512,16 +11512,17 @@ function f.New(g,Library)
 		local Slim=Now.Broad<440
 		local Edge,Size=Slim and 18 or 26,Slim and 34 or 46
 		local Left=Edge+Size+(Slim and 14 or 20)
-		local Box=C:DynamicShape(38,'Squircle',{Name='Entry',Size=UDim2.new(1,0,0,0),AutomaticSize='Y',LayoutOrder=Order,ThemeTag={ImageColor3='IslandRow'},Parent=Rows},{
+		local High=Has and(Live and 112 or 108)or 84
+		local Box=C:DynamicShape(38,'Squircle',{Name='Entry',Size=UDim2.new(1,0,0,High),LayoutOrder=Order,ThemeTag={ImageColor3='IslandRow'},Parent=Rows},{
 			New('Frame',{Name='Icon',AnchorPoint=Vector2.new(0,0.5),Position=UDim2.new(0,Edge,0.5,0),Size=At(Size,Size),BackgroundTransparency=1},{K.Icon(Item.Icon or BELL,Size,Item.Color or'IslandForeground')}),
 			Border:Glass{Radius=38,Name='GlassRim',Light=true,Power=0.14,ZIndex=5},
 		})
 		local Pad=UDim.new(0,Has and(Live and 17 or 26)or 29)
-		local Side=New('Frame',{Name='Side',Position=At(Left,0),Size=UDim2.new(1,-Left-Edge,0,0),AutomaticSize='Y',BackgroundTransparency=1,Parent=Box},{
-			New('UIListLayout',{Padding=UDim.new(0,7)}),
+		local Side=New('Frame',{Name='Side',Position=At(Left,0),Size=UDim2.new(1,-Left-Edge,1,0),BackgroundTransparency=1,Parent=Box},{
+			New('UIListLayout',{Padding=UDim.new(0,7),VerticalAlignment='Center'}),
 			New('UIPadding',{PaddingTop=Pad,PaddingBottom=Pad}),
 		})
-		local Top=New('Frame',{Name='Top',Size=UDim2.new(1,0,0,26),BackgroundTransparency=1,Parent=Side})
+		local Top=New('Frame',{Name='Top',Size=UDim2.new(1,0,0,26),BackgroundTransparency=1,LayoutOrder=1,Parent=Side})
 		local Room=math.max(Now.Broad-28-Left-Edge-70-(Item.Times>1 and 44 or 0),60)
 		local Lead=New('Frame',{Name='Lead',Size=UDim2.new(1,-66,1,0),BackgroundTransparency=1,Parent=Top},{New('UIListLayout',{FillDirection='Horizontal',VerticalAlignment='Center',Padding=UDim.new(0,9)})})
 		local Fits=(utf8.len(Item.Title)or#Item.Title)*(Slim and 11 or 12.5)<Room
@@ -11533,7 +11534,7 @@ function f.New(g,Library)
 		if Item.New then New('Frame',{Name='New',Size=At(9,9),LayoutOrder=1,ThemeTag={BackgroundColor3='Red'},Parent=Info},{New('UICorner',{CornerRadius=UDim.new(1,0)})})end
 		K.Text{Name='When',Text=Ago(Item.When),Color='IslandContent',TextSize=16,AutomaticSize='X',Size=UDim2.new(0,0,1,0),LayoutOrder=2,Parent=Info}
 		if not Has then return end
-		local Text=K.Text{Name=Live and'Raw'or'Content',Text=Item.Content,Color='IslandContent',TextSize=Slim and 15 or 17,TextWrapped=true,Size=UDim2.new(1,0,0,0),AutomaticSize='Y',LayoutOrder=2,Parent=Side}
+		local Text=K.Text{Name=Live and'Raw'or'Content',Text=Item.Content,Color='IslandContent',TextSize=Slim and 15 or 17,TextTruncate='AtEnd',Size=UDim2.new(1,0,0,22),LayoutOrder=2,Parent=Side}
 		if Live then
 			local Track=New('Frame',{Name='Track',Size=UDim2.new(1,0,0,6),BackgroundTransparency=0.86,LayoutOrder=3,ThemeTag={BackgroundColor3='IslandForeground'},Parent=Side},{
 				New('UICorner',{CornerRadius=UDim.new(1,0)}),
