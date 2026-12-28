@@ -7502,206 +7502,6 @@ Parent:GetPropertyChangedSignal'AbsoluteSize',al)al()function aj.Set(b,c)ShowIma
 SetAspectRatio(b,c)b.AspectRatio=c ak.Size=UDim2.new(1,0,0,math.round((ai.Parent.AbsoluteSize.X/ae.UIScale)/aj.
 AspectRatio))return b end function aj.SetHeight(b,c)b.Height=c ak.Size=UDim2.new(1,0,0,c)return b end return aj end
 return ag end)()end,
-[126]=function()local b,c,d=a(126)local e return(function(...)
-local K=d(c.Parent.Parent.ui.Kit)
-local C,Px=K.C,K.Px
-local New=function(...)return C:New(...)end
-local ToNumber,Trim,Short,Commas=K.ToNumber,K.Trim,K.Short,K.Commas
-local f={}
-function f.New(g,h)
-	local i={
-		__type='Stat',Title=h.Title or'Stat',Value=0,Change=0,Percent=nil,Trend=0,
-		Source=h.Source,Interval=h.Interval or 0.25,
-		Compare=h.Compare or'Trend',
-		ShowChange=h.ShowChange or'Percent',
-		OnChange=h.OnChange,Holder=nil,Frame=nil,
-	}
-	local Inset=h.Inset or(K.InBox(h.Parent)and Px(5)or 0)
-	local Radius=math.max(h.Window.ElementRadius-Inset,4)
-	local Pad,Chip,Height=11,Px(19),h.Height or 82
-	local Up,Down,Flat=h.GainColor or'Green',h.LossColor or'Red','SecondaryForeground'
-	local Decimals=h.Decimals
-
-	local Holder=New('Frame',{Name='Stat',Size=UDim2.new(1,0,0,0),AutomaticSize='Y',BackgroundTransparency=1,Parent=h.Parent})
-	local Frame=New('Frame',{Name='ElementFrame',Size=UDim2.new(1,0,0,0),AutomaticSize='Y',BackgroundTransparency=1,Parent=Holder},{
-		New('UIPadding',{PaddingTop=UDim.new(0,Inset),PaddingBottom=UDim.new(0,Inset),PaddingLeft=UDim.new(0,Inset),PaddingRight=UDim.new(0,Inset)}),
-	})
-	local Card=New('Frame',{Name='Card',Size=UDim2.new(1,0,0,Height),BackgroundTransparency=1,Parent=Frame})
-	C:DynamicShape(Radius,'Squircle',{Name='Background',Size=UDim2.new(1,0,1,0),ThemeTag={ImageColor3=h.CardColor or'Element'},Parent=Card},{
-		New('UIGradient',{Rotation=90,Transparency=NumberSequence.new{NumberSequenceKeypoint.new(0,0.1),NumberSequenceKeypoint.new(1,0.45)}}),
-	})
-	local Glow=K.Glow(Card,Radius,{ZIndex=2,Edge=false})
-	local Content=New('Frame',{Name='Content',Size=UDim2.new(1,0,1,0),BackgroundTransparency=1,ZIndex=4,Parent=Card},{
-		New('UIPadding',{PaddingTop=UDim.new(0,Pad),PaddingBottom=UDim.new(0,Pad),PaddingLeft=UDim.new(0,10),PaddingRight=UDim.new(0,10)}),
-	})
-
-	local IconBack=New('Frame',{Name='Icon',Size=UDim2.fromOffset(Chip,Chip),BackgroundColor3=K.ColorOf(Flat),BackgroundTransparency=0.84,Parent=Content},{New('UICorner',{CornerRadius=UDim.new(1,0)})})
-	local Icon=K.Icon(h.Icon or'solar:chart-bold-duotone',Px(12),h.IconColor or Flat)
-	Icon.Parent=IconBack
-	local Title=K.Text{Name='Title',Text=i.Title,TextSize=Px(11.5),Size=UDim2.new(1,0,0,Chip),Position=UDim2.fromOffset(Chip+Px(5),0),TextTruncate='AtEnd',Parent=Content}
-	local Number=K.Text{Name='Value',Text='--',TextSize=Px(18),Weight='SemiBold',AnchorPoint=Vector2.new(0,1),Position=UDim2.new(0,0,1,0),Size=UDim2.new(1,0,0,Px(20)),TextTruncate='AtEnd',Parent=Content}
-
-	local Pill=New('Frame',{Name='Pill',AnchorPoint=Vector2.new(1,0.5),Position=UDim2.new(1,0,0,Chip/2),Size=UDim2.new(0,0,0,Px(15)),AutomaticSize='X',BackgroundColor3=K.ColorOf(Flat),BackgroundTransparency=0.86,Parent=Content},{
-		New('UICorner',{CornerRadius=UDim.new(1,0)}),
-		New('UIPadding',{PaddingLeft=UDim.new(0,Px(5)),PaddingRight=UDim.new(0,Px(6))}),
-		New('UIListLayout',{FillDirection='Horizontal',VerticalAlignment='Center',Padding=UDim.new(0,Px(2))}),
-	})
-	local Arrow=K.Icon('lucide:arrow-up',Px(9),Flat)
-	Arrow.Name='Arrow'
-	Arrow.Rotation=90
-	Arrow.LayoutOrder=1
-	Arrow.Parent=Pill
-	local PillText=K.Text{Name='Change',Text='0%',TextSize=Px(9.5),Weight='SemiBold',Color=Flat,Size=UDim2.new(0,0,1,0),AutomaticSize='X',LayoutOrder=2,Parent=Pill}
-
-	local Count,BarW,BarGap=14,Px(2.4),Px(1.6)
-	local ChartW=Count*(BarW+BarGap)-BarGap
-	local Chart=New('Frame',{Name='History',AnchorPoint=Vector2.new(1,1),Position=UDim2.new(1,0,1,0),Size=UDim2.fromOffset(ChartW,Px(19)),BackgroundTransparency=1,Visible=false,Parent=Content})
-	local Bars,History={},{}
-	for Index=1,Count do
-		Bars[Index]=New('Frame',{Name='Bar',AnchorPoint=Vector2.new(0,1),Position=UDim2.new(0,(Index-1)*(BarW+BarGap),1,0),Size=UDim2.new(0,BarW,0,0),BackgroundColor3=K.ColorOf(Flat),BackgroundTransparency=1,Parent=Chart},{New('UICorner',{CornerRadius=UDim.new(1,0)})})
-	end
-	local function Fit()
-		local Width=Content.AbsoluteSize.X/C.UIScale
-		local PillW=Pill.AbsoluteSize.X/C.UIScale
-		Title.Size=UDim2.new(1,-(Chip+Px(5)+PillW+Px(5)),0,Chip)
-		Chart.Visible=h.History~=false and Width>=Px(150)
-		Number.Size=UDim2.new(1,Chart.Visible and-(ChartW+Px(6))or 0,0,Px(20))
-	end
-	C:AddSignal(Content:GetPropertyChangedSignal'AbsoluteSize',Fit)
-	C:AddSignal(Pill:GetPropertyChangedSignal'AbsoluteSize',Fit)
-	Fit()
-
-	local function Format(Value,Final)
-		if h.Format then return tostring(h.Format(Value))end
-		local Text
-		if h.Compact and math.abs(Value)>=1e3 then Text=Short(Value)
-		else Text=Commas(Value,Decimals or(Final%1~=0 and 2 or 0))end
-		local Sign=''
-		if string.sub(Text,1,1)=='-'then Sign,Text='-',string.sub(Text,2)end
-		return Sign..(h.Prefix or'')..Text..(h.Suffix or'')
-	end
-	local Roll=Instance.new'NumberValue'
-	Roll.Parent=Holder
-	C:AddSignal(Roll:GetPropertyChangedSignal'Value',function()
-		Number.Text=Format(Roll.Value,i.Value)
-	end)
-
-	local function ChangeText()
-		local Mark=i.Change>0 and'+'or i.Change<0 and'-'or''
-		local Amount=Mark..(h.Prefix or'')..Short(math.abs(i.Change))
-		if i.ShowChange=='Amount'then return Amount end
-		if not i.Percent then return i.Change==0 and'0%'or Amount end
-		local P=math.abs(i.Percent)
-		local Text=P>=1000 and Short(P)or Trim(P,P>=10 and 0 or P>=0.1 and 1 or 2)
-		Text=(P>0 and Text=='0'and'<0.01'or Mark..Text)..'%'
-		return i.ShowChange=='Both'and Amount..'  '..Text or Text
-	end
-	local function Tint(Time)
-		local Good=i.Trend*(h.LowerIsBetter and-1 or 1)
-		local Tag=Good>0 and Up or Good<0 and Down or Flat
-		local Color=K.ColorOf(Tag)
-		K.Paint(PillText,'TextColor3',Tag,Time)
-		K.Paint(Arrow,'ImageColor3',Tag,Time)
-		if not h.IconColor then K.Paint(Icon,'ImageColor3',Tag,Time)end
-		K.Tween(Arrow,Time,{Rotation=i.Trend>0 and 0 or i.Trend<0 and 180 or 90},Enum.EasingStyle.Back)
-		K.Tween(Pill,Time,{BackgroundColor3=Color})
-		K.Tween(IconBack,Time,{BackgroundColor3=Color})
-		return Color
-	end
-	local function Draw(Color)
-		local Low,High=math.huge,-math.huge
-		for _,V in next,History do Low,High=math.min(Low,V),math.max(High,V)end
-		for Index,Bar in next,Bars do
-			local V=History[Index-(Count-#History)]
-			local Ratio=V and(High>Low and(V-Low)/(High-Low)or 0.5)or 0
-			local Newest=Index==Count
-			K.Tween(Bar,0.45,{
-				Size=V and UDim2.new(0,BarW,0.16+0.84*Ratio,0)or UDim2.new(0,BarW,0,0),
-				BackgroundColor3=Color,BackgroundTransparency=not V and 1 or Newest and 0 or 0.68,
-			})
-		end
-	end
-	local Pulse,Base,Direction=0,nil,0
-	local function Glowing(Color)
-		Pulse+=1
-		local Mine=Pulse
-		Glow:To(Color,1,0.22)
-		task.delay(0.4,function()
-			if Mine==Pulse and Holder.Parent then Glow:To(Color,0.6,1)end
-		end)
-	end
-	function i.Set(j,Value)
-		Value=ToNumber(Value)
-		if not Value then return i end
-		if Base==nil then
-			Base,i.Value=Value,Value
-			Roll.Value=Value
-			Number.Text=Format(Value,Value)
-			table.insert(History,Value)
-			Draw(K.ColorOf(Flat))
-			return i
-		end
-		local Old=i.Value
-		if Value==Old then return i end
-		local Move=Value>Old and 1 or-1
-		if i.Compare=='Last'or(i.Compare=='Trend'and Move~=Direction)then Base=Old end
-		Direction=Move
-		i.Value=Value
-		i.Change=Value-Base
-		i.Percent=Base~=0 and i.Change/math.abs(Base)*100 or nil
-		i.Trend=i.Change>0 and 1 or i.Change<0 and-1 or 0
-		table.insert(History,Value)
-		if#History>Count then table.remove(History,1)end
-		K.Tween(Roll,h.RollTime or 0.6,{Value=Value})
-		PillText.Text=ChangeText()
-		local Color=Tint(0.45)
-		Draw(Color)
-		if i.Trend==0 then Pulse+=1 Glow:To(Color,0,0.6)else Glowing(Color)end
-		if i.OnChange then task.spawn(i.OnChange,i.Value,i.Change,i.Percent)end
-		return i
-	end
-	function i.Add(j,Amount)return i:Set(i.Value+Amount)end
-	function i.Reset(j)
-		Base,Direction=Base~=nil and i.Value or nil,0
-		i.Change,i.Percent,i.Trend=0,nil,0
-		History=Base~=nil and{i.Value}or{}
-		PillText.Text='0%'
-		Pulse+=1
-		local Color=Tint(0.45)
-		Glow:To(Color,0,0.6)
-		Draw(Color)
-		return i
-	end
-	function i.SetTitle(j,Text)i.Title=Text Title.Text=Text return i end
-
-	local Job=0
-	function i.SetSource(j,Source)
-		i.Source=Source
-		Job+=1
-		local Mine=Job
-		if Source==nil then return i end
-		task.spawn(function()
-			while Mine==Job and Holder.Parent do
-				local Ok,Value=pcall(K.Read,Source,i)
-				if Ok and Mine==Job then i:Set(Value)end
-				task.wait(i.Interval)
-			end
-		end)
-		return i
-	end
-	C.ThemeModule.OnThemeChange:Connect(function()
-		if not Holder.Parent then return end
-		local Color=Tint(0.45)
-		Draw(Color)
-		if i.Trend~=0 then Glow:To(Color,0.6,0.45)end
-	end)
-	i.Holder,i.Frame,i.Glow=Holder,Frame,Glow
-	if h.Value~=nil then i:Set(h.Value)end
-	i:SetSource(h.Source)
-	return i
-end
-return f
-end)()end,
 [135]=function()local b,c,d=a(135)local e return(function(...)
 local K=d(c.Parent.Parent.ui.Kit)
 local Px=K.Px
@@ -10311,13 +10111,19 @@ function f.New(g,h,Library)
 				Waiting=false
 				local Scale=List.AbsoluteSize.Y/math.max(Free,1)
 				if w.Destroyed or Scale<=0 then return end
-				local Used,Count=0,0
+				local Used,Count,Grows=0,0,{}
 				for _,Made in next,Card.Elements do
 					local Holder=Made.Holder
 					if Holder and Holder.Parent==List and Holder.Visible then
-						Used+=Holder.AbsoluteSize.Y/Scale
+						if Made.Grow then table.insert(Grows,Made)end
+						Used+=Made.Grow and 82 or Holder.AbsoluteSize.Y/Scale
 						Count+=1
 					end
+				end
+				if#Grows>0 then
+					local More=math.clamp((Free-Used-8*(Count-1))/#Grows,Count==1 and-36 or 0,128)
+					for _,Made in next,Grows do Made:Resize(82+More)end
+					Used+=math.floor(82+More)*#Grows-82*#Grows
 				end
 				local Each=Count>0 and math.min((Free-Used)/Count,SPREAD)or 0
 				local Gap=math.max(math.floor(Each),4)
@@ -10459,7 +10265,7 @@ function f.New(g,h,Library)
 		end
 		function Card.Stat(_,Props)
 			return Add(function(p)
-				p.Inset,p.CardColor=0,p.CardColor or'Clear'
+				if p.Height=='Full'then p.Height=Free end
 				return d(Elements.Stat):New(p)
 			end,Props)
 		end
@@ -12823,6 +12629,354 @@ function f.New(g,h)
 	i.Value=K.ToNumber(h.Value)or 0
 	Render(i.Value,true,true)
 	Box:Themed(Holder,function()for _,Slot in next,Slots do Tint(Slot,Slot.Tag,0.45)end end)
+	return i
+end
+return f
+end)()end,
+[126]=function()local b,c,d=a(126)local e return(function(...)
+local K,Box=d(c.Parent.Parent.ui.Kit),d(c.Parent.Parent.ui.Box)
+local C=K.C
+local New=function(...)return C:New(...)end
+local At=UDim2.fromOffset
+local Point=NumberSequenceKeypoint.new
+local TALL,MINI,HALO,STEPS,DASHES=126,70,26,84,44
+local f={}
+local function Smooth(X,Y)
+	local Count=#X
+	local Lean={}
+	for N=1,Count do
+		local A=N>1 and(Y[N]-Y[N-1])/math.max(X[N]-X[N-1],0.001)
+		local B=N<Count and(Y[N+1]-Y[N])/math.max(X[N+1]-X[N],0.001)
+		Lean[N]=A and B and(A*B>0 and 2*A*B/(A+B)or 0)or A or B or 0
+	end
+	local N=1
+	return function(Spot)
+		if Count==1 then return Y[1]end
+		while N<Count-1 and Spot>X[N+1]do N+=1 end
+		local Wide=math.max(X[N+1]-X[N],0.001)
+		local T=math.clamp((Spot-X[N])/Wide,0,1)
+		local T2,T3=T*T,T*T*T
+		return(2*T3-3*T2+1)*Y[N]+(T3-2*T2+T)*Wide*Lean[N]+(3*T2-2*T3)*Y[N+1]+(T3-T2)*Wide*Lean[N+1]
+	end
+end
+function f.New(g,h)
+	local i={
+		__type='Stat',Title=h.Title or'Stat',Value=0,Change=0,Percent=nil,Trend=0,
+		Source=h.Source,Interval=h.Interval or 0.25,
+		Compare=h.Compare or'Start',ShowChange=h.ShowChange or'Amount',
+		OnChange=h.OnChange,Grow=h.Height==nil,High=h.Height or 82,
+	}
+	local Up,Down,Flat=h.GainColor or'Green',h.LossColor or'Red','DockIcon'
+	local Max=math.clamp(h.MaxPoints or 16,3,40)
+	local Data={}
+	local Base
+
+	local Holder=New('Frame',{Name='Stat',Size=UDim2.new(1,0,0,i.High),BackgroundTransparency=1,ClipsDescendants=true,Parent=h.Parent})
+	local Chart=New('Frame',{Name='Chart',BackgroundTransparency=1,Parent=Holder})
+	local Level=New('Frame',{Name='Start',Size=UDim2.new(1,0,0,2),BackgroundTransparency=1,ZIndex=3,Parent=Chart})
+	for N=1,DASHES do
+		New('Frame',{Name='Dash',Position=UDim2.new((N-1)/DASHES,0,0,0),Size=UDim2.new(0.45/DASHES,0,1,0),BorderSizePixel=0,BackgroundTransparency=0.72,BackgroundColor3=Color3.new(1,1,1),Parent=Level},{New('UICorner',{CornerRadius=UDim.new(1,0)})})
+	end
+	local Dot=New('Frame',{Name='Dot',AnchorPoint=Vector2.new(0.5,0.5),Size=At(10,10),BackgroundColor3=Color3.new(1,1,1),ZIndex=6,Parent=Chart},{New('UICorner',{CornerRadius=UDim.new(1,0)})})
+	local From=K.Text{Name='From',Text='',TextSize=13,Color='Faint',TextXAlignment='Right',AnchorPoint=Vector2.new(1,0),Size=At(150,16),ZIndex=7,Visible=false,Parent=Chart}
+
+	local Mark=New('Frame',{Name='Icon',Position=At(10,9),Size=At(20,20),BackgroundTransparency=1,ZIndex=8,Parent=Holder})
+	local Icon=K.Icon(h.Icon or'solar:chart-bold',20,h.IconColor or'Foreground')
+	Icon.Parent=Mark
+	local Title=K.Text{Name='Title',Text=i.Title,TextSize=16,Weight='SemiBold',Color='Foreground',Position=At(38,9),Size=UDim2.new(1,-48,0,20),TextTruncate='AtEnd',ZIndex=8,Parent=Holder}
+	local Number=K.Text{Name='Value',Text='--',TextSize=26,Weight='Bold',Color='Foreground',Position=At(10,36),Size=UDim2.new(1,-20,0,34),TextTruncate='AtEnd',ZIndex=8,Parent=Holder}
+	local Pill=New('Frame',{Name='Pill',AnchorPoint=Vector2.new(1,0),Position=UDim2.new(1,-8,0,7),Size=At(0,24),AutomaticSize='X',BackgroundTransparency=0.84,Visible=false,ZIndex=8,Parent=Holder},{
+		New('UICorner',{CornerRadius=UDim.new(1,0)}),
+		New('UIPadding',{PaddingLeft=UDim.new(0,8),PaddingRight=UDim.new(0,10)}),
+		New('UIListLayout',{FillDirection='Horizontal',VerticalAlignment='Center',Padding=UDim.new(0,4)}),
+	})
+	local Sign=New('Frame',{Name='Sign',Size=At(12,12),BackgroundTransparency=1,LayoutOrder=1,Parent=Pill})
+	local Lines={}
+	for _,Rotation in next,{0,90}do
+		Lines[Rotation]=New('Frame',{Name='Line',AnchorPoint=Vector2.new(0.5,0.5),Position=UDim2.new(0.5,0,0.5,0),Size=At(10,2),Rotation=Rotation,BorderSizePixel=0,Parent=Sign},{New('UICorner',{CornerRadius=UDim.new(1,0)})})
+	end
+	local Amount=K.Text{Name='Change',Text='',TextSize=14,Weight='SemiBold',Color=Up,Size=UDim2.new(0,0,1,0),AutomaticSize='X',LayoutOrder=2,Parent=Pill}
+
+	local function Format(Value,Final)
+		if h.Format then return tostring(h.Format(Value))end
+		local Text=h.Compact and math.abs(Value)>=1e3 and K.Short(Value)or K.Commas(Value,h.Decimals or(Final%1~=0 and 2 or 0))
+		local Minus=string.sub(Text,1,1)=='-'
+		return(Minus and'-'or'')..(h.Prefix or'')..(Minus and string.sub(Text,2)or Text)..(h.Suffix or'')
+	end
+	local function Tone(Move)
+		Move*=h.LowerIsBetter and-1 or 1
+		return Move>0 and Up or Move<0 and Down or Flat
+	end
+	local function ChangeText()
+		local Move=math.abs(i.Change)
+		local Text=h.Format and Format(Move)or(h.Prefix or'')..(Move>=1e5 and K.Short(Move)or K.Commas(Move,h.Decimals or(Move%1~=0 and 2 or 0)))..(h.Suffix or'')
+		if i.ShowChange=='Amount'or not i.Percent then return Text end
+		local Part=math.abs(i.Percent)
+		local Share=(Part>=1000 and K.Short(Part)or K.Trim(Part,Part>=10 and 0 or 1))..'%'
+		return i.ShowChange=='Both'and Text..'  '..Share or Share
+	end
+
+	local Bits={}
+	local function Bit(N)
+		local Part=Bits[N]
+		if Part then return Part end
+		local Turn=New('UIGradient',{Rotation=90,Transparency=NumberSequence.new{Point(0,0.55),Point(1,0.97)}})
+		Part={
+			Turn=Turn,Way=90,
+			Fill=New('Frame',{Name='Fill',BorderSizePixel=0,ZIndex=1,Parent=Chart},{Turn}),
+			Halo=New('Frame',{Name='Halo',BorderSizePixel=0,ZIndex=2,Parent=Chart},{New('UIGradient',{Rotation=90,Transparency=NumberSequence.new{Point(0,1),Point(0.28,0.92),Point(0.5,0.66),Point(0.72,0.92),Point(1,1)}})}),
+			Line=New('Frame',{Name='Line',AnchorPoint=Vector2.new(0.5,0.5),BorderSizePixel=0,ZIndex=5,Parent=Chart}),
+		}
+		Bits[N]=Part
+		return Part
+	end
+
+	local Blend=Instance.new'NumberValue'
+	Blend.Value=1
+	Blend.Parent=Holder
+	local Was,Now=nil,{0,1,0}
+	local Shift,Drawn=0,0
+	local W,H,Tall,Mini=0,0,false,false
+	local function Range()
+		local Low,High=math.huge,-math.huge
+		for _,Value in next,Data do Low,High=math.min(Low,Value),math.max(High,Value)end
+		local Span=High-Low
+		if Span<1e-9 then Span=math.max(math.abs(High)*0.01,1e-6)end
+		local Start=math.clamp(Base,Low-Span*0.6,High+Span*0.6)
+		return{math.min(Low,Start),math.max(High,Start),Start}
+	end
+	local function Draw()
+		local Count=#Data
+		if Count==0 or W<=0 or H<=0 then return end
+		local T=Blend.Value
+		local Old=Was or Now
+		local Low,High,Start=Old[1]+(Now[1]-Old[1])*T,Old[2]+(Now[2]-Old[2])*T,Old[3]+(Now[3]-Old[3])*T
+		local Span=High-Low
+		local Still=Span<1e-6
+		local function Y(Value)return Still and H*0.62 or 7+(1-(Value-Low)/Span)*(H-14-(Tall and 18 or 0))end
+		local Room=W-9
+		local Xs,Ys={},{}
+		if Count==1 then
+			Xs[1],Ys[1]=0,Y(Data[1])
+		else
+			local Fresh=Shift>0
+			local Last=Data[Count]
+			if Fresh then Last=Data[Count-1]+(Last-Data[Count-1])*T end
+			if Shift==2 then
+				local Step=Room/(Count-2)
+				for N=1,Count-1 do Xs[N],Ys[N]=(N-1-T)*Step,Y(Data[N])end
+			else
+				local Before=Fresh and Room/math.max(Count-2,1)or Room/(Count-1)
+				local After=Room/(Count-1)
+				for N=1,Count-1 do Xs[N],Ys[N]=(N-1)*(Before+(After-Before)*T),Y(Data[N])end
+			end
+			if Fresh and T<0.02 then
+				Ys[Count-1]=Y(Last)
+			else
+				Xs[Count],Ys[Count]=Room,Y(Last)
+			end
+		end
+		local Read=Smooth(Xs,Ys)
+		local Zero=Y(Start)
+		local Parts=math.clamp(math.floor(Room/4.5),8,STEPS)
+		local Wide=Room/Parts
+		local Good,Bad=K.ColorOf(Tone(1)),K.ColorOf(Tone(-1))
+		local Calm=K.ColorOf(Flat)
+		local Left=Read(0)
+		local Edges=W-12-#From.Text*7
+		local Peak,Deep=Zero,Zero
+		for N=1,math.max(Parts,#Bits)do
+			local Shown=N<=Parts
+			local Part=Shown and Bit(N)or Bits[N]
+			if Shown then
+				local Right=Read(N*Wide)
+				local X,Middle=(N-0.5)*Wide,(Left+Right)/2
+				local Above=Middle<=Zero+0.25
+				local Color=Still and Calm or Above and Good or Bad
+				local Fade=math.clamp(1-X/(Room*0.16),0,1)*0.85
+				local Top,End=math.min(Middle,Zero),math.max(Middle,Zero)
+				if X>Edges then Peak,Deep=math.min(Peak,Left,Right),math.max(Deep,Left,Right)end
+				local Way=Above and 90 or-90
+				if Part.Way~=Way then Part.Way=Way Part.Turn.Rotation=Way end
+				local Edge=math.floor((N-1)*Wide+0.5)
+				local Size=math.floor(N*Wide+0.5)-Edge
+				Part.Fill.Position,Part.Fill.Size=At(Edge,Top),At(Size,math.max(End-Top,0))
+				Part.Halo.Position,Part.Halo.Size=At(Edge,Middle-HALO/2),At(Size,HALO)
+				Part.Line.Position=At(X,Middle)
+				Part.Line.Size=At(math.sqrt(Wide*Wide+(Right-Left)^2)+(Fade>0 and 0.3 or 1.5),3)
+				Part.Line.Rotation=math.deg(math.atan2(Right-Left,Wide))
+				if Part.Color~=Color then
+					Part.Color=Color
+					Part.Fill.BackgroundColor3,Part.Halo.BackgroundColor3,Part.Line.BackgroundColor3=Color,Color,Color
+				end
+				if Part.Fade~=Fade or Part.Room~=Room then
+					Part.Fade,Part.Room=Fade,Room
+					Part.Fill.BackgroundTransparency=math.max(Fade,math.clamp(1-(Room-X)/(Room*0.12),0,1)*0.9)
+					Part.Halo.BackgroundTransparency,Part.Line.BackgroundTransparency=Fade,Fade
+				end
+				Left=Right
+			end
+			Part.Fill.Visible,Part.Halo.Visible,Part.Line.Visible=Shown and not Still,Shown and not Still,Shown
+		end
+		Dot.Position=At(Room,Left)
+		Level.Position=At(0,Zero-1)
+		Level.Visible=not Still
+		local Under=Deep-Zero<5 and Zero+23<=H
+		From.Visible=Tall and not Still and W>=200 and(Under or Zero-Peak<5)
+		From.Position=At(W-4,Under and Zero+7 or Zero-23)
+	end
+	local function Fit()
+		local Scale=C.UIScale
+		local Wide,High=Holder.AbsoluteSize.X/Scale,i.High
+		if Wide<=0 then return end
+		Tall,Mini=High>=TALL,High<MINI
+		Pill.Visible=i.Trend~=0 and not Mini
+		local Text=i.Value and Format(i.Value,i.Value)or''
+		local Size=Tall and(Wide>=250 and 36 or 30)or Mini and 20 or 26
+		Size=math.min(Size,math.floor((Wide-20)/math.max(#Text*0.62,1)))
+		local Taken=math.ceil(#Text*Size*0.62)
+		Number.TextSize=Size
+		Number.TextXAlignment=Mini and'Right'or'Left'
+		Number.Position=At(Mini and Wide-16-Taken or 10,Tall and 36 or Mini and(High-34)/2 or High-14-34)
+		Mark.Position,Title.Position=At(10,Mini and(High-20)/2 or 9),At(38,Mini and(High-20)/2 or 9)
+		Number.Size=At(Tall and Wide-20 or Taken+6,Tall and 42 or 34)
+		local Edge=Pill.Visible and Pill.AbsoluteSize.X/Scale+16 or 10
+		local Named=math.min(math.ceil(#i.Title*9)+4,Wide*0.4)
+		Title.Size=Mini and At(Named,20)or UDim2.new(1,-38-Edge,0,20)
+		local X=Tall and 0 or Mini and 48+Named or 10+Taken+12
+		local Top=Tall and(High>=150 and 76 or 60)or Mini and 4 or 34
+		W,H=Wide-X-(Mini and Taken+24 or 4),High-Top-4
+		Chart.Visible=h.History~=false and W>=44
+		if not Chart.Visible then W=0 end
+		Chart.Position,Chart.Size=At(X,Top),At(math.max(W,0),H)
+		Draw()
+	end
+	C:AddSignal(Holder:GetPropertyChangedSignal'AbsoluteSize',Fit)
+	C:AddSignal(Pill:GetPropertyChangedSignal'AbsoluteSize',Fit)
+	function i.Resize(_,High)
+		High=math.floor(High)
+		if i.High==High then return i end
+		i.High=High
+		Holder.Size=UDim2.new(1,0,0,High)
+		Fit()
+		return i
+	end
+
+	local Roll=Instance.new'NumberValue'
+	Roll.Parent=Holder
+	C:AddSignal(Roll:GetPropertyChangedSignal'Value',function()Number.Text=Format(Roll.Value,i.Value)end)
+	C:AddSignal(Blend:GetPropertyChangedSignal'Value',function()
+		if not K.Seen(Chart)or Blend.Value<1 and os.clock()-Drawn<1/30 then return end
+		Drawn=os.clock()
+		Draw()
+	end)
+	local function Tint(Time)
+		local Tag=Tone(i.Trend)
+		local Color=K.ColorOf(Tag)
+		if not h.IconColor then K.Paint(Icon,'ImageColor3',i.Trend==0 and'Foreground'or Tag,Time)end
+		K.Paint(Amount,'TextColor3',Tag,Time)
+		K.Tween(Pill,Time,{BackgroundColor3=Color})
+		for _,Line in next,Lines do K.Tween(Line,Time,{BackgroundColor3=Color})end
+		K.Tween(Lines[90],Time,{Rotation=i.Trend<0 and 0 or 90},Enum.EasingStyle.Back)
+	end
+	local function Tell(Time)
+		Amount.Text=ChangeText()
+		From.Text=(i.Compare=='Start'and'Start 'or'From ')..Format(Base,Base)
+		Tint(Time)
+		Fit()
+	end
+	local function Measure()
+		i.Change=i.Value-Base
+		i.Percent=Base~=0 and i.Change/math.abs(Base)*100 or nil
+		i.Trend=i.Change>0 and 1 or i.Change<0 and-1 or 0
+	end
+	local function Begin(List)
+		Data={}
+		for _,Value in next,List do
+			Value=K.ToNumber(Value)
+			if Value then
+				if Base==nil then Base=Value end
+				table.insert(Data,Value)
+				if#Data>Max then table.remove(Data,1)end
+			end
+		end
+		if#Data==0 then return end
+		C.TweenModule:StopTween(Blend,'Value')
+		C.TweenModule:StopTween(Roll,'Value')
+		i.Value=Data[#Data]
+		if i.Compare~='Start'and#Data>1 then Base=Data[#Data-1]end
+		Roll.Value=i.Value
+		Number.Text=Format(i.Value,i.Value)
+		Measure()
+		Now,Was,Shift,Blend.Value=Range(),nil,0,1
+		Tell(0.01)
+	end
+	local Direction=0
+	function i.Set(_,Value)
+		if type(Value)=='table'then
+			Base=nil
+			Begin(Value)
+			return i
+		end
+		Value=K.ToNumber(Value)
+		if not Value then return i end
+		if Base==nil then
+			Begin{Value}
+			return i
+		end
+		local Old=i.Value
+		if Value==Old then return i end
+		local Move=Value>Old and 1 or-1
+		if i.Compare=='Last'or i.Compare=='Trend'and Move~=Direction then Base=Old end
+		Direction=Move
+		i.Value=Value
+		Measure()
+		if Shift==2 then table.remove(Data,1)end
+		table.insert(Data,Value)
+		Shift=#Data>Max and 2 or 1
+		Was,Now=Now,Range()
+		C.TweenModule:StopTween(Blend,'Value')
+		Blend.Value=0
+		Tell(0.45)
+		local Time=h.RollTime or 0.6
+		K.Tween(Roll,Time,{Value=Value})
+		K.Tween(Blend,Time,{Value=1})
+		if i.OnChange then task.spawn(i.OnChange,i.Value,i.Change,i.Percent)end
+		return i
+	end
+	function i.Add(_,More)return i:Set(i.Value+More)end
+	function i.Reset()
+		if Base==nil then return i end
+		Direction,Base=0,nil
+		Begin{i.Value}
+		return i
+	end
+	function i.SetTitle(_,Text)i.Title,Title.Text=Text,Text Fit()return i end
+	local Job=0
+	function i.SetSource(_,Source)
+		i.Source=Source
+		Job+=1
+		local Mine=Job
+		if Source==nil then return i end
+		task.spawn(function()
+			while Mine==Job and Holder.Parent do
+				local Ok,Value=pcall(K.Read,Source,i)
+				if Ok and Mine==Job then i:Set(Value)end
+				task.wait(i.Interval)
+			end
+		end)
+		return i
+	end
+	Box:Themed(Holder,function()
+		Tint(0.45)
+		Draw()
+	end)
+	K.OnSeen(Chart,Fit)
+	i.Holder,i.Frame=Holder,Holder
+	if h.Data then Begin(h.Data)end
+	if h.Value~=nil then i:Set(h.Value)end
+	Fit()
+	i:SetSource(h.Source)
 	return i
 end
 return f
