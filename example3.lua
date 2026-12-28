@@ -1,5 +1,5 @@
 local WindUI = loadstring(game:HttpGet(
-    "https://raw.githubusercontent.com/IsnowDev7/Wind2/5f08a84059b46c72d398bef9bfb7cff36df983a0/windUI3"
+    "https://raw.githubusercontent.com/IsnowDev7/Wind2/fa9d630b15edc3c0c2ce019ec29d000390aff194/windUI3"
 ))()
 
 local Players = game:GetService("Players")
@@ -184,6 +184,43 @@ Farming:Dropdown({
     AllowNone = false,
     OnChange = function(value)
         print("Weapon:", value)
+    end,
+})
+
+Farming:SearchDropdown({
+    Title = "Teleport",
+    Options = {
+        "Bank",
+        "Boss Arena",
+        "Crystal Cave",
+        "Dragon Island",
+        "Fishing Dock",
+        "Frozen Peak",
+        "Market",
+        "Pirate Bay",
+        "Sky Temple",
+        "Volcano",
+    },
+    Suggestions = { "Boss Arena", "Market", "Volcano" },
+    Selected = "Market",
+    OnChange = function(value)
+        print("Teleport:", value)
+    end,
+})
+
+Farming:MultiDropdown({
+    Title = "Auto Sell",
+    Options = {
+        "Common",
+        "Uncommon",
+        "Rare",
+        "Epic",
+        "Legendary",
+        "Mythic",
+    },
+    Selected = { "Common", "Uncommon", "Rare" },
+    OnChange = function(values)
+        print("Auto sell:", table.concat(values, ", "))
     end,
 })
 
