@@ -1,5 +1,6 @@
 -- Github: https://github.com/Footagesus
 local a local aa,ab,ac,ad,ae,af,ag,ah,ai,aj,ak,am,an,ao,ap,aq,ar,as,at,au={[1]=function()local b,c,d=a(1)local e return(function(...)
+local BLUR=20
 local f={Windows={},Init=nil,Window=nil,Creator=nil,ScreenGui=nil,Version='3 Prototype',HUI=gethui and gethui()or game:GetService'CoreGui'or game.Players.LocalPlayer.PlayerGui}
 function f.Init(g,Parent)
 	g.Creator=d(c.modules.creator):Init(g)
@@ -14,7 +15,30 @@ function f.Init(g,Parent)
 	d(c.components.ui.Store).Folder='WindUI3'
 	C.ThemeModule:SetTheme'Wind'
 	d(c.components.ui.Notification):Init(g.ScreenGui)
+	local Gates=g.ScreenGui.KeySystem
+	Gates.ChildAdded:Connect(function()task.defer(g.SyncBlur,g)end)
+	Gates.ChildRemoved:Connect(function()task.defer(g.SyncBlur,g)end)
+	g.ScreenGui.Destroying:Connect(function()if g.BlurEffect then g.BlurEffect:Destroy()end end)
 	return g
+end
+function f.SyncBlur(g)
+	local Goal,Tween=0,g.Creator.TweenModule
+	if#g.ScreenGui.KeySystem:GetChildren()>0 then Goal=BLUR end
+	for _,Window in next,g.Windows do
+		if Window.Opened and not Window.Destroyed then
+			Goal=Window.Blur==false and 0 or math.clamp((tonumber(Window.Blur)or BLUR)+(Window.Dimmed and 14 or 0),0,56)
+		end
+	end
+	if Goal==g.BlurGoal then return end
+	g.BlurGoal=Goal
+	local Effect=g.BlurEffect
+	if not Effect then
+		Effect=g.Creator:New('BlurEffect',{Name='WindUI3Blur',Size=0,Enabled=false,Parent=g.Creator.Services.Lighting})
+		g.BlurEffect=Effect
+	end
+	if Goal>0 then Effect.Enabled=true end
+	Tween:Tween(Effect,Goal>0 and 0.7 or 0.5,{Size=Goal},Enum.EasingStyle.Sine,Enum.EasingDirection.InOut)
+	if Goal==0 then task.delay(0.55,function()if g.BlurGoal==0 then Effect.Enabled=false end end)end
 end
 function f.Window(g,h)return d(c.components.ui.Window):New(h or{},g)end
 function f.Localization(g,h)return d(c.components.ui.Language):New(h or{},g)end
@@ -566,14 +590,14 @@ aj.HolderFrame=al aj.ModalFrame=ak
 
 function aj.Open(b)b.Closed=false ak.Parent=al:FindFirstChild'Transparency'al.Visible=true if ai.Window and ai.Window.
 ActiveDialogs then ai.Window:ShowSomething()ai.Window.ActiveDialogs[aj.Index]=aj end local c=ae.ThemeModule:SetThemeTag(
-al.Shadow,'Color','Shadow')ae.TweenModule:Tween(al:FindFirstChild'Transparency',0.18,{GroupTransparency=0}):Play()ae.
-TweenModule:Tween(al:FindFirstChild'Shadow',0.18,{Color=c.Color,Transparency=c.Transparency}):Play()task.spawn(function(
-)task.wait(0.18)if not b.Closed then ak.Parent=al.Static end end)return b end function aj.Close(b,c)b.Closed=true ak.
+al.Shadow,'Color','Shadow')ae.TweenModule:Tween(al:FindFirstChild'Transparency',(ai.Fade or 0.18),{GroupTransparency=0}):Play()ae.
+TweenModule:Tween(al:FindFirstChild'Shadow',(ai.Fade or 0.18),{Color=c.Color,Transparency=c.Transparency}):Play()task.spawn(function(
+)task.wait((ai.Fade or 0.18))if not b.Closed then ak.Parent=al.Static end end)return b end function aj.Close(b,c)b.Closed=true ak.
 Parent=al:FindFirstChild'Transparency'if ai.Window and ai.Window.ActiveDialogs then ai.Window.ActiveDialogs[aj.Index]=
 nil if next(ai.Window.ActiveDialogs)==nil then ai.Window:HideSomething()end end local d=ae.ThemeModule:SetThemeTag(al.
-Shadow,'Color','ShadowHidden')ae.TweenModule:Tween(al:FindFirstChild'Transparency',0.18,{GroupTransparency=1}):Play()ae.
-TweenModule:Tween(al:FindFirstChild'Shadow',0.18,{Color=d.Color,Transparency=d.Transparency}):Play()task.spawn(function(
-)task.wait(0.18)if b.Closed then al.Visible=false if c then al:Destroy()end end end)return b end return aj end return ag
+Shadow,'Color','ShadowHidden')ae.TweenModule:Tween(al:FindFirstChild'Transparency',(ai.Fade or 0.18),{GroupTransparency=1}):Play()ae.
+TweenModule:Tween(al:FindFirstChild'Shadow',(ai.Fade or 0.18),{Color=d.Color,Transparency=d.Transparency}):Play()task.spawn(function(
+)task.wait((ai.Fade or 0.18))if b.Closed then al.Visible=false if c then al:Destroy()end end end)return b end return aj end return ag
 end)()end,
 [151]=function()local b,c,d=a(151)local e return(function(...)
 local f={}
@@ -9697,6 +9721,7 @@ end)()end,
 local C,K=d(c.Parent.Parent.Parent.modules.creator),d(c.Parent.Kit)
 local TabModule,BottomButton,StretchButton,Button,Border=d(c.Parent.Tab),d(c.Parent.BottomButton),d(c.Parent.StretchButton),d(c.Parent.Button),d(c.Parent.Border)
 local Box,Hub,Tag,Language,Suggest,Setup=d(c.Parent.Box),d(c.Parent.Hub),d(c.Parent.Tag),d(c.Parent.Language),d(c.Parent.Suggest),d(c.Parent.Settings)
+local Dialog=d(c.Parent.Dialog)
 local Elements,Notice=c.Parent.Parent.elements,d(c.Parent.Notification)
 local f={}
 local Back,Quint,Sine=Enum.EasingStyle.Back,Enum.EasingStyle.Quint,Enum.EasingStyle.Sine
@@ -9834,7 +9859,7 @@ function f.New(g,h,Library)
 		Title=h.Title or'Wind UI 3',Tabs={},Current=nil,Opened=false,Destroyed=false,Collapsed=false,
 		Radius=RADIUS,Padding=6,ElementRadius=18,IsFlat=false,IsRefraction=h.IsRefraction~=false,SidebarOnlyIcon=false,
 		AccentColor=h.AccentColor or'Primary',AccentForegroundColor=h.AccentForegroundColor or'PrimaryForeground',Subtitle=h.Subtitle or'Prototype',
-		Size=h.Size or 1,Clock24=h.Clock24==true,ActiveDialogs={},AllElements={},AllElementsWithFlag={},
+		Size=h.Size or 1,Clock24=h.Clock24==true,ActiveDialogs={},AllElements={},AllElementsWithFlag={},Blur=h.Blur,
 	}
 	local Held=Language.Take()
 	w.Held=Held~=nil
@@ -9855,6 +9880,8 @@ function f.New(g,h,Library)
 	w.Holder,w.Body=Root,Body
 	local Dark=New('TextButton',{Name='Darkening',Text='',AutoButtonColor=false,Active=true,Size=UDim2.new(1,0,1,0),BackgroundColor3=Color3.new(0,0,0),BackgroundTransparency=1,Visible=false,ZIndex=200,Parent=Gui.Overlay})
 	w.DarkeningFrame=Dark
+	local Frost=New('UIBlur',{Strength='Medium',Transparency=1,Enabled=false})
+	New('Frame',{Name='Blur',Size=UDim2.new(1,0,1,0),BackgroundTransparency=1,ZIndex=-1,Parent=Dark},{Frost})
 
 	local function Fit()
 		if w.Held then return end
@@ -10463,7 +10490,7 @@ function f.New(g,h,Library)
 			Props.IsMulti,Props.Selected=true,Props.Selected or{}
 			return Card:Dropdown(Props)
 		end
-		for _,Kind in next,{'Wheel','Buttons','Choice','Text','Roll','Stepper','SlideConfirm','MiniLine','Skeleton','Status','Swipe','Confirm','LoadButton','Link','Search','Alert','Configs','Themes'}do
+		for _,Kind in next,{'Wheel','Buttons','Choice','Text','Roll','Stepper','SlideConfirm','MiniLine','Skeleton','Status','Swipe','Confirm','LoadButton','Link','Search','Alert','Configs','Themes','Paragraph'}do
 			Card[Kind]=function(_,Props)
 				return Add(function(p)
 					if p.Height=='Full'then p.Height=Free-(Blocks[Kind]and BLOCK or 0)end
@@ -10686,7 +10713,7 @@ function f.New(g,h,Library)
 			if type(Slot)=='table'and Slot.Title then Card:SetTitle(Slot.Title)end
 			return Card
 		end
-		for _,Kind in next,{'Button','Toggle','Switch','Slider','Dropdown','SearchDropdown','MultiDropdown','Progress','Image','Colorpicker','Ring','Stat','Graph','Discord','Wheel','Buttons','Choice','Text','Roll','Stepper','SlideConfirm','MiniLine','Skeleton','Status','Swipe','Confirm','LoadButton','Link','Search','Alert','Configs','Themes'}do
+		for _,Kind in next,{'Button','Toggle','Switch','Slider','Dropdown','SearchDropdown','MultiDropdown','Progress','Image','Colorpicker','Ring','Stat','Graph','Discord','Wheel','Buttons','Choice','Text','Roll','Stepper','SlideConfirm','MiniLine','Skeleton','Status','Swipe','Confirm','LoadButton','Link','Search','Alert','Configs','Themes','Paragraph'}do
 			Tab[Kind]=function(_,p)return Tab.Left[Kind](Tab.Left,p)end
 		end
 		Manager.OnSelectFuncs[Tab.Index]=function(State)if State then Enter(Tab)end end
@@ -10695,26 +10722,67 @@ function f.New(g,h,Library)
 		return Tab
 	end
 
+	local Veils,Moving=0,false
+	local function Veil(State)
+		Veils+=1
+		local Mine=Veils
+		if Moving or w.Entering or not w.Opened then return end
+		if State and Body.Parent~=Fade then Fade.GroupTransparency=0 end
+		if not State and Body.Parent~=Fade then return end
+		Body.Parent=Fade
+		K.Tween(Fade,State and 0.45 or 0.4,{GroupTransparency=State and 0.75 or 0},Sine,Out)
+		if State then return end
+		task.delay(0.42,function()
+			if Mine==Veils and not Moving and w.Opened and not w.Destroyed then Body.Parent=Static end
+		end)
+	end
+	local function Rest()
+		Moving=false
+		if w.Dimmed then Veil(true)end
+	end
 	function w.ShowSomething()
 		w.ShowingSomething=true
-		if Dark:FindFirstChild'Modal'then
-			Dark.Visible=true
-			K.Tween(Dark,0.25,{BackgroundTransparency=0.45})
+		for _,Child in next,Dark:GetChildren()do
+			if Child.Name=='Modal'and Child.Visible then
+				w.Dimmed=true
+				w:ShowProfile(false)
+				Dark.Visible=true
+				Frost.Enabled=true
+				K.Tween(Frost,0.45,{Transparency=0},Sine)
+				K.Tween(Dark,0.4,{BackgroundTransparency=0.72},Sine)
+				Library:SyncBlur()
+				Veil(true)
+				break
+			end
 		end
 		return w
 	end
 	function w.HideSomething()
 		w.ShowingSomething=false
+		if w.Dimmed then
+			w.Dimmed=false
+			K.Tween(Frost,0.35,{Transparency=1},Sine)
+			Library:SyncBlur()
+			Veil(false)
+		end
 		if Dark.Visible then
-			K.Tween(Dark,0.2,{BackgroundTransparency=1})
-			task.delay(0.21,function()if not w.ShowingSomething then Dark.Visible=false end end)
+			K.Tween(Dark,0.35,{BackgroundTransparency=1},Sine)
+			task.delay(0.36,function()if not w.ShowingSomething then Dark.Visible,Frost.Enabled=false,false end end)
 		end
 		return w
 	end
-	local function CloseDialogs()
-		for _,Dialog in next,table.clone(w.ActiveDialogs)do(Dialog.Shut or Dialog.Close)(Dialog)end
+	function w.Dialog(_,Props)return Dialog:New(w,Props or{})end
+	function w.SetBlur(_,State)
+		w.Blur=State
+		Library:SyncBlur()
+		return w
 	end
-	C:AddSignal(Dark.MouseButton1Click,CloseDialogs)
+	local function CloseDialogs(Tapped)
+		for _,Item in next,table.clone(w.ActiveDialogs)do
+			if not(Tapped==true and Item.Locked)then(Item.Shut or Item.Close)(Item)end
+		end
+	end
+	C:AddSignal(Dark.MouseButton1Click,function()CloseDialogs(true)end)
 	local Turn=0
 	local function Away(Item)
 		local Spot,Size=Home(Item)
@@ -10730,6 +10798,7 @@ function f.New(g,h,Library)
 	end
 	local function Intro(Gate)
 		w.Opened,w.Entering,w.Veiled,w.Landing=true,true,true,true
+		Library:SyncBlur()
 		Turn+=1
 		Settle()
 		local From=Gate and Gate.Size or Vector2.new(210,128)
@@ -10804,6 +10873,7 @@ function f.New(g,h,Library)
 			Land()
 			Body.Parent=Static
 			w.Entering=nil
+			Rest()
 			if Mine==Flip then Settle()end
 			Shift(0)
 		end)
@@ -10827,6 +10897,8 @@ function f.New(g,h,Library)
 	local function Show(State)
 		Turn+=1
 		Flip+=1
+		Moving=true
+		Library:SyncBlur()
 		local Mine,Page=Turn,Flip
 		local Fresh=State and not Body.Visible
 		Settle()
@@ -10908,6 +10980,7 @@ function f.New(g,h,Library)
 				if Page==Flip then Settle()end
 			end
 			Shift(0)
+			Rest()
 		end)
 	end
 	function w.Open()
@@ -10937,8 +11010,11 @@ function f.New(g,h,Library)
 		if w.Landing then
 			Land()
 		end
-		if w.Opened then Show(false)end
+		local Was=w.Opened
+		w.Opened=false
+		if Was then Show(false)end
 		w.Destroyed=true
+		Library:SyncBlur()
 		local Index=table.find(Library.Windows,w)
 		if Index then table.remove(Library.Windows,Index)end
 		if#Library.Windows==0 then
@@ -10953,6 +11029,7 @@ function f.New(g,h,Library)
 				Library.Island=nil
 				for _,Link in next,C.Signals do Link:Disconnect()end
 				table.clear(C.Signals)
+				if Library.BlurEffect then Library.BlurEffect:Destroy()end
 				Gui:Destroy()
 				if _G.WindUI3==Library then _G.WindUI3=nil end
 			end
@@ -11937,6 +12014,30 @@ function f.Pill(g,o)
 	if o.OnClick then p.Tap=f:Tap(Frame,Frame,o.OnClick)end
 	p.Frame,p.Face,p.Label,p.Row=Frame,Face,Label,Row
 	return p
+end
+function f.Actions(g,o)
+	local w,List,High,Space=o.Window,o.Buttons,o.Height or 38,o.Space or 8
+	local Count,Main=#List,nil
+	for Index,Button in next,List do if Button.Accent or Button.AccentColor then Main=Index end end
+	if o.Lead and not Main then Main=Count end
+	local Row=C:New('Frame',{Name='Actions',Size=UDim2.new(1,0,0,o.Stack and High*Count+Space*(Count-1)or High),BackgroundTransparency=1,Parent=o.Parent},{
+		C:New('UIListLayout',{FillDirection=o.Stack and'Vertical'or'Horizontal',Padding=UDim.new(0,Space)}),
+	})
+	for Index,Button in next,List do
+		local Strong=Button.Accent or Button.AccentColor or Index==Main
+		local Color=Strong and(Button.AccentColor or w.AccentColor)or'Soft'
+		local Ink=Button.TextColor or Strong and(Button.AccentColor and'White'or w.AccentForegroundColor)or'Foreground'
+		local Pill=f:Pill{Title=Button.Title or'Button',Icon=Button.Icon,Color=Color,Ink=Ink,Radius=High/2,Parent=Row,Size=o.Stack and UDim2.new(1,0,0,High)or UDim2.new(1/Count,-Space*(Count-1)/Count,1,0),OnClick=function()o.OnPick(Button)end}
+		Pill.Frame.LayoutOrder=Index
+		Border:Glass{Radius=High/2,Name='GlassRim',Light=true,Power=0.45,ZIndex=5}.Parent=Pill.Frame
+		if Strong then
+			C:New('Frame',{Name='Halo',Size=UDim2.new(1,0,1,0),BackgroundTransparency=1,ZIndex=0,Parent=Pill.Frame},{
+				C:New('UICorner',{CornerRadius=UDim.new(0,High/2)}),
+				C:New('UIShadow',{BlurRadius=UDim.new(0,16),Transparency=0.6,Color=K.ColorOf(Color)}),
+			})
+		end
+	end
+	return Row
 end
 function f.Loader(g,o)
 	local Work=o.OnClick
@@ -13472,7 +13573,7 @@ end
 function f.New(g,h)
 	local w=h.Window
 	local Hub=w.Hub
-	local High=math.max(h.Height or 300,190)
+	local High=math.max(h.Height or 300,174)
 	local Radius=w.ElementRadius
 	local Accent,Ink=w.AccentColor,w.AccentForegroundColor
 	local i,Holder=Box:New(h,'Configs',High)
@@ -13651,6 +13752,42 @@ function f.New(g,h)
 end
 return f
 end)()end,
+[220]=function()local b,c,d=a(220)local e return(function(...)
+local K,Box=d(c.Parent.Parent.ui.Kit),d(c.Parent.Parent.ui.Box)
+local C=K.C
+local f={}
+function f.New(g,h)
+	local i,Holder=Box:New(h,'Paragraph',0)
+	Holder.AutomaticSize='Y'
+	C:New('UIListLayout',{FillDirection='Vertical',Padding=UDim.new(0,12),Parent=Holder})
+	C:New('UIPadding',{PaddingTop=UDim.new(0,12),PaddingBottom=UDim.new(0,12),PaddingLeft=UDim.new(0,16),PaddingRight=UDim.new(0,16),Parent=Holder})
+	local Left=h.Icon and 34 or 0
+	local Top=C:New('Frame',{Name='Top',Size=UDim2.new(1,0,0,0),AutomaticSize='Y',BackgroundTransparency=1,LayoutOrder=1,Parent=Holder})
+	local Spot=C:New('Frame',{Name='Spot',Size=UDim2.fromOffset(24,24),BackgroundTransparency=1,Visible=h.Icon~=nil,Parent=Top})
+	local Words=C:New('Frame',{Name='Words',Position=UDim2.fromOffset(Left,0),Size=UDim2.new(1,-Left,0,0),AutomaticSize='Y',BackgroundTransparency=1,Parent=Top},{
+		C:New('UIListLayout',{FillDirection='Vertical',Padding=UDim.new(0,5)}),
+	})
+	local Title=K.Text{Name='Title',Text=h.Title or'',TextSize=h.TitleSize or 18,Weight='Medium',Color=h.TitleColor or'Foreground',TextWrapped=true,AutomaticSize='Y',Size=UDim2.new(1,0,0,0),Visible=h.Title~=nil,LayoutOrder=1,Parent=Words}
+	local Content=K.Text{Name='Content',Text=h.Content or'',TextSize=h.TextSize or 15,Color=h.TextColor or'Faint',TextWrapped=true,RichText=true,AutomaticSize='Y',Size=UDim2.new(1,0,0,0),Visible=h.Content~=nil,LayoutOrder=2,Parent=Words}
+	function i.SetTitle(_,Text)i.Title,Title.Text,Title.Visible=Text,Text or'',Text~=nil return i end
+	function i.SetContent(_,Text)i.Content,Content.Text,Content.Visible=Text,Text or'',Text~=nil return i end
+	function i.SetIcon(_,Name,Color)
+		for _,Child in next,Spot:GetChildren()do Child:Destroy()end
+		local Inset=Name and 34 or 0
+		Spot.Visible=Name~=nil
+		Words.Position,Words.Size=UDim2.fromOffset(Inset,0),UDim2.new(1,-Inset,0,0)
+		if Name then K.Icon(Name,22,Color or h.IconColor or h.Window.AccentColor).Parent=Spot end
+		return i
+	end
+	i:SetIcon(h.Icon)
+	if h.Buttons and#h.Buttons>0 then
+		local Row=Box:Actions{Window=h.Window,Buttons=h.Buttons,Height=38,Space=8,Stack=#h.Buttons>3,Parent=Holder,OnPick=function(Button)Box:Call(Button.OnClick,i)end}
+		Row.LayoutOrder=2
+	end
+	return i
+end
+return f
+end)()end,
 [222]=function()local b,c,d=a(222)local e return(function(...)
 local K,Store=d(c.Parent.Kit),d(c.Parent.Store)
 local Keep={Toggle='Value',Switch='Value',Slider='Value',Dropdown='Selected',Stepper='Value',Wheel='Value',Choice='Value',Buttons='Values',Colorpicker='Value'}
@@ -13823,13 +13960,15 @@ local Language,StatOverlay=d(c.Parent.Language),d(c.Parent.StatOverlay)
 local f={}
 local Sizes={Small=0.85,Auto=1,Big=1.2}
 f.Layout={
-	Left={0,0,330,308},Small={0,320,330,150},Top={342,0,308,228},Middle={342,240,308,230},
+	Middle={0,0,330,290},Small={0,302,330,168},Top={342,0,308,228},Left={342,240,308,230},
 	Right={662,0,318,92},Wide={662,104,318,206},Bottom={662,322,318,148},
 }
 function f.New(g,w,Library,o)
 	local Hub=w.Hub
 	local Tab=w:Tab{Title=o.Title or'Settings',Icon=o.Icon or'solar:settings-bold',Pinned=o.Pinned~=false,Folder=o.Folder,Layout=f.Layout}
 	Tab.Private=true
+	local Strength=w.Blur or true
+	if Hub:Look'Blur'~=nil then w:SetBlur(Hub:Look'Blur'and Strength)end
 	if Hub:Look'Theme'then Library:SetTheme(Hub:Look'Theme')end
 	if Hub:Look'Size'then w:SetSize(Sizes[Hub:Look'Size']or 1)end
 	if Hub:Look'Clock'~=nil then w:SetClock(Hub:Look'Clock')end
@@ -13862,6 +14001,10 @@ function f.New(g,w,Library,o)
 	Look:Toggle{Title='24 hour clock',Value=w.Clock24,OnSwitch=function(State)
 		Hub:SetLook('Clock',State)
 		w:SetClock(State)
+	end}
+	Look:Toggle{Title='Blur background',Value=w.Blur~=false,OnSwitch=function(State)
+		Hub:SetLook('Blur',State)
+		w:SetBlur(State and Strength)
 	end}
 	local Saved=StatOverlay.Saved().Shown
 	local Stat=Look:Toggle{Title='Stat overlay',Value=Library.Stats~=nil and Library.Stats.Shown or Saved==true,OnSwitch=function(State)
@@ -14284,10 +14427,76 @@ function f.New(g,h,Library)
 end
 return f
 end)()end,
+[226]=function()local b,c,d=a(226)local e return(function(...)
+local K,Box,Modal=d(c.Parent.Kit),d(c.Parent.Box),d(c.Parent.Modal)
+local C=K.C
+local Quint=Enum.EasingStyle.Quint
+local f={}
+function f.New(g,w,h)
+	local List=h.Buttons or h.Actions
+	if type(List)~='table'or#List==0 then List={{Title=h.ButtonTitle or'OK',Accent=true}}end
+	local i={Title=h.Title or'Dialog',Content=h.Content,Opened=false,Closed=false}
+	local Wide,Pad=h.Width or 340,22
+	local m=Modal:New{Size=Vector2.new(Wide,0),Parent=w.DarkeningFrame,Window=w,Radius=h.Radius or 34,Fade=0.28}
+	local Holder,Card=m.HolderFrame,m.ModalFrame
+	Holder.Name='Modal'
+	Holder.AnchorPoint,Holder.Position=Vector2.new(0.5,0.5),UDim2.new(0.5,0,0.5,0)
+	m:AutoHeight()
+	C:New('UIListLayout',{FillDirection='Vertical',HorizontalAlignment='Center',Padding=UDim.new(0,20),Parent=Card})
+	C:New('UIPadding',{PaddingTop=UDim.new(0,Pad),PaddingBottom=UDim.new(0,14),Parent=Card})
+	local Words=C:New('Frame',{Name='Words',Size=UDim2.new(1,-Pad*2,0,0),AutomaticSize='Y',BackgroundTransparency=1,LayoutOrder=1,Parent=Card},{
+		C:New('UIListLayout',{FillDirection='Vertical',Padding=UDim.new(0,8)}),
+	})
+	if h.Icon then
+		local Spot=C:New('Frame',{Name='Spot',Size=UDim2.fromOffset(34,34),BackgroundTransparency=1,LayoutOrder=1,Parent=Words})
+		K.Icon(h.Icon,32,h.IconColor or w.AccentColor).Parent=Spot
+	end
+	local Title=K.Text{Name='Title',Text=i.Title,TextSize=21,Weight='Medium',Color='Foreground',TextWrapped=true,AutomaticSize='Y',Size=UDim2.new(1,0,0,0),LayoutOrder=2,Parent=Words}
+	local Content=K.Text{Name='Content',Text=i.Content or'',TextSize=17,Color='Faint',TextWrapped=true,RichText=true,AutomaticSize='Y',Size=UDim2.new(1,0,0,0),Visible=i.Content~=nil,LayoutOrder=3,Parent=Words}
+	local Row=Box:Actions{Window=w,Buttons=List,Lead=true,Height=44,Space=8,Stack=#List>2,Parent=Card,OnPick=function(Button)
+		local Keep
+		if Button.OnClick then
+			local Ok,Result=pcall(Button.OnClick,i)
+			if Ok then Keep=Result==false else warn('[WindUI 3] '..tostring(Result))end
+		end
+		if not Keep then i:Close()end
+	end}
+	Row.Size,Row.LayoutOrder=UDim2.new(1,-28,0,Row.Size.Y.Offset),2
+	function i.SetTitle(_,Text)i.Title,Title.Text=Text,Text return i end
+	function i.SetContent(_,Text)i.Content,Content.Text,Content.Visible=Text,Text or'',Text~=nil return i end
+	function i.Open()
+		if i.Opened or i.Closed then return i end
+		i.Opened=true
+		task.spawn(function()
+			while w.Entering do task.wait(0.1)end
+			if i.Closed or w.Destroyed then return end
+			Holder.UIScale.Scale=1.14
+			m:Open()
+			K.Tween(Holder.UIScale,0.5,{Scale=1},Quint)
+		end)
+		return i
+	end
+	function i.Close()
+		if i.Closed then return i end
+		i.Closed=true
+		if m.Closed then
+			Holder:Destroy()
+		else
+			K.Tween(Holder.UIScale,0.3,{Scale=0.94},Quint)
+			m:Close(true)
+		end
+		Box:Call(h.OnClose)
+		return i
+	end
+	m.Shut,m.Locked=i.Close,h.CanClose==false
+	return i:Open()
+end
+return f
+end)()end,
 [62]=function()local b,c,d=a(62)local e return(function(...)
 return{IconsType='lucide',Icons={lucide=d(c.Parent.lucide.dist.Icons),solar=d(c.Parent.solar.dist.Icons)}}
 end)()end,
-[108]=function()return{}end},{{1,2,{'windui-3'},{{103,2,{'themes'},{{107,2,{'Light'}},{105,2,{'Emerald'}},{104,2,{'Dark'}},{106,2,{'Fallbacks'}}}},{60,1,{'modules'},{{61,1,{'Icons'},{{80,1,{'solar'},{{81,1,{'dist'},{{82,2,{'Icons'}}}}}},{74,1,{'lucide'},{{75,1,{'dist'},{{76,2,{'Icons'}}}}}},{62,2,{'Main-v2'}}}},{85,2,{'creator'},{{97,2,{'Signal'}},{91,2,{'FileSystem'}},{89,2,{'Drag'}},{94,2,{'Language'}},{95,2,{'New'}},{96,2,{'Services'}},{87,2,{'Color'}},{88,2,{'DefaultProperties'}},{90,2,{'DynamicShape'}},{93,2,{'Icons'}},{100,2,{'Tween'}},{92,2,{'Highlighter'}},{98,2,{'Text'}},{99,2,{'Theme'}},{86,2,{'CloneRef'}}}},{101,2,{'refraction'}}}},{108,2,{'types'}},{2,1,{'components'},{{12,2,{'elements'},{{20,2,{'Dropdown'}},{29,2,{'Slider'}},{31,2,{'Switch'}},{14,2,{'Button'}},{18,2,{'Colorpicker'}},{28,2,{'Progress'}},{126,2,{'Stat'}},{135,2,{'Ring'}},{138,2,{'Graph'}},{141,2,{'Discord'}},{142,2,{'Card'}},{202,2,{'Wheel'}},{203,2,{'Buttons'}},{204,2,{'Choice'}},{205,2,{'Text'}},{206,2,{'Roll'}},{207,2,{'Stepper'}},{208,2,{'SlideConfirm'}},{209,2,{'MiniLine'}},{210,2,{'Skeleton'}},{211,2,{'Status'}},{212,2,{'Swipe'}},{213,2,{'Confirm'}},{214,2,{'LoadButton'}},{215,2,{'Link'}},{216,2,{'Search'}},{217,2,{'Alert'}},{218,2,{'Configs'}},{219,2,{'Themes'}}}},{34,1,{'ui'},{{54,2,{'Switch'}},{44,2,{'Element'}},{125,2,{'Kit'}},{39,2,{'Button'}},{38,2,{'BottomButton'}},{53,2,{'StretchButton'}},{55,2,{'Tab'}},{56,2,{'Tag'}},{59,2,{'Window'}},{4,2,{'Island'}},{201,2,{'Box'}},{151,2,{'Words'}},{152,2,{'Auto'}},{153,2,{'Language'}},{222,2,{'Hub'}},{223,2,{'Settings'}},{224,2,{'Suggest'}},{225,2,{'StatOverlay'}},{42,2,{'Colorpicker'}},{51,2,{'Select'}},{49,2,{'Notification'}},{46,2,{'Input'}},{47,2,{'KeySystem'}},{48,2,{'Modal'}},{145,2,{'Store'}},{37,2,{'Border'}},{57,2,{'Tooltip'}},{52,2,{'Slider'}},{43,2,{'Dropdown'}},{45,2,{'Image'}}}}}}}}},'3.0.0','windui_runtime',string,task,setmetatable,error,next,table,unpack,
+[108]=function()return{}end},{{1,2,{'windui-3'},{{103,2,{'themes'},{{107,2,{'Light'}},{105,2,{'Emerald'}},{104,2,{'Dark'}},{106,2,{'Fallbacks'}}}},{60,1,{'modules'},{{61,1,{'Icons'},{{80,1,{'solar'},{{81,1,{'dist'},{{82,2,{'Icons'}}}}}},{74,1,{'lucide'},{{75,1,{'dist'},{{76,2,{'Icons'}}}}}},{62,2,{'Main-v2'}}}},{85,2,{'creator'},{{97,2,{'Signal'}},{91,2,{'FileSystem'}},{89,2,{'Drag'}},{94,2,{'Language'}},{95,2,{'New'}},{96,2,{'Services'}},{87,2,{'Color'}},{88,2,{'DefaultProperties'}},{90,2,{'DynamicShape'}},{93,2,{'Icons'}},{100,2,{'Tween'}},{92,2,{'Highlighter'}},{98,2,{'Text'}},{99,2,{'Theme'}},{86,2,{'CloneRef'}}}},{101,2,{'refraction'}}}},{108,2,{'types'}},{2,1,{'components'},{{12,2,{'elements'},{{20,2,{'Dropdown'}},{29,2,{'Slider'}},{31,2,{'Switch'}},{14,2,{'Button'}},{18,2,{'Colorpicker'}},{28,2,{'Progress'}},{126,2,{'Stat'}},{135,2,{'Ring'}},{138,2,{'Graph'}},{141,2,{'Discord'}},{142,2,{'Card'}},{202,2,{'Wheel'}},{203,2,{'Buttons'}},{204,2,{'Choice'}},{205,2,{'Text'}},{206,2,{'Roll'}},{207,2,{'Stepper'}},{208,2,{'SlideConfirm'}},{209,2,{'MiniLine'}},{210,2,{'Skeleton'}},{211,2,{'Status'}},{212,2,{'Swipe'}},{213,2,{'Confirm'}},{214,2,{'LoadButton'}},{215,2,{'Link'}},{216,2,{'Search'}},{217,2,{'Alert'}},{218,2,{'Configs'}},{219,2,{'Themes'}},{220,2,{'Paragraph'}}}},{34,1,{'ui'},{{54,2,{'Switch'}},{44,2,{'Element'}},{125,2,{'Kit'}},{39,2,{'Button'}},{38,2,{'BottomButton'}},{53,2,{'StretchButton'}},{55,2,{'Tab'}},{56,2,{'Tag'}},{59,2,{'Window'}},{4,2,{'Island'}},{201,2,{'Box'}},{151,2,{'Words'}},{152,2,{'Auto'}},{153,2,{'Language'}},{222,2,{'Hub'}},{223,2,{'Settings'}},{224,2,{'Suggest'}},{225,2,{'StatOverlay'}},{226,2,{'Dialog'}},{42,2,{'Colorpicker'}},{51,2,{'Select'}},{49,2,{'Notification'}},{46,2,{'Input'}},{47,2,{'KeySystem'}},{48,2,{'Modal'}},{145,2,{'Store'}},{37,2,{'Border'}},{57,2,{'Tooltip'}},{52,2,{'Slider'}},{43,2,{'Dropdown'}},{45,2,{'Image'}}}}}}}}},'3.0.0','windui_runtime',string,task,setmetatable,error,next,table,unpack,
 coroutine,script,type,require,pcall,tostring,tonumber,_VERSION local av,aw,ax,ay,az,aA,aB=aj.insert,aj.remove,aj.freeze
 or function(av)return av end,am.wrap,ae.sub,ae.match,ae.gmatch if at and az(at,1,4)=='Lune'then local aC,aD=aq(ap,
 '@lune/task')if aC and aD then af=aD end end local aC=af and af.defer local aD,aE,aF,aG,aH,aI,aJ,aK,aL=aC or function(aD
