@@ -1565,7 +1565,7 @@ local function Track(Input)
 	local Left,Width=H.AbsolutePosition.X,H.AbsoluteSize.X
 	local Count=#m.AllButtons
 	local X=math.clamp(Input.Position.X,Left,Left+Width)
-	Target.X=math.clamp((X-Origin.X)/Scale,(Left-Origin.X)/Scale+LensW/2,(Left+Width-Origin.X)/Scale-LensW/2)
+	Target.X=Count<2 and(Left+Width/2-Origin.X)/Scale or math.clamp((X-Origin.X)/Scale,(Left-Origin.X)/Scale+LensW/2,(Left+Width-Origin.X)/Scale-LensW/2)
 	Target.Y=(H.AbsolutePosition.Y+H.AbsoluteSize.Y/2-Origin.Y)/Scale
 	local Index=Count>0 and math.clamp(math.floor((X-Left)/math.max(Width,1)*Count)+1,1,Count) or nil
 	SetHover(Index and m.AllButtons[Index] or nil)
@@ -9719,7 +9719,7 @@ function f.New(g,h,Library)
 	local w={
 		Title=h.Title or'Wind UI 3',Tabs={},Current=nil,Opened=false,Destroyed=false,Collapsed=false,
 		Radius=RADIUS,Padding=6,ElementRadius=18,IsFlat=false,IsRefraction=h.IsRefraction~=false,SidebarOnlyIcon=false,
-		AccentColor=h.AccentColor or'Primary',AccentForegroundColor=h.AccentForegroundColor or'PrimaryForeground',
+		AccentColor=h.AccentColor or'Primary',AccentForegroundColor=h.AccentForegroundColor or'PrimaryForeground',Subtitle=h.Subtitle or'Prototype',
 		Size=h.Size or 1,Clock24=h.Clock24==true,ActiveDialogs={},AllElements={},AllElementsWithFlag={},
 	}
 	local Held=Language.Take()
@@ -9765,13 +9765,13 @@ function f.New(g,h,Library)
 	Fit()
 
 	local Tags=0
-	local Names=New('Frame',{Name='Names',Size=UDim2.new(1,-110,0,42),BackgroundTransparency=1,Parent=Body},{
+	local Names=New('Frame',{Name='Names',Size=UDim2.new(1,-60,0,42),BackgroundTransparency=1,Parent=Body},{
 		New('UIListLayout',{FillDirection='Horizontal',VerticalAlignment='Center',Padding=UDim.new(0,8)}),
 		K.Text{Name='Title',Text=w.Title,TextSize=28,Weight='SemiBold',Color='Foreground',AutomaticSize='XY',LayoutOrder=1},
-		K.Text{Name='Subtitle',Text=h.Subtitle or'Prototype',TextSize=28,Weight='Regular',Color='Faint',AutomaticSize='XY',LayoutOrder=2},
+		K.Text{Name='Subtitle',Text=w.Subtitle,TextSize=28,Weight='Regular',Color='Faint',AutomaticSize='XY',LayoutOrder=2},
 	})
 
-	local Controls=Glass(999,{Name='Controls',Size=At(92,42),AnchorPoint=Vector2.new(1,0),Position=UDim2.new(1,0,0,0),ZIndex=30,Parent=Body},{
+	local Controls=Glass(999,{Name='Controls',Size=At(42,42),AnchorPoint=Vector2.new(1,0),Position=UDim2.new(1,0,0,0),ZIndex=30,Parent=Body},{
 		New('Frame',{Name='Holder',Size=UDim2.new(1,0,1,0),BackgroundTransparency=1,ZIndex=10},{
 			New('UIListLayout',{FillDirection='Horizontal',HorizontalAlignment='Center',VerticalAlignment='Center',Padding=UDim.new(0,4)}),
 		}),
@@ -9780,7 +9780,6 @@ function f.New(g,h,Library)
 	local Caption=Controls.Lens.Title
 	Caption.AnchorPoint,Caption.Position=Vector2.new(0.5,0),UDim2.new(0.5,0,1,6)
 	w.MinimizeButton=Official:New{Title='Minimize',Icon='lucide:minus',IconSize=20,OnClick=function()w:Close()end}
-	w.CloseButton=Official:New{Title='Destroy',Icon='lucide:x',IconSize=20,OnClick=function()w:Destroy()end}
 	Official.Enabled=true
 	Official:Show()
 
@@ -10763,7 +10762,6 @@ function f.New(g,h,Library)
 		if w.Toast then w.Toast:Close()end
 		CloseDialogs()
 		w:ShowProfile(false)
-		K.Tween(w.CloseButton.IconFrame,0.3,{Rotation=180},Back)
 		if w.Landing then
 			Land()
 		end
@@ -10904,13 +10902,14 @@ end
 return f
 end)()end,
 [4]=function()local b,c,d=a(4)local e return(function(...)
-local K,Store,Border=d(c.Parent.Kit),d(c.Parent.Store),d(c.Parent.Border)
+local K,Store,Border,Button=d(c.Parent.Kit),d(c.Parent.Store),d(c.Parent.Border),d(c.Parent.Button)
 local C=K.C
 local Back,Quint,Sine=Enum.EasingStyle.Back,Enum.EasingStyle.Quint,Enum.EasingStyle.Sine
 local In,Out,Both=Enum.EasingDirection.In,Enum.EasingDirection.Out,Enum.EasingDirection.InOut
 local HIGH,GAP,PANEL=40,8,340
 local BELL='solar:bell-bold-duotone'
 local STICK,DROPS=46,56
+local CARD,TALL,HOLD=360,66,0.35
 local SPREAD=64
 local Ease={
 	Quint=function(A)return 1-(1-A)^5 end,
@@ -10951,6 +10950,7 @@ function f.New(g,Library)
 	local i={List={},Queue={},Unread=0,Limit=50,State='Rest',Current=nil,Window=nil,Gone=false}
 	local Gui=Library.ScreenGui
 	local Scale=1
+	local function Large()return i.State=='Panel'or i.State=='Card'end
 	local Root=New('Frame',{Name='WindIsland',Size=At(0,0),AnchorPoint=Vector2.new(0.5,0),Position=UDim2.new(0.5,0,0,10),BackgroundTransparency=1,ZIndex=900000,Parent=Gui.Overlay})
 	local Zoom=New('UIScale',{Name='Zoom',Scale=1,Parent=Root})
 	local function Ruler(Size,Weight)
@@ -10969,7 +10969,10 @@ function f.New(g,Library)
 			Border:Glass{Radius=HIGH/2,Name='GlassRim',Light=true,ZIndex=6},
 		})
 		local function To(Value,Time,Style)K.Tween(Press,Time,{Scale=Value},Style)end
-		C:AddSignal(Object.MouseButton1Down,function()if i.State~='Panel'then To(0.93,0.12)end end)
+		C:AddSignal(Object.MouseButton1Down,function()
+			if Large()then return end
+			if Name=='Pill'then To(1.14,0.6,Quint)else To(0.93,0.12)end
+		end)
 		C:AddSignal(Object.MouseButton1Up,function()To(1,0.45,Back)end)
 		C:AddSignal(Object.MouseLeave,function()To(1,0.3)end)
 		return Object,Press
@@ -11039,6 +11042,40 @@ function f.New(g,Library)
 	})
 	local Empty=K.Text{Name='Empty',Text='Nothing here yet',Color='IslandContent',TextSize=13,TextXAlignment='Center',Position=At(0,46),Size=UDim2.new(1,0,1,-56),Parent=Panel.Hold}
 
+	local Card=Layer('Card',At(CARD,TALL))
+	local Drawn,ShowButton
+	local function Face(w)
+		if Drawn==w then return ShowButton:SetTitle(w.Opened and'Hide'or'Show')end
+		Drawn=w
+		for _,Child in next,Card.Hold:GetChildren()do Child:Destroy()end
+		local Name,Tint=w.IslandIcon[1],w.IslandIcon[2]
+		New('Frame',{Name='Icon',Size=At(TALL,TALL),BackgroundTransparency=1,Parent=Card.Hold},{K.Icon(Name,C.IconsModule:IsPhoto(Name)and 42 or 29,Tint)})
+		local Actions=New('Frame',{Name='Actions',AnchorPoint=Vector2.new(1,0),Position=UDim2.new(1,0,0,0),AutomaticSize='X',Size=UDim2.new(0,0,1,0),BackgroundTransparency=1,Parent=Card.Hold},{
+			New('UIListLayout',{FillDirection='Horizontal',VerticalAlignment='Center',HorizontalAlignment='Right',Padding=UDim.new(0,8)}),
+			New('UIPadding',{PaddingTop=UDim.new(0,12),PaddingBottom=UDim.new(0,12),PaddingLeft=UDim.new(0,12),PaddingRight=UDim.new(0,12)}),
+		})
+		local Words=New('Frame',{Name='Words',Position=At(TALL,0),Size=UDim2.new(1,-TALL-190,1,0),BackgroundTransparency=1,Parent=Card.Hold},{
+			New('UIListLayout',{VerticalAlignment='Center',Padding=UDim.new(0,2)}),
+			K.Text{Name='Title',Text=w.Title,TextSize=18,Weight='SemiBold',Color='IslandForeground',TextTruncate='AtEnd',Size=UDim2.new(1,0,0,20)},
+			K.Text{Name='Content',Text=w.Subtitle,TextSize=14,Color='IslandContent',TextTruncate='AtEnd',Size=UDim2.new(1,0,0,16),LayoutOrder=2,Visible=w.Subtitle~=''},
+		})
+		local function Action(Order,Title,Color,Ink,Run)
+			local Made=Button:New{Title=Title,AccentColor=Color,TitleColor=Ink,FlatMode=true,FullHeight=true,PaddingX=14,Window={Radius=99},Parent=Actions,OnClick=function()
+				if i.State=='Card'then
+					i:CloseCard()
+					Run()
+				end
+			end}
+			Made.HolderFrame.LayoutOrder=Order
+			return Made
+		end
+		Action(1,'Unload','RedHalf2Transparent','Red',function()w:Destroy()end)
+		ShowButton=Action(2,w.Opened and'Hide'or'Show',w.AccentColor,w.AccentForegroundColor,function()w:Toggle()end)
+		local function Space()Words.Size=UDim2.new(1,-TALL-math.max(Actions.AbsoluteSize.X/Scale,100),1,0)end
+		C:AddSignal(Actions:GetPropertyChangedSignal'AbsoluteSize',Space)
+		Space()
+	end
+
 	local Pivot=New('Frame',{Name='Pivot',AnchorPoint=Vector2.new(0.5,0.5),Position=UDim2.new(0.5,0,0.5,-8),Size=At(HIGH,HIGH),BackgroundTransparency=1,ZIndex=3,Parent=Bell},BellIcon(21,8))
 	local Badge=New('TextLabel',{Name='Raw',Text='',TextSize=10,FontFace=C:SetFont'Bold',TextColor3=Color3.new(1,1,1),AnchorPoint=Vector2.new(0.5,0.5),Position=UDim2.new(1,-7,0,7),Size=At(17,17),Visible=false,ZIndex=8,ThemeTag={BackgroundColor3='Red'},Parent=Bell},{
 		New('UICorner',{CornerRadius=UDim.new(1,0)}),
@@ -11074,10 +11111,12 @@ function f.New(g,Library)
 	local function Wide()
 		local Room=Gui.AbsoluteSize.X/Scale-24
 		if i.State=='Panel'then return math.min(PANEL,Room)end
+		if i.State=='Card'then return math.min(CARD,Room)end
 		if i.State=='Note'and i.Current then return math.min(i.Current.Wide(Room),Room)end
 		return math.min(42+SPREAD+Long(RestRuler)+18,Room-HIGH-GAP)
 	end
 	local function Tall()
+		if i.State=='Card'then return TALL end
 		if i.State~='Panel'then return HIGH end
 		local Room=(Gui.AbsoluteSize.Y-Root.AbsolutePosition.Y)/Scale-16
 		return math.max(math.min(56+math.max(#i.List,1)*55,330,Room),120)
@@ -11177,6 +11216,7 @@ function f.New(g,Library)
 		Move('Side',Side,Time,Style)
 		Move('Bell',BellOut and Side+W/2+GAP+HIGH/2 or math.max(W/2-HIGH/2,0),Time,Style)
 		if i.State=='Panel'then Panel:Resize(At(W,T))end
+		if i.State=='Card'then Card:Resize(At(W,T))end
 	end
 	local function Split(Shown)
 		if BellOut==Shown then return end
@@ -11218,9 +11258,10 @@ function f.New(g,Library)
 		Step+=1
 		local Last=i.State
 		i.State=State
-		Mask.Active=State=='Panel'
+		Mask.Active=Large()
 		if Last=='Rest'and State~='Rest'then Rest:Fade(false)end
 		if Last=='Panel'and State~='Panel'then Panel:Fade(false)end
+		if Last=='Card'and State~='Card'then Card:Fade(false)end
 		if State~='Rest'then Split(false)end
 		Place(State=='Panel'and 0.5 or 0.55,State=='Note'and'Back'or'Quint')
 		if State=='Rest'then
@@ -11231,6 +11272,8 @@ function f.New(g,Library)
 			end)
 		elseif State=='Panel'then
 			Panel:Fade(true,0.12)
+		elseif State=='Card'then
+			Card:Fade(true,0.12)
 		end
 	end
 
@@ -11340,10 +11383,10 @@ function f.New(g,Library)
 	local Busy=false
 	local Next
 	function Next()
-		if Busy or i.Hush or i.Gone or i.State=='Panel'or#i.Queue==0 then return end
+		if Busy or i.Hush or i.Gone or Large()or#i.Queue==0 then return end
 		Busy=true
 		task.spawn(function()
-			while#i.Queue>0 and i.State~='Panel'and not i.Gone do
+			while#i.Queue>0 and not Large()and not i.Gone do
 				local Note=table.remove(i.Queue,1)
 				if not Note.Gone then
 					i.Current=Note
@@ -11480,6 +11523,20 @@ function f.New(g,Library)
 		Turn'Panel'
 		return i
 	end
+	function i.OpenCard()
+		if Large()or i.Gone or i.Hush or not i.Window then return i end
+		if i.Current and not i.Current.Live then i.Current.Gone=true end
+		Face(i.Window)
+		Turn'Card'
+		K.Tween(Pill.Press,0.6,{Scale=1},Back)
+		return i
+	end
+	function i.CloseCard()
+		if i.State~='Card'then return i end
+		Turn'Rest'
+		task.delay(0.6,Next)
+		return i
+	end
 	function i.Close()
 		if i.State~='Panel'then return i end
 		Turn'Rest'
@@ -11511,7 +11568,7 @@ function f.New(g,Library)
 	end
 	function i.Gulp(_,Wait)
 		task.delay(Wait or 0,function()
-			if i.Gone or i.State=='Panel'then return end
+			if i.Gone or Large()then return end
 			K.Tween(Pill.Press,0.13,{Scale=1.14},Quint)
 			task.delay(0.13,function()if not i.Gone then K.Tween(Pill.Press,0.6,{Scale=1},Back)end end)
 		end)
@@ -11522,6 +11579,7 @@ function f.New(g,Library)
 		local Text=(w.Opened and''or'Open ')..w.Title
 		RestTitle.Text,RestRuler.Text=Text,Text
 		if i.State=='Rest'then Place(0.45,'Back')end
+		if i.State=='Card'then Face(w)end
 	end
 	function i.SetWindow(_,w,Icon,Color)
 		i.Window=w
@@ -11547,7 +11605,17 @@ function f.New(g,Library)
 		K.Tween(Zoom,0.3,{Scale=0},Back,In)
 	end
 
+	local Press=0
+	C:AddSignal(Pill.MouseButton1Down,function()
+		Press+=1
+		local Mine=Press
+		task.delay(HOLD,function()if Mine==Press then i:OpenCard()end end)
+	end)
+	local function Lift()Press+=1 end
+	C:AddSignal(Pill.MouseLeave,Lift)
+	C:AddSignal(C.Services.UserInputService.InputEnded,function(Input)if C:IsInputClick(Input)then Lift()end end)
 	C:AddSignal(Pill.MouseButton1Click,function()
+		Lift()
 		if i.State=='Note'and i.Current then
 			local Note=i.Current
 			if Note.Live then
@@ -11562,10 +11630,13 @@ function f.New(g,Library)
 	end)
 	C:AddSignal(Bell.MouseButton1Click,function()i:Open()end)
 	C:AddSignal(C.Services.UserInputService.InputBegan,function(Input)
-		if i.State=='Panel'and C:IsInputClick(Input)and not C:IsPointInFrame(C:GetCursor(Input),Pill)then i:Close()end
+		if Large()and C:IsInputClick(Input)and not C:IsPointInFrame(C:GetCursor(Input),Pill)then
+			i:Close()
+			i:CloseCard()
+		end
 	end)
 	for _,Label in next,{RestRuler,TitleRuler,TextRuler}do
-		C:AddSignal(Label:GetPropertyChangedSignal'TextBounds',function()if i.State~='Panel'then Place(0.3)end end)
+		C:AddSignal(Label:GetPropertyChangedSignal'TextBounds',function()if not Large()then Place(0.3)end end)
 	end
 	C:AddSignal(Gui:GetPropertyChangedSignal'AbsoluteSize',function()i:Fit()end)
 	i.Root,i.Pill,i.Bell=Root,Pill,Bell
