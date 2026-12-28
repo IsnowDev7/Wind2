@@ -1451,7 +1451,7 @@ local e return(function(...)local f={}local function g(h)local i={}for j,k in ne
 return#i>2 and i[1]..' +'..#i-1 or#i>0 and table.concat(i,', ')or'--'end function f.New(h,i)local j=d(c.Parent).Element:New(i)if j and j.Frame then
 j.Frame.Right.Visible=true local k j.Selected=i.Selected or(j.IsMulti and{}or'')local l=d(c.Parent.Parent.ui.Button):New
 {Parent=j.Frame.Right,Window=i.Window,Library=i.Library,IsTitleBold=true,AutoTitleSize=false,Radius=i.Window.
-ElementRadius-6,Title=j.ButtonTitle or(not j.IsMulti and j.Selected or g(j.Selected)),Icon='lucide:chevron-down',
+ElementRadius-6,FlatMode=true,Title=j.ButtonTitle or(not j.IsMulti and j.Selected or g(j.Selected)),Icon='lucide:chevron-down',
 AccentColor='StretchButton2',IconColor='StretchButtonIcon',MaxWidth=i.MaxButtonWidth or 180,OnClick=function()k:Open()
 end}l.IconFrame.LayoutOrder=999 local function m(n)j.Selected=n if not j.ButtonTitle then l:SetTitle(j.IsMulti and g(n)
 or(n~=nil and n~=''and n or'--'))end local o={}if j.IsMulti then for p,q in next,n do table.insert(o,q)end end end m(j.
@@ -2277,9 +2277,9 @@ do
 	end
 	local function Check()
 		if not g.Parent then return end
-		local Alone=not Grouped()
+		local Alone=false
 		if Alone and not Rim then
-			Rim=ac(ab.Parent.Border):Glass{Radius=aj.Radius,Name='GlassRim',Light=true,Power=0.2,ZIndex=5,Parent=g}
+			Rim=ac(ab.Parent.Border):Glass{Radius=aj.Radius,Name='GlassRim',Light=true,ZIndex=5,Parent=g}
 			Fit()
 		end
 		if Rim then Rim.Visible=Alone end
@@ -7506,8 +7506,7 @@ function f.New(g,h)
 	C:DynamicShape(Radius,'Squircle',{Name='Background',Size=UDim2.new(1,0,1,0),ThemeTag={ImageColor3=h.CardColor or'Element'},Parent=Card},{
 		New('UIGradient',{Rotation=90,Transparency=NumberSequence.new{NumberSequenceKeypoint.new(0,0.1),NumberSequenceKeypoint.new(1,0.45)}}),
 	})
-	local Glow=K.Glow(Card,Radius,{ZIndex=2})
-	d(c.Parent.Parent.ui.Border):Glass{Radius=Radius,Name='GlassRim',Light=true,Power=0.2,ZIndex=3,Parent=Card}
+	local Glow=K.Glow(Card,Radius,{ZIndex=2,Edge=false})
 	local Content=New('Frame',{Name='Content',Size=UDim2.new(1,0,1,0),BackgroundTransparency=1,ZIndex=4,Parent=Card},{
 		New('UIPadding',{PaddingTop=UDim.new(0,Pad),PaddingBottom=UDim.new(0,Pad),PaddingLeft=UDim.new(0,10),PaddingRight=UDim.new(0,10)}),
 	})
@@ -8172,7 +8171,6 @@ function f.New(g,h)
 	C:DynamicShape(Radius,'Squircle',{Name='Shade',Size=UDim2.new(1,0,1,0),ImageColor3=Black,ZIndex=2,Parent=Card},{
 		New('UIGradient',{Rotation=90,Transparency=NumberSequence.new{NumberSequenceKeypoint.new(0,0.9),NumberSequenceKeypoint.new(0.3,0.65),NumberSequenceKeypoint.new(0.75,0.12),NumberSequenceKeypoint.new(1,0.03)}}),
 	})
-	K.Edge(Card,Radius,3)
 
 	local Icon=Photo(nil,Px(11))
 	Icon.ImageFrame.Mask:Destroy()
@@ -8305,9 +8303,8 @@ function f.New(g,h)
 	local Beam=Ramp(20,{0,1},{0.4,1},{0.5,0.68},{0.6,1},{1,1})
 	local Sweep=New('Frame',{Name='Sweep',Size=UDim2.new(1,0,1,0),BackgroundColor3=White,BackgroundTransparency=0,Visible=false,ZIndex=4,Parent=Clip},{Beam})
 
-	local Glow=K.Glow(Face,Radius,{ZIndex=2,Fill=0.26})
+	local Glow=K.Glow(Face,Radius,{ZIndex=2,Fill=0.26,Edge=false})
 	local Tint=typeof(Accent)=='Color3'and Accent or nil
-	K.Edge(Face,Radius,3)
 	local Hit=New('TextButton',{Name='Hit',Text='',AutoButtonColor=false,BackgroundTransparency=1,Size=UDim2.new(1,0,1,0),ZIndex=4,Parent=Face})
 
 	local Top=New('Frame',{Name='Top',Position=UDim2.fromOffset(Pad,Pad),Size=UDim2.new(1,-Pad*2,0,Px(15)),BackgroundTransparency=1,ClipsDescendants=true,ZIndex=5,Parent=Face},{
@@ -9279,7 +9276,7 @@ fromHex'#000000',0),Accent=af:SetColor(Color3.fromHex'#ffffff',0),Primary='Blue'
 PrimaryTransparent='BlueTransparent',SecondaryForeground=af:SetColor('Foreground',0.25),TertiaryForeground=af:SetColor(
 'Foreground',0.35),Transparent=af:SetColor(Color3.fromHex'#000000',1),Indicator=af:SetColor(Color3.fromHex'#ffffff',0.75
 ),Shadow=af:SetColor(Color3.fromHex'#000000',0.85),Hover=af:SetColor(Color3.fromHex'#000000',0.94),Panel=af:SetColor(
-Color3.fromHex'#ffffff',0),Element=af:SetColor(Color3.fromHex'#F2F2F7',0),Element2='Panel',White=af:SetColor(Color3.
+Color3.fromHex'#ffffff',0),Element=af:SetColor(Color3.fromHex'#F2F2F7',0),Element2='Panel',MarkerSolid=af:SetColor(Color3.fromHex'#E4E4EA',0),White=af:SetColor(Color3.
 fromHex'#FFFFFF',0),Black=af:SetColor(Color3.fromHex'#000000',0),Red=af:SetColor(Color3.fromHex'#FF383C',0),RedIC=af:
 SetColor(Color3.fromHex'#EC6C6A',0),Orange=af:SetColor(Color3.fromHex'#FF8D28',0),OrangeIC=af:SetColor(Color3.fromHex
 '#F1A464',0),Yellow=af:SetColor(Color3.fromHex'#FFCC00',0),YellowIC=af:SetColor(Color3.fromHex'#F9E062',0),Green=af:
@@ -9407,7 +9404,7 @@ function K.Glow(Parent,Radius,Options)
 		return New('UIGradient',{Rotation=35,Transparency=NumberSequence.new{NumberSequenceKeypoint.new(0,Start),NumberSequenceKeypoint.new(0.45,Middle),NumberSequenceKeypoint.new(1,0)}})
 	end
 	Add(C:DynamicShape(Radius,'Squircle',{Name='Fill',Size=UDim2.new(1,0,1,0),Parent=Holder},{Ramp(0.95,0.7)}),'ImageColor3','ImageTransparency',Options.Fill or 0.34)
-	Add(C:DynamicShape(Radius,'SquircleOutline',{Name='Rim',Size=UDim2.new(1,0,1,0),Parent=Holder},{Ramp(0.75,0.45)}),'ImageColor3','ImageTransparency',0.5)
+	if Options.Edge~=false then Add(C:DynamicShape(Radius,'SquircleOutline',{Name='Rim',Size=UDim2.new(1,0,1,0),Parent=Holder},{Ramp(0.75,0.45)}),'ImageColor3','ImageTransparency',0.5)end
 	if Options.Shadow~=false then
 		Add(New('UIShadow',{BlurRadius=UDim.new(0,18),ShowBehindParent=false,Parent=Holder}),'Color','Transparency',0.45)
 	end
@@ -9602,7 +9599,7 @@ end)()end,
 [103]=function()local aa,ab,ac=a(103)local ad return(function(...)
 local ae=ac(ab.Parent.types)return function(af:ae.CreatorType)local ag={}for ah,ai in next,ab:GetChildren()do if ai.Name~='Fallbacks'then ag[ai.Name]=ac(ai)(af)end end
 ag.Wind={
-	Background=af:SetColor(Color3.fromHex'#0C0D0F',0),Panel=af:SetColor(Color3.fromHex'#121316',0),Element=af:SetColor(Color3.fromHex'#1C1E22',0),Foreground=af:SetColor(Color3.fromHex'#F5F5F7',0),
+	Background=af:SetColor(Color3.fromHex'#0C0D0F',0),Panel=af:SetColor(Color3.fromHex'#121316',0),Element=af:SetColor(Color3.fromHex'#202226',0),Foreground=af:SetColor(Color3.fromHex'#F5F5F7',0),
 	Accent=af:SetColor(Color3.fromHex'#FFC727',0),Primary='Accent',PrimaryForeground=af:SetColor(Color3.fromHex'#1A1300',0),PrimaryTransparent=af:SetColor('Accent',1),
 	Icon='Foreground',Hover=af:SetColor(Color3.fromHex'#F5F5F7',0.93),Indicator=af:SetColor(Color3.fromHex'#F5F5F7',0.7),
 	SwitchEnabled='Accent',SwitchDisabled=af:SetColor('White',0.8),SliderAccent='Accent',SliderSecondary=af:SetColor('White',0.8),BottomButtonIcon=af:SetColor('Foreground',0.3),
@@ -9631,7 +9628,7 @@ for _,T in next,{	{'Midnight','#090C16','#111627','#1B2138','#E8ECFF','#5B7CFF',
 end
 return ag end end)()end,
 [106]=function()local aa,ab,ac=a(106)local ad return(function(...)local ae=ac(ab.Parent.Parent.types)return function
-(af:ae.CreatorType)return{IslandRow=af:SetColor('IslandForeground',0.91),WindowSolid=af:SetColor('Background',0),PanelSolid=af:SetColor('Panel',0),MarkerSolid=af:SetColor('Element',0),Soft=af:SetColor('Foreground',0.92),Faint=af:SetColor('Foreground',0.35),DockIcon=af:SetColor('Foreground',0.25),DockTitleHidden=af:SetColor('Foreground',1),ShadowHidden=af:SetColor('Shadow',1),IndicatorHidden=af:SetColor('Indicator',1),IndicatorHover
+(af:ae.CreatorType)return{IslandRow=af:SetColor('IslandForeground',0.91),WindowSolid=af:SetColor('Background',0),PanelSolid=af:SetColor('Panel',0),MarkerSolid=af:SetColor('Element',0),Soft=af:SetColor('Foreground',0.92),Clear=af:SetColor('Foreground',1),Faint=af:SetColor('Foreground',0.35),DockIcon=af:SetColor('Foreground',0.25),DockTitleHidden=af:SetColor('Foreground',1),ShadowHidden=af:SetColor('Shadow',1),IndicatorHidden=af:SetColor('Indicator',1),IndicatorHover
 =af:SetColor('Indicator',0.85),IndicatorHold=af:SetColor('Indicator',0.4),BackgroundTransparent=af:SetColor('Background'
 ,1),BackgroundHalfTransparent=af:SetColor('Background',0.19),PanelHalfTransparent=af:SetColor('Panel',0.19),
 BlackTransparent=af:SetColor('Black',1),Icon='SecondaryForeground',Button='StretchButton2',Button2='StretchButton',
@@ -9709,7 +9706,8 @@ local TOP,BAR,GAP,RADIUS,GRID,BLEED=60,54,12,30,470,60
 local TUCK=4
 local CELL,SPACE,INSET=42,4,6
 local HEAD,EDGE=40,12
-local RIM=0.2
+local PANEL,TOPSIDE,SPREAD,BLOCK=8,36,30,8
+local Blocks={Button=true,LoadButton=true,Buttons=true,Configs=true,Themes=true,Confirm=true,SlideConfirm=true}
 local Slots={'Left','Top','Right','Middle','Wide','Bottom','Small'}
 local Places={
 	Small={0,0,290,98},Left={0,110,290,360},Top={302,0,466,210},Right={780,0,200,210},
@@ -9903,7 +9901,7 @@ function f.New(g,h,Library)
 	local Manager=TabModule:Init()
 	for Order,Name in next,Slots do
 		local Place=Places[Name]
-		local Shell,Motion=Glass(RADIUS,{Name=Name,Position=At(Place[1],Place[2]),Size=At(Place[3],Place[4]),Parent=Grid},nil,nil,w.Padding)
+		local Shell,Motion=Glass(RADIUS,{Name=Name,Position=At(Place[1],Place[2]),Size=At(Place[3],Place[4]),Parent=Grid},nil,nil,{PANEL,TOPSIDE})
 		local Stages={}
 		for Index=1,2 do
 			Stages[Index]=New('CanvasGroup',{Name='Stage',Size=UDim2.new(1,0,1,0),BackgroundTransparency=1,GroupTransparency=1,Visible=false,Parent=Shell},{New('Frame',{Name='Slide',Size=UDim2.new(1,0,1,0),BackgroundTransparency=1})})
@@ -9914,7 +9912,7 @@ function f.New(g,h,Library)
 		local Flow=Card.List.UIListLayout
 		C.TweenModule:StopTween(Flow,'Padding')
 		Flow.Padding=UDim.new(0,30)
-		task.delay(Wait,function()K.Tween(Flow,0.75,{Padding=UDim.new(0,4)})end)
+		task.delay(Wait,function()K.Tween(Flow,0.75,{Padding=UDim.new(0,Card.Gap)})end)
 	end
 	local function Home(Item)
 		local Place=w.Current and w.Current.Places[w.Current.Map[Item.Order]]or Places[Item.Name]
@@ -9991,7 +9989,7 @@ function f.New(g,h,Library)
 
 	local Chevron=StretchButton:New{Icon='lucide:chevron-left',Size=CELL,IconSize=20,AccentColor='WindowSolid',Parent=Dock,Window=w,OnClick=function()w:ToggleSidebar()end}
 	Chevron.HolderFrame.Position=At(BAR+GAP,INSET)
-	Border:Glass{Radius=999,Name='GlassRim',ZIndex=5,Parent=Chevron.ButtonFrame}
+	Chevron.ButtonFrame.Border:Destroy()
 	w.SidebarToggle=Chevron
 	local Rolled=true
 	local function Room(Cell)return Cell.Text and math.min(math.ceil(Cell.Text.AbsoluteSize.X/C.UIScale),130)+12 or 0 end
@@ -10250,13 +10248,51 @@ function f.New(g,h,Library)
 	local function MakeCard(Order,Place,Name)
 		local Shell=Shells[Order]
 		local W,Free=Place[3],Place[4]-HEAD-EDGE
-		local Card={Name=Name,Elements={}}
+		local Card={Name=Name,Elements={},Gap=4}
 		local Page=New('Frame',{Name='Page',Size=At(W,Place[4]),BackgroundTransparency=1,Visible=false,Parent=Shell.Frame})
-		local Label=K.Text{Name='Title',Text='',TextSize=17,Weight='SemiBold',Color='Foreground',Position=At(24,14),Size=UDim2.new(1,-48,0,20),TextTruncate='AtEnd',Parent=Page}
+		local Label=K.Text{Name='Title',Text='',TextSize=14,Weight='SemiBold',Color='DockIcon',Position=At(25,11),Size=UDim2.new(1,-50,0,20),TextTruncate='AtEnd',Parent=Page}
 		local List=New('ScrollingFrame',{Name='List',Position=At(EDGE,HEAD),Size=UDim2.new(1,-EDGE*2,1,-HEAD-EDGE),BackgroundTransparency=1,BorderSizePixel=0,ScrollingDirection='Y',ScrollBarThickness=0,CanvasSize=UDim2.new(),AutomaticCanvasSize='Y',Parent=Page},{
 			New('UIListLayout',{FillDirection='Vertical',HorizontalAlignment='Center',Padding=UDim.new(0,4)}),
 		})
 		Card.Holder,Card.List=Shell.Frame,List
+		local Top=New('UIPadding',{Parent=List})
+		local Shade=New('Frame',{Name='Shade',AnchorPoint=Vector2.new(0,1),Position=UDim2.new(0,EDGE,1,-EDGE+3),Size=UDim2.new(1,-EDGE*2,0,34),BorderSizePixel=0,Visible=false,ZIndex=3,ThemeTag={BackgroundColor3='MarkerSolid'},Parent=Page},{
+			New('UICorner',{CornerRadius=UDim.new(0,18)}),
+			New('UIGradient',{Rotation=90,Transparency=NumberSequence.new{NumberSequenceKeypoint.new(0,1),NumberSequenceKeypoint.new(0.75,0.1),NumberSequenceKeypoint.new(1,0)}}),
+		})
+		local function Dim()
+			local Left=List.AbsoluteCanvasSize.Y-List.AbsoluteSize.Y-List.CanvasPosition.Y
+			Shade.Visible=List.Visible and Left>6
+		end
+		On(List:GetPropertyChangedSignal'CanvasPosition',Dim)
+		On(List:GetPropertyChangedSignal'AbsoluteCanvasSize',Dim)
+		On(List:GetPropertyChangedSignal'Visible',Dim)
+		local Waiting=false
+		local function Fill()
+			if Waiting then return end
+			Waiting=true
+			task.defer(function()
+				Waiting=false
+				local Scale=List.AbsoluteSize.Y/math.max(Free,1)
+				if w.Destroyed or Scale<=0 then return end
+				local Used,Count=0,0
+				for _,Made in next,Card.Elements do
+					local Holder=Made.Holder
+					if Holder and Holder.Parent==List and Holder.Visible then
+						Used+=Holder.AbsoluteSize.Y/Scale
+						Count+=1
+					end
+				end
+				local Each=Count>0 and math.min((Free-Used)/Count,SPREAD)or 0
+				local Gap=math.max(math.floor(Each),4)
+				local Spare=Free-Used-Gap*(Count-1)
+				local Pad=Spare>0 and math.floor(Card.Steady and math.min(Spare/2,Gap/2)or Spare/2)or Card.Block and TUCK+4 or 0
+				Top.PaddingTop,Top.PaddingBottom=UDim.new(0,Pad),UDim.new(0,Spare>0 and 0 or Pad)
+				if Gap==Card.Gap then return end
+				Card.Gap=Gap
+				K.Tween(List.UIListLayout,0.3,{Padding=UDim.new(0,Gap)})
+			end)
+		end
 		local Cover,Light
 		local function Follow()
 			local Holder=Light and Light.On
@@ -10267,7 +10303,7 @@ function f.New(g,h,Library)
 		function Card.Light(Holder)
 			if not Light then
 				Cover=New('Frame',{Name='Lights',Position=List.Position,Size=List.Size,BackgroundTransparency=1,ClipsDescendants=true,ZIndex=4,Parent=Page})
-				Light=K.Glow(Cover,w.ElementRadius,{Shadow=false})
+				Light=K.Glow(Cover,w.ElementRadius,{Shadow=false,Edge=false})
 				On(List:GetPropertyChangedSignal'CanvasPosition',Follow)
 				On(List:GetPropertyChangedSignal'AbsoluteCanvasSize',Follow)
 			end
@@ -10280,23 +10316,30 @@ function f.New(g,h,Library)
 		end
 		local Narrow=W<380
 		Card.Page,Card.Label=Page,Label
+		On(Page:GetPropertyChangedSignal'Visible',Fill)
 		function Card.SetTitle(_,Text)
 			Card.Key=Text
 			Label.Text=Text or''
 			return Card
 		end
-		local function Add(Kind,Props)
+		local function Add(Kind,Props,Name)
 			Props=table.clone(Props or{})
 			Props.Window,Props.Library,Props.Creator=w,Library,C
 			Props.Parent,Props.ScrollFrame=List,List
 			Props.ListPadding=4
-			Props.Room=W-EDGE*2
-			Props.BackgroundColor=Props.BackgroundColor or'Soft'
+			local Tuck=Blocks[Name]and BLOCK*2 or 0
+			Props.Room=W-EDGE*2-Tuck
+			Props.BackgroundColor=Props.BackgroundColor or'Clear'
 			local Made=Kind(Props)
 			table.insert(Card.Elements,Made)
 			Made.Holder=Made.Holder or Made.Frame
 			table.insert(w.AllElements,Made)
 			local Holder,Touch=Made.Holder,0
+			if Tuck>0 then Card.Block=true Holder.Size=UDim2.new(1,-Tuck,Holder.Size.Y.Scale,Holder.Size.Y.Offset)end
+			if Name=='Search'then Card.Steady=true end
+			On(Holder:GetPropertyChangedSignal'AbsoluteSize',Fill)
+			On(Holder:GetPropertyChangedSignal'Visible',Fill)
+			Fill()
 			On(Holder.InputBegan,function(Input)
 				if not C:IsInputClick(Input)then return end
 				Touch+=1
@@ -10319,7 +10362,7 @@ function f.New(g,h,Library)
 			return Add(function(p)
 				p.AccentColor=p.AccentColor or'Soft'
 				return d(Elements.Button):New(p)
-			end,Props)
+			end,Props,'Button')
 		end
 		local function Track(p)
 			p.AccentColor=p.AccentColor or w.AccentColor
@@ -10368,6 +10411,7 @@ function f.New(g,h,Library)
 		function Card.Image(_,Props)
 			return Add(function(p)
 				p.Height=p.Height or not p.AspectRatio and math.clamp(Free,80,300)or nil
+				p.IsStroke=false
 				return d(c.Parent.Image):New(p)
 			end,Props)
 		end
@@ -10379,7 +10423,7 @@ function f.New(g,h,Library)
 		end
 		function Card.Stat(_,Props)
 			return Add(function(p)
-				p.Inset,p.CardColor=0,p.CardColor or'Element'
+				p.Inset,p.CardColor=0,p.CardColor or'Clear'
 				return d(Elements.Stat):New(p)
 			end,Props)
 		end
@@ -10422,9 +10466,9 @@ function f.New(g,h,Library)
 		for _,Kind in next,{'Wheel','Buttons','Choice','Text','Roll','Stepper','SlideConfirm','MiniLine','Skeleton','Status','Swipe','Confirm','LoadButton','Link','Search','Alert','Configs','Themes'}do
 			Card[Kind]=function(_,Props)
 				return Add(function(p)
-					if p.Height=='Full'then p.Height=Free end
+					if p.Height=='Full'then p.Height=Free-(Blocks[Kind]and BLOCK or 0)end
 					return d(Elements[Kind]):New(p)
-				end,Props)
+				end,Props,Kind)
 			end
 		end
 		for Name in next,Hub.Keep do
@@ -10964,7 +11008,6 @@ function f.New(g,h,Library)
 		Mark.Parent=Ring.Frame
 		local Action=New('Frame',{Name='Undo',AnchorPoint=Vector2.new(1,0.5),Position=UDim2.new(1,-8,0.5,0),Size=At(78,38),BackgroundTransparency=1})
 		C:DynamicShape(19,'Squircle',{Name='Face',Size=UDim2.new(1,0,1,0),ThemeTag={ImageColor3='Soft'},Parent=Action})
-		Border:Glass{Radius=19,Name='GlassRim',Light=true,Power=RIM,ZIndex=3,Parent=Action}
 		K.Text{Name='Title',Text=Props.ButtonTitle or'Undo',TextSize=17,Weight='SemiBold',Color='Foreground',TextXAlignment='Center',Size=UDim2.new(1,0,1,0),ZIndex=2,Parent=Action}
 		local Shell,Motion=Glass(999,{Name='UndoBar',Size=At(260,BAR),AnchorPoint=Vector2.new(0.5,1),Position=UDim2.new(0.5,0,1,0),ZIndex=60,Parent=Root},{Ring.Frame,Label,Action},'MarkerSolid')
 		local function Measure()Shell.Size=At(58+math.ceil(Label.AbsoluteSize.X/C.UIScale)+22+78+8,BAR)end
@@ -11286,7 +11329,7 @@ function f.New(g,Library)
 		local Stick=Bell.Visible and Now.Stick or 0
 		local Bending=Moves.Round and 1 or 0
 		for Index,Rim in next,Rims do
-			local Fade=math.max(math.min(Stick/12,1),Index==1 and Bending or 0)
+			local Fade=Index==2 and 1 or math.max(math.min(Stick/12,1),Bending,1-math.clamp((Now.Tall-HIGH)/12,0,1))
 			Rim[1].ImageTransparency=1-(1-Rim[2])*(1-Fade)
 		end
 		local Wet=Stick>0.05 and Sheet()
@@ -11317,6 +11360,7 @@ function f.New(g,Library)
 		end
 		Canvas:WritePixelsBuffer(Vector2.zero,Pixels.Size,Data)
 	end
+	for _,Rim in next,Rims do Rim[1].ImageTransparency=1 end
 	local Held=false
 	local function Hold(State)
 		if Held==State then return end
@@ -11354,7 +11398,7 @@ function f.New(g,Library)
 		if Held and not Moves.Tall and not Moves.Round then
 			Hold(false)
 			local Rim=Rims[1]
-			if Rim[1].ImageTransparency>=1 then K.Tween(Rim[1],0.2,{ImageTransparency=Rim[2]})end
+			if Rim[1].ImageTransparency>=1 and Now.Tall>HIGH+1 then K.Tween(Rim[1],0.2,{ImageTransparency=Rim[2]})end
 		end
 		if not Left or not Root.Parent then
 			Loop:Disconnect()
@@ -11816,27 +11860,30 @@ end)()end,
 local K,Border=d(c.Parent.Kit),d(c.Parent.Border)
 local C=K.C
 local Back=Enum.EasingStyle.Back
+local GLASS=0.25
 local f={}
-function f.Rim(g,Parent,Radius,ZIndex)return Border:Glass{Radius=Radius,Name='GlassRim',Light=true,Power=0.2,ZIndex=ZIndex or 5,Parent=Parent}end
 local function Solid(Radius,Tag,Inset,ZIndex)
 	return C:DynamicShape(Radius-Inset,'Squircle',{Name=Tag,Size=UDim2.new(1,-Inset*2,1,-Inset*2),AnchorPoint=Vector2.new(0.5,0.5),Position=UDim2.new(0.5,0,0.5,0),ZIndex=ZIndex,ThemeTag={ImageColor3=Tag}})
 end
-function f.Shell(Radius,Props,Kids,Tag,Inner)
+function f.Shell(Radius,Props,Kids,Tag,Panel)
 	local Shell=C:New('Frame',{BackgroundTransparency=1})
 	for Key,Value in next,Props do Shell[Key]=Value end
 	local Pop=C:New('UIScale',{Name='Pop',Scale=1})
 	local Base=C:New('Frame',{Name='Glass',Size=UDim2.new(1,0,1,0),AnchorPoint=Vector2.new(0.5,0.5),Position=UDim2.new(0.5,0,0.5,0),BackgroundTransparency=1,ZIndex=-1,Parent=Shell},{
 		Pop,
 		Solid(Radius,Tag or'WindowSolid',0,1),
-		Border:Glass{Radius=Radius,Name='GlassRim',ZIndex=4,Light=Tag=='MarkerSolid'},
+		Radius<99 and not Panel and Border:Glass{Radius=Radius,Name='GlassRim',ZIndex=4,Light=true,Power=GLASS}or nil,
 	})
-	if Inner then
+	if Panel then
 		C:New('Frame',{Name='Shadow',Size=UDim2.new(1,0,1,0),BackgroundTransparency=1,ZIndex=0,Parent=Base},{
 			C:New('UICorner',{CornerRadius=UDim.new(0,Radius)}),
 			C:New('UIShadow',{BlurRadius=UDim.new(0,48),ThemeTag={Color='Shadow'}}),
 		})
-		Solid(Radius,'PanelSolid',Inner,2).Parent=Base
-		Border:Glass{Radius=Radius-Inner,Name='PanelRim',Light=true,Size=UDim2.new(1,-Inner*2,1,-Inner*2),AnchorPoint=Vector2.new(0.5,0.5),Position=UDim2.new(0.5,0,0.5,0),ZIndex=3}.Parent=Base
+		local Side,Top=Panel[1],Panel[2]
+		C:New('Frame',{Name='Panel',Position=UDim2.fromOffset(Side,Top),Size=UDim2.new(1,-Side*2,1,-Side-Top),BackgroundTransparency=1,ZIndex=2,Parent=Base},{
+			Solid(Radius-Side,'MarkerSolid',0,1),
+			Border:Glass{Radius=Radius-Side,Name='GlassRim',Light=true,Power=GLASS,ZIndex=2},
+		})
 	end
 	for _,Kid in next,Kids or{}do Kid.Parent=Shell end
 	return Shell,{
@@ -11849,7 +11896,6 @@ function f.Pill(g,o)
 	local p={Title=o.Title}
 	local Frame=C:New('Frame',{Name=o.Name or'Pill',AnchorPoint=o.AnchorPoint or Vector2.zero,Position=o.Position or UDim2.new(),Size=o.Size or UDim2.new(1,0,1,0),BackgroundTransparency=1,ZIndex=o.ZIndex or 1,Parent=o.Parent})
 	local Face=C:DynamicShape(Radius,'Squircle',{Name='Face',Size=UDim2.new(1,0,1,0),ThemeTag={ImageColor3=o.Color or'Soft'},Parent=Frame})
-	f:Rim(Frame,Radius)
 	local Row=C:New('Frame',{Name='Row',Size=UDim2.new(1,0,1,0),BackgroundTransparency=1,ZIndex=2,Parent=Frame},{
 		C:New('UIListLayout',{FillDirection='Horizontal',HorizontalAlignment='Center',VerticalAlignment='Center',Padding=UDim.new(0,o.Title and 7 or 0)}),
 	})
@@ -11945,9 +11991,7 @@ end
 function f.Field(g,o)
 	local Radius=o.Radius or 14
 	local Frame=C:New('Frame',{Name=o.Name or'Field',Position=o.Position or UDim2.new(),Size=o.Size,BackgroundTransparency=1,ZIndex=o.ZIndex or 1,Parent=o.Parent})
-	C:DynamicShape(Radius,'Squircle',{Name='Face',Size=UDim2.new(1,0,1,0),ThemeTag={ImageColor3='Soft'},Parent=Frame})
-	f:Rim(Frame,Radius)
-	local Ring=C:DynamicShape(Radius,'SquircleStroke_Inner_2',{Name='Focus',Size=UDim2.new(1,0,1,0),ZIndex=6,ImageTransparency=1,ImageColor3=K.ColorOf(o.Accent),Parent=Frame})
+	local Face=C:DynamicShape(Radius,'Squircle',{Name='Focus',Size=UDim2.new(1,0,1,0),ImageTransparency=1,ImageColor3=K.ColorOf'Foreground',Parent=Frame})
 	local Left=16
 	if o.Icon then
 		Left=44
@@ -11956,8 +12000,8 @@ function f.Field(g,o)
 		Icon.Parent=Frame
 	end
 	local Input=C:New('TextBox',{Name='Raw',Text='',PlaceholderText=o.Placeholder or'',ClearTextOnFocus=false,BackgroundTransparency=1,FontFace=C:SetFont'Medium',TextSize=16,TextXAlignment='Left',ClipsDescendants=true,Position=UDim2.fromOffset(Left,0),Size=UDim2.new(1,-Left-(o.Right or 14),1,0),ZIndex=3,ThemeTag={TextColor3='Foreground',PlaceholderColor3='Faint'},Parent=Frame})
-	local p={Frame=Frame,Input=Input,Ring=Ring,Bad=false}
-	local function Glow(Shown)K.Tween(Ring,0.25,{ImageColor3=K.ColorOf(p.Bad and'Red'or o.Accent),ImageTransparency=(Shown or p.Bad)and 0 or 1})end
+	local p={Frame=Frame,Input=Input,Ring=Face,Bad=false}
+	local function Glow(Shown)K.Tween(Face,0.25,{ImageColor3=K.ColorOf(p.Bad and'Red'or'Foreground'),ImageTransparency=p.Bad and 0.75 or Shown and 0.92 or 1})end
 	C:AddSignal(Input.Focused,function()Glow(true)end)
 	C:AddSignal(Input.FocusLost,function(Enter)
 		Glow(false)
@@ -11982,13 +12026,9 @@ function f.Field(g,o)
 	end
 	return p
 end
-function f.New(g,h,Name,Height,Plain)
+function f.New(g,h,Name,Height)
 	local i={__type=Name,Title=h.Title,Content=h.Content}
 	local Holder=C:New('Frame',{Name=Name,Size=UDim2.new(1,0,0,Height),BackgroundTransparency=1,Parent=h.Parent})
-	if not Plain then
-		C:DynamicShape(h.Window.ElementRadius,'Squircle',{Name='Back',Size=UDim2.new(1,0,1,0),ZIndex=0,ThemeTag={ImageColor3='Soft'},Parent=Holder})
-	end
-	if not Plain then f:Rim(Holder,h.Window.ElementRadius,30)end
 	i.Holder,i.Frame=Holder,Holder
 	return i,Holder
 end
@@ -12090,7 +12130,7 @@ function f.New(g,h)
 		K.Text{Name='Title',Text=h.Title,TextSize=18,Position=UDim2.fromOffset(14,0),Size=UDim2.new(1,-(h.Width or 118)-28,1,0),TextWrapped=true,Parent=Holder}
 	end
 	local Drum=C:New('Frame',{Name='Drum',Active=true,AnchorPoint=Vector2.new(1,0.5),Position=UDim2.new(1,-6,0.5,0),Size=Side,BackgroundTransparency=1,ClipsDescendants=true,Parent=Holder})
-	C:DynamicShape(14,'Squircle',{Name='Middle',AnchorPoint=Vector2.new(0.5,0.5),Position=UDim2.new(0.5,0,0.5,0),Size=UDim2.new(1,0,0,38),ZIndex=1,ThemeTag={ImageColor3='Soft'},Parent=Drum},{Box:Rim(nil,14)})
+	C:DynamicShape(14,'Squircle',{Name='Middle',AnchorPoint=Vector2.new(0.5,0.5),Position=UDim2.new(0.5,0,0.5,0),Size=UDim2.new(1,0,0,38),ZIndex=1,ThemeTag={ImageColor3='Soft'},Parent=Drum})
 	local Labels,Shown={},{}
 	for Slot=1,SLOTS do
 		Labels[Slot]=K.Text{Name='Row',Text='',TextXAlignment='Center',Weight='SemiBold',AnchorPoint=Vector2.new(0.5,0.5),Size=UDim2.new(1,0,0,ROW),ZIndex=2,Parent=Drum}
@@ -12208,7 +12248,7 @@ function f.New(g,h)
 	local List=h.Options or{}
 	local Across=math.max(h.Columns or 2,1)
 	local Rows=math.ceil(#List/Across)
-	local i,Holder=Box:New(h,'Buttons',math.max(Rows*(CELL+GAP)-GAP,0),true)
+	local i,Holder=Box:New(h,'Buttons',math.max(Rows*(CELL+GAP)-GAP,0))
 	local Accent,Ink=h.AccentColor or h.Window.AccentColor,h.TitleColor or h.Window.AccentForegroundColor
 	local Names={}
 	i.Values={}
@@ -12218,7 +12258,6 @@ function f.New(g,h)
 		local X,Y=(Index-1)%Across,(Index-1)//Across
 		local Shell=C:New('Frame',{Name='Cell',AnchorPoint=Vector2.new(0.5,0.5),Position=UDim2.new((X+0.5)/Across,GAP*(X-(Across-1)/2)/Across,0,Y*(CELL+GAP)+CELL/2),Size=UDim2.new(1/Across,-GAP*(Across-1)/Across,0,CELL),BackgroundTransparency=1,Parent=Holder})
 		local Face=C:DynamicShape(h.Window.ElementRadius,'Squircle',{Name='Face',Size=UDim2.new(1,0,1,0),ThemeTag={ImageColor3='Soft'},Parent=Shell})
-		Box:Rim(Shell,h.Window.ElementRadius)
 		local Icon
 		if Item.Icon then
 			Icon=K.Icon(Item.Icon,19,'DockIcon')
@@ -12292,8 +12331,7 @@ function f.New(g,h)
 	end
 	local Track=C:New('Frame',{Name='Track',Position=UDim2.fromOffset(5,Top),Size=UDim2.new(1,-10,0,37),BackgroundTransparency=1,Parent=Holder})
 	C:DynamicShape(14,'Squircle',{Name='Rail',Size=UDim2.new(1,0,1,0),ThemeTag={ImageColor3='Soft'},Parent=Track})
-	Box:Rim(Track,14)
-	local Marker=C:DynamicShape(12,'Squircle',{Name='Marker',Position=UDim2.new(0,3,0,3),Size=UDim2.new(1/Count,-6,1,-6),ZIndex=2,ThemeTag={ImageColor3=Accent},Parent=Track},{Box:Rim(nil,12)})
+	local Marker=C:DynamicShape(12,'Squircle',{Name='Marker',Position=UDim2.new(0,3,0,3),Size=UDim2.new(1/Count,-6,1,-6),ZIndex=2,ThemeTag={ImageColor3=Accent},Parent=Track})
 	local Labels={}
 	local Turn=0
 	local function Pick(Index,Quiet)
@@ -12501,7 +12539,7 @@ local f={}
 function f.New(g,h)
 	local Size=h.TextSize or(h.Title and 24 or 32)
 	local High=math.round(Size*1.25)
-	local i,Holder=Box:New(h,'Roll',h.Height or(h.Title and 50 or 62),h.Plain)
+	local i,Holder=Box:New(h,'Roll',h.Height or(h.Title and 50 or 62))
 	local Accent=h.AccentColor or h.Window.AccentColor
 	local Group=C:New('Frame',{Name='Group',AnchorPoint=Vector2.new(h.Title and 1 or 0.5,0.5),Position=h.Title and UDim2.new(1,-14,0.5,0)or UDim2.new(0.5,0,0.5,0),Size=UDim2.fromOffset(0,High),BackgroundTransparency=1,Parent=Holder})
 	local Left=0
@@ -12659,7 +12697,6 @@ function f.New(g,h)
 	for Way,Name in next,{[-1]='minus',[1]='plus'}do
 		local Object=C:New('CanvasGroup',{Name=Name,AnchorPoint=Vector2.new(Way>0 and 1 or 0,0),Position=UDim2.new(Way>0 and 1 or 0,0,0,0),Size=UDim2.fromOffset(36,36),BackgroundTransparency=1,Parent=Side})
 		C:DynamicShape(13,'Squircle',{Name='Face',Size=UDim2.new(1,0,1,0),ThemeTag={ImageColor3=Way>0 and Accent or'Soft'},Parent=Object})
-		Box:Rim(Object,13)
 		local Icon=K.Icon('lucide:'..Name,18,Way>0 and Ink or'Foreground')
 		Icon.ZIndex=3
 		Icon.Parent=Object
@@ -12724,7 +12761,6 @@ function f.New(g,h)
 	local Handle=C:New('Frame',{Name='Handle',Active=true,AnchorPoint=Vector2.new(0,0.5),Position=UDim2.new(0,EDGE,0.5,0),Size=UDim2.new(0,WIDE,1,-EDGE*2),BackgroundTransparency=1,ZIndex=4,Parent=Holder})
 	local Press=C:New('UIScale',{Name='Press',Scale=1,Parent=Handle})
 	C:DynamicShape(Radius-EDGE,'Squircle',{Name='Face',Size=UDim2.new(1,0,1,0),ThemeTag={ImageColor3=Accent},Parent=Handle})
-	Box:Rim(Handle,Radius-EDGE)
 	local Arrow=K.Icon(h.Icon or'lucide:chevrons-right',22,Ink)
 	Arrow.ZIndex=3
 	Arrow.Parent=Handle
@@ -12909,7 +12945,7 @@ function f.New(g,h)
 	local Each=Kind=='Image'and 160 or Kind=='Text'and 74 or 62
 	local Count=math.max(h.Count or h.Height and(h.Height+4)//(Each+4)or 1,1)
 	local High=h.Height or Count*(Each+4)-4
-	local i,Holder=Box:New(h,'Skeleton',High,true)
+	local i,Holder=Box:New(h,'Skeleton',High)
 	Holder.Size=UDim2.new(0,h.Room,0,High)
 	i.Value=true
 	local Fade=C:New('CanvasGroup',{Name='Fade',Size=UDim2.new(1,0,1,0),BackgroundTransparency=1,Parent=Holder})
@@ -12925,8 +12961,6 @@ function f.New(g,h)
 	for Index=1,Count do
 		local Tall=math.floor(Step*Index)-math.floor(Step*(Index-1))-4
 		local Row=C:New('Frame',{Name='Row',Position=UDim2.fromOffset(0,math.floor(Step*(Index-1))),Size=UDim2.new(1,0,0,Tall),BackgroundTransparency=1,Parent=Fade})
-		C:DynamicShape(h.Window.ElementRadius,'Squircle',{Name='Back',Size=UDim2.new(1,0,1,0),ThemeTag={ImageColor3='Soft'},Parent=Row})
-		Box:Rim(Row,h.Window.ElementRadius)
 		if Kind=='Image'then
 			Block(Row,UDim2.fromOffset(8,8),UDim2.new(1,-16,1,-62),12)
 			Block(Row,UDim2.new(0,12,1,-42),UDim2.new(0.62,0,0,13),6)
@@ -13058,14 +13092,12 @@ local WIDE=58
 local f={}
 function f.New(g,h)
 	local High=h.Height or(h.Content and 56 or 48)
-	local i,Holder=Box:New(h,'Swipe',High,true)
+	local i,Holder=Box:New(h,'Swipe',High)
 	local Window=h.Window
 	local Radius=Window.ElementRadius
 	local Actions=h.Actions or{}
 	local Full=#Actions*WIDE
 	local Front=C:New('Frame',{Name='Front',Active=true,Size=UDim2.new(1,0,1,0),BackgroundTransparency=1,ClipsDescendants=true,Parent=Holder})
-	C:DynamicShape(Radius,'Squircle',{Name='Back',Size=UDim2.new(1,0,1,0),ThemeTag={ImageColor3='Soft'},Parent=Front})
-	Box:Rim(Front,Radius)
 	local Left=14
 	if h.Icon then
 		local Icon=K.Icon(h.Icon,22,h.IconColor or h.AccentColor or Window.AccentColor)
@@ -13142,7 +13174,6 @@ function f.New(g,h)
 	for Index,Action in next,Actions do
 		local Object=C:New('Frame',{Name='Action',Size=UDim2.new(0,0,1,0),BackgroundTransparency=1,Visible=false,Parent=Holder})
 		C:DynamicShape(Radius,'Squircle',{Name='Face',Size=UDim2.new(1,0,1,0),ThemeTag={ImageColor3=Action.Color or'Soft'},Parent=Object})
-		Box:Rim(Object,Radius)
 		local Icon=K.Icon(Action.Icon or'solar:trash-bin-trash-bold',21,Action.IconColor or'Foreground')
 		Icon.ZIndex=3
 		Icon.Parent=Object
@@ -13190,7 +13221,7 @@ function f.New(g,h)
 	local High=h.Height or 46
 	local Radius=h.Window.ElementRadius
 	local Small=(h.Room or 300)<230
-	local i,Holder=Box:New(h,'Confirm',High,true)
+	local i,Holder=Box:New(h,'Confirm',High)
 	i.Title=h.Title or'Delete'
 	i.Opened,i.Done=false,false
 	local Tone=h.AccentColor or'Red'
@@ -13199,7 +13230,7 @@ function f.New(g,h)
 	Cancel.Frame.Visible=false
 	local Main
 	local Turn,Since=0,0
-	Main=Box:Pill{Name='Main',Title=i.Title,Icon=h.Icon,Ink=Tone,TextSize=Small and 14 or 16,Radius=Radius,Size=UDim2.new(1,0,1,0),ZIndex=2,Parent=Holder,OnClick=function()
+	Main=Box:Pill{Name='Main',Color='Clear',Title=i.Title,Icon=h.Icon,Ink=Tone,TextSize=Small and 14 or 16,Radius=Radius,Size=UDim2.new(1,0,1,0),ZIndex=2,Parent=Holder,OnClick=function()
 		if i.Done or os.clock()-Since<0.35 then return end
 		if i.Opened then i:Confirm()else i:Open()end
 	end}
@@ -13227,7 +13258,7 @@ function f.New(g,h)
 	function i.Close()
 		if not i.Opened then return i end
 		Whole()
-		Main:Set(i.Title,h.Icon,'Soft',Tone)
+		Main:Set(i.Title,h.Icon,'Clear',Tone)
 		return i
 	end
 	function i.Confirm()
@@ -13239,7 +13270,7 @@ function f.New(g,h)
 		task.delay(1.4,function()
 			if Mine~=Turn or not Holder.Parent then return end
 			i.Done=false
-			Main:Set(i.Title,h.Icon,'Soft',Tone)
+			Main:Set(i.Title,h.Icon,'Clear',Tone)
 		end)
 		return i
 	end
@@ -13251,7 +13282,7 @@ end)()end,
 local K,Box=d(c.Parent.Parent.ui.Kit),d(c.Parent.Parent.ui.Box)
 local f={}
 function f.New(g,h)
-	local i,Holder=Box:New(h,'LoadButton',h.Height or 46,true)
+	local i,Holder=Box:New(h,'LoadButton',h.Height or 46)
 	i.Title=h.Title or'Save'
 	local Loader=Box:Loader{
 		Title=i.Title,Icon=h.Icon,LoadingTitle=h.LoadingTitle,DoneTitle=h.DoneTitle,FailTitle=h.FailTitle,ResetAfter=h.ResetAfter,
@@ -13319,7 +13350,7 @@ local C=K.C
 local f={}
 function f.New(g,h)
 	local FIELD=46
-	local i,Holder=Box:New(h,'Search',FIELD,true)
+	local i,Holder=Box:New(h,'Search',FIELD)
 	local w=h.Window
 	local Own=h.Options
 	local Field,List
@@ -13370,7 +13401,7 @@ function f.New(g,h)
 	local Radius=h.Window.ElementRadius
 	local i,Holder=Box:New(h,'Alert',High)
 	Holder.ClipsDescendants=h.Loose~=true
-	local Glow=K.Glow(Holder,Radius,{Fill=0.42,Shadow=false})
+	local Glow=K.Glow(Holder,Radius,{Fill=0,Edge=false,Shadow=false})
 	local Chip=C:New('Frame',{Name='Chip',AnchorPoint=Vector2.new(0.5,0.5),Position=UDim2.new(0,29,0.5,0),Size=UDim2.fromOffset(32,32),BorderSizePixel=0,ZIndex=3,Parent=Holder},{C:New('UICorner',{CornerRadius=UDim.new(0,11)})})
 	local Halo=C:New('UIShadow',{BlurRadius=UDim.new(0,26),Transparency=0.35,Parent=Chip})
 	local Title=K.Text{Name='Title',Text=h.Title or'',TextSize=16,Weight='SemiBold',Color='Foreground',Position=UDim2.fromOffset(54,h.Content and 11 or 0),Size=UDim2.new(1,-54-(Close and 38 or 14),0,h.Content and 20 or High),TextTruncate='AtEnd',ZIndex=3,Parent=Holder}
@@ -13444,7 +13475,7 @@ function f.New(g,h)
 	local High=math.max(h.Height or 300,190)
 	local Radius=w.ElementRadius
 	local Accent,Ink=w.AccentColor,w.AccentForegroundColor
-	local i,Holder=Box:New(h,'Configs',High,true)
+	local i,Holder=Box:New(h,'Configs',High)
 	local Rows={}
 	local Field,Draw
 	local function Tell(Title,Content,Bad)w:Notify{Title=Title,Content=Content,Icon=Bad and'solar:danger-triangle-bold'or'solar:folder-bold',IconColor=Bad and'Orange'or'Primary',Duration=3}end
@@ -13479,9 +13510,6 @@ function f.New(g,h)
 	local function Make(Item)
 		local Row={Name=Item.Name}
 		local Frame=C:New('Frame',{Name='Row',Size=UDim2.new(1,0,0,ROW),BackgroundTransparency=1,ClipsDescendants=true,Parent=List})
-		C:DynamicShape(Radius,'Squircle',{Name='Back',Size=UDim2.new(1,0,1,0),ThemeTag={ImageColor3='Soft'},Parent=Frame})
-		Box:Rim(Frame,Radius)
-		local Ring=C:DynamicShape(Radius,'SquircleStroke_Inner_2',{Name='Ring',Size=UDim2.new(1,0,1,0),ImageTransparency=1,ImageColor3=K.ColorOf(Accent),ZIndex=6,Parent=Frame})
 		local Page=C:New('Frame',{Name='Page',Size=UDim2.new(1,0,1,0),BackgroundTransparency=1,ZIndex=2,Parent=Frame})
 		local Icon=K.Icon('solar:folder-bold',23,'DockIcon')
 		Icon.Position,Icon.Parent=UDim2.new(0,28,0.5,0),Page
@@ -13513,7 +13541,6 @@ function f.New(g,h)
 			Under.Text=When(Now.Time)
 			if Row.Active==Now.Active then return end
 			Row.Active=Now.Active
-			K.Tween(Ring,Time,{ImageTransparency=Now.Active and 0 or 1,ImageColor3=K.ColorOf(Accent)})
 			K.Paint(Icon,'ImageColor3',Now.Active and Accent or'DockIcon',Time)
 			if Now.Active then
 				Load:Set('Loaded',nil,'Soft','Green')
@@ -13561,7 +13588,6 @@ function f.New(g,h)
 	i.Field,i.Save,i.Rows=Field,Save,Rows
 	i.Create=Create
 	table.insert(Hub.Watch,function()Draw(false)end)
-	Box:Themed(Holder,function()for _,Row in next,Rows do Row.Frame.Ring.ImageColor3=K.ColorOf(Accent)end end)
 	Draw(true)
 	return i
 end
@@ -13582,14 +13608,13 @@ function f.New(g,h)
 		if A=='Wind'or B=='Wind'then return A=='Wind'and B~='Wind'end
 		return A<B
 	end)
-	local i,Holder=Box:New(h,'Themes',math.ceil(#Names/Across)*(HIGH+GAP)-GAP,true)
+	local i,Holder=Box:New(h,'Themes',math.ceil(#Names/Across)*(HIGH+GAP)-GAP)
 	i.Title=h.Title or'Theme'
 	local Tiles={}
 	local function Paint(Time)
 		i.Value=M.CurrentTheme
 		for Name,Tile in next,Tiles do
 			local On=Name==i.Value
-			K.Tween(Tile.Ring,Time,{ImageTransparency=On and 0 or 1,ImageColor3=Tile.Color})
 			K.Paint(Tile.Label,'TextColor3',On and'Foreground'or'DockIcon',Time)
 			Tile.Check.Visible=On
 		end
@@ -13606,14 +13631,12 @@ function f.New(g,h)
 		C:DynamicShape(15,'Squircle',{Name='Back',Size=UDim2.new(1,0,1,0),ImageColor3=Color'Background',Parent=Face})
 		C:DynamicShape(9,'Squircle',{Name='Panel',Position=UDim2.fromOffset(9,9),Size=UDim2.new(1,-18,0,14),ImageColor3=Color'Element',ZIndex=2,Parent=Face})
 		C:New('Frame',{Name='Bar',Position=UDim2.new(0,10,1,-19),Size=UDim2.new(0.42,0,0,8),BackgroundColor3=Color'Primary',BorderSizePixel=0,ZIndex=2,Parent=Face},{C:New('UICorner',{CornerRadius=UDim.new(1,0)})})
-		Box:Rim(Face,15)
-		local Ring=C:DynamicShape(15,'SquircleStroke_Inner_2',{Name='Ring',Size=UDim2.new(1,0,1,0),ImageTransparency=1,ZIndex=6,Parent=Face})
 		local Check=C:New('Frame',{Name='Check',AnchorPoint=Vector2.new(1,1),Position=UDim2.new(1,-6,1,-6),Size=UDim2.fromOffset(18,18),BackgroundColor3=Color'Primary',BorderSizePixel=0,Visible=false,ZIndex=7,Parent=Face},{C:New('UICorner',{CornerRadius=UDim.new(1,0)})})
 		local Tick=K.Icon('lucide:check',12,'Foreground')
 		C.ThemeModule:RemoveObject(Tick)
 		Tick.ImageColor3,Tick.ImageTransparency,Tick.Parent=Color'PrimaryForeground',0,Check
 		local Label=K.Text{Name='Raw',Text=Name,TextSize=13,Weight='SemiBold',Color='DockIcon',TextXAlignment='Center',Position=UDim2.fromOffset(0,55),Size=UDim2.new(1,0,0,18),TextTruncate='AtEnd',Parent=Cell}
-		Tiles[Name]={Ring=Ring,Label=Label,Check=Check,Color=Color'Primary'}
+		Tiles[Name]={Label=Label,Check=Check,Color=Color'Primary'}
 		Box:Tap(Cell,Face,function()i:Set(Name)end)
 	end
 	function i.Set(_,Name)
@@ -13930,7 +13953,6 @@ function f.New(g,o)
 			local Row=C:New('Frame',{Name='Row',Position=UDim2.fromOffset(0,(Index-1)*ROW),Size=UDim2.new(1,0,0,ROW),BackgroundTransparency=1,Parent=Holder})
 			if Index==1 then
 				C:DynamicShape(14,'Squircle',{Name='First',Size=UDim2.new(1,0,1,0),ThemeTag={ImageColor3='Soft'},Parent=Row})
-				Box:Rim(Row,14)
 			end
 			local Left=14
 			if Item.Icon then
