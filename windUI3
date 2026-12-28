@@ -10971,7 +10971,7 @@ function f.New(g,Library)
 			Press,
 			New('UICorner',{CornerRadius=UDim.new(0,HIGH/2)}),
 			New('Frame',{Name='Solid',AnchorPoint=Vector2.new(0.5,0.5),Position=UDim2.new(0.5,0,0.5,0),Size=Name=='Bell'and UDim2.new(1,0,1,0)or UDim2.new(1,-1,1,-1),BorderSizePixel=0,ThemeTag={BackgroundColor3='Island'}},{New('UICorner',{CornerRadius=Name=='Bell'and UDim.new(1,0)or UDim.new(0,HIGH/2)})}),
-			Border:Glass{Radius=HIGH/2,Name='GlassRim',Light=true,ZIndex=6},
+			Border:Glass{Radius=HIGH/2,Name='GlassRim',Light=true,Power=0.5,ZIndex=6},
 			Fill,
 		})
 		local function To(Value,Time,Style)K.Tween(Press,Time,{Scale=Value},Style)end
@@ -11073,7 +11073,7 @@ function f.New(g,Library)
 			K.Text{Name='Title',Text=w.Title,TextSize=18,Weight='SemiBold',Color='IslandForeground',TextTruncate='AtEnd',Size=UDim2.new(1,0,0,20)},
 			K.Text{Name='Content',Text=w.Subtitle,TextSize=14,Color='IslandContent',TextTruncate='AtEnd',Size=UDim2.new(1,0,0,16),LayoutOrder=2,Visible=w.Subtitle~=''},
 		})
-		local function Action(Order,Title,Color,Ink,Run)
+		local function Action(Order,Title,Color,Ink,Shine,Run)
 			local Made=Button:New{Title=Title,AccentColor=Color,TitleColor=Ink,FlatMode=true,FullHeight=true,PaddingX=14,Window={Radius=99},Parent=Actions,OnClick=function()
 				if i.State=='Card'then
 					i:CloseCard()
@@ -11081,10 +11081,11 @@ function f.New(g,Library)
 				end
 			end}
 			Made.HolderFrame.LayoutOrder=Order
+			Border:Glass{Radius=99,Name='GlassRim',Light=true,Power=Shine,ZIndex=5,Parent=Made.ButtonFrame.Background}
 			return Made
 		end
-		Action(1,'Unload','RedHalf2Transparent','Red',function()w:Destroy()end)
-		ShowButton=Action(2,w.Opened and'Hide'or'Show',w.AccentColor,w.AccentForegroundColor,function()w:Toggle()end)
+		Action(1,'Unload','RedHalf2Transparent','Red',0.45,function()w:Destroy()end)
+		ShowButton=Action(2,w.Opened and'Hide'or'Show',w.AccentColor,w.AccentForegroundColor,0.6,function()w:Toggle()end)
 		local function Space()Words.Size=UDim2.new(1,-TALL-math.max(Actions.AbsoluteSize.X/Scale,100),1,0)end
 		C:AddSignal(Actions:GetPropertyChangedSignal'AbsoluteSize',Space)
 		Space()
