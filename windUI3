@@ -1514,9 +1514,9 @@ not i.Light and f:New('UIShadow',{BlurRadius=UDim.new(0,i.Blur or 12),ShowBehind
 {{1.4,i.Power or 0.12}}
 do
 		local _,Shape=f:DynamicShape(i.Radius,'SquircleStroke_Inner_'..Layer[1],{Name='Glow',Size=UDim2.new(1,0,1,0),ImageColor3=Color3.fromHex'#ffffff',
-ImageTransparency=1-Layer[2]
+ImageTransparency=1-Layer[2]*1.45
 ,Parent=j},{
-			f:New('UIGradient',{Rotation=90,Transparency=NumberSequence.new{NumberSequenceKeypoint.new(0,0),NumberSequenceKeypoint.new(0.5,0.5),NumberSequenceKeypoint.new(1,0.15)}}),
+			f:New('UIGradient',{Rotation=68,Transparency=NumberSequence.new{NumberSequenceKeypoint.new(0,0),NumberSequenceKeypoint.new(0.22,0.18),NumberSequenceKeypoint.new(0.5,0.66),NumberSequenceKeypoint.new(0.78,0.4),NumberSequenceKeypoint.new(1,0)}}),
 		})
 		Shapes=Shape
 	end
